@@ -1,8 +1,37 @@
 import { readFileSync } from "node:fs";
-import react from "@vitejs/plugin-react";
+
 import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
+
 export default defineConfig({
+  fmt: { sortImports: {}, sortTailwindcss: { stylesheet: "./src/style.css" } },
+  lint: {
+    options: { typeCheck: true, typeAware: true },
+    plugins: ["typescript", "react", "jsx-a11y", "vitest", "unicorn", "oxc"],
+    categories: { correctness: "error" },
+    rules: {
+      "react/react-in-jsx-scope": "off",
+      "typescript/no-unsafe-type-assertion": "error",
+      "typescript/no-unsafe-assignment": "error",
+      "typescript/no-unsafe-call": "error",
+      "typescript/no-unsafe-member-access": "error",
+      "typescript/no-unsafe-return": "error",
+      "typescript/no-unsafe-argument": "error",
+      "typescript/consistent-type-imports": "error",
+      "typescript/no-explicit-any": "error",
+      "typescript/no-non-null-assertion": "error",
+      "typescript/no-floating-promises": "error",
+      "typescript/no-misused-promises": "error",
+      "typescript/no-unnecessary-type-assertion": "error",
+      "react/rules-of-hooks": "error",
+      "react/exhaustive-deps": "error",
+      "react/jsx-key": "error",
+      eqeqeq: "error",
+      curly: "error",
+      "prefer-const": "error",
+    },
+  },
   plugins: [react(), tailwindcss()],
   define: {
     __ONS_CSV__: JSON.stringify(

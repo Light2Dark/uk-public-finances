@@ -1,9 +1,10 @@
-import { accountScore } from "./search";
 import * as Popover from "@radix-ui/react-popover";
 import { Command } from "cmdk";
 import { Search, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-import { routes, type Item } from "./accounts";
+
+import { routes, type Item } from "../accounts";
+import { accountScore } from "./search";
 
 export function AccountSearch({ select }: { select: (item: Item) => void }) {
   const [open, setOpen] = useState(false);
@@ -13,10 +14,14 @@ export function AccountSearch({ select }: { select: (item: Item) => void }) {
   const list = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     // Wait for cmdk to reorder the results before resetting the viewport.
     const frame = requestAnimationFrame(() => {
-      if (list.current) list.current.scrollTop = 0;
+      if (list.current) {
+        list.current.scrollTop = 0;
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, [open, query]);
@@ -51,12 +56,19 @@ export function AccountSearch({ select }: { select: (item: Item) => void }) {
               onFocus={() => setOpen(true)}
               onClick={() => setOpen(true)}
               onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing) return;
-                if (event.key === "Escape" || event.key === "Tab") close();
-                if (event.key === "ArrowDown" || event.key === "ArrowUp") setOpen(true);
+                if (event.nativeEvent.isComposing) {
+                  return;
+                }
+                if (event.key === "Escape" || event.key === "Tab") {
+                  close();
+                }
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                  setOpen(true);
+                }
               }}
             >
               <input
+                // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- Command.Input supplies the combobox role and aria-controls.
                 aria-expanded={open}
                 placeholder="Find a line or series"
                 className="min-w-0 flex-1 text-sm outline-none placeholder:text-slate-500"
@@ -88,19 +100,20 @@ export function AccountSearch({ select }: { select: (item: Item) => void }) {
             onOpenAutoFocus={(e) => e.preventDefault()}
             onCloseAutoFocus={(e) => e.preventDefault()}
             onInteractOutside={(e) => {
-              if (field.current?.contains(e.target as Node)) e.preventDefault();
+              if (e.target instanceof Node && field.current?.contains(e.target)) {
+                e.preventDefault();
+              }
             }}
           >
             <Command.List
               ref={list}
-              className="[overflow-anchor:none] max-h-[min(20rem,calc(var(--radix-popover-content-available-height)-1rem))] overflow-y-auto overscroll-contain scroll-py-1"
+              className="max-h-[min(20rem,calc(var(--radix-popover-content-available-height)-1rem))] scroll-py-1 overflow-y-auto overscroll-contain [overflow-anchor:none]"
             >
               <Command.Empty className="p-5 text-center text-sm text-slate-500">
                 No matching lines or series
               </Command.Empty>
-              {routes.map((path) => {
-                const item = path.at(-1)!;
-                const parent = path.at(-2);
+              {routes.map(({ item, ancestors }) => {
+                const parent = ancestors.at(-1);
                 return (
                   <Command.Item
                     key={item.id}

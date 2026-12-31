@@ -14,9 +14,11 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Select a branch to expand the central government accounts or search by name or ONS series. Ribbon ends share a scale with a minimum visible width. Splits fit the net parent width, so use signed values for exact comparisons. Groupings are defined in `web/src/accounts.ts`. Restart the dev server after changing the CSV.
+Select a branch to expand the central government accounts or search by name or ONS series. Ribbon ends share a scale with a minimum visible width. Splits fit the net parent width, so use signed values for exact comparisons. Restart the dev server after changing the CSV.
 
-Run `pnpm run check`, `pnpm test` and `pnpm build` from `web/` to lint, test, type-check and produce the static site in `web/dist/`.
+Edit [the account catalogue](web/src/catalogue.ts) to change the diagram hierarchy, card titles or descriptions. The two trees follow the diagram order. Use `line(series, name, description)` for a CSV row, keeping any leading minus sign in the series code. Use `group(name, description, children)` for a subtotal with at least one child. Values, source cells and searchable ONS labels come from the CSV. The tests check that every central government series appears exactly once.
+
+From `web/`, run `pnpm run check` for formatting, type-aware linting and TypeScript checks. Warnings fail CI. Use `pnpm run fix` to apply automatic fixes, including import and Tailwind class ordering. Run `pnpm test` for the test suite and `pnpm build` to produce the static site in `web/dist/`.
 
 ## Build the datasets
 
