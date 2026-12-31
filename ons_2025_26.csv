@@ -1,0 +1,88 @@
+flow,category,label,series,source_cell,amount_gbp
+local receipts,Local current receipts,Taxes on production,DMHD,PSA6I!B63,773000000
+local receipts,Local current receipts,"Other current taxes of which, Council tax",NMHM,PSA6I!D63,50885000000
+local receipts,Local current receipts,"Other current taxes of which, not elsewhere accounted for",MSE8,PSA6I!E63,-1680000000
+local receipts,Local current receipts,Gross operating surplus (imputed),NRLT,PSA6I!F63,20181000000
+local receipts,Local current receipts,Interest and dividends from private sector and rest of world,GVHF,PSA6I!G63,1515000000
+local receipts,Local current receipts,Interest and dividends (net) from public sector,ANPZ,PSA6I!H63,-2990000000
+local receipts,Local current receipts,Rent and other current transfers,ANBX,PSA6I!I63,1085000000
+local spending,"Goods, services, subsidies and interest","Current expenditure on goods and services of which, staff costs",NMJE,PSA6J_1!C63,89217000000
+local spending,"Goods, services, subsidies and interest","Current expenditure on goods and services of which, market output",-AE76,PSA6J_1!D63,-45476000000
+local spending,"Goods, services, subsidies and interest","Current expenditure on goods and services of which, depreciation",NSRO,PSA6J_1!E63,20181000000
+local spending,"Goods, services, subsidies and interest","Current expenditure on goods and services of which, the purchase of goods and services",MSE9,PSA6J_1!F63,127492000000
+local spending,"Goods, services, subsidies and interest",Subsidies,ADAK,PSA6J_1!G63,8575000000
+local spending,"Goods, services, subsidies and interest",Interest,NUGW,PSA6J_1!H63,1137000000
+local spending,Benefits and grants,Net social benefits of which Pension contributions,-NSMM,PSA6J_2!C63,-3101000000
+local spending,Benefits and grants,Net social benefits of which Other,MSF2,PSA6J_2!D63,30988000000
+local spending,Benefits and grants,Net current grants abroad,C626,PSA6J_2!E63,0
+local spending,Benefits and grants,Current grants from central government,-QYJR,PSA6J_2!F63,-149171000000
+local spending,Benefits and grants,Other current grants,EBFE,PSA6J_2!G63,0
+local spending,Gross investment,"Net investment of which, gross fixed capital formation",ANCY,PSA6K!C63,24330000000
+local spending,Gross investment,"Net investment of which, capital grants (net) within public sector",-ANNE,PSA6K!E63,-19978000000
+local spending,Gross investment,"Net investment of which, capital grants to private sector",ANNJ,PSA6K!F63,3219000000
+local spending,Gross investment,"Net investment of which, capital grants from private sector",-ANNO,PSA6K!G63,-1671000000
+local borrowing,Net borrowing,Net borrowing,-NMOE,PSA6G_2!F63,15973000000
+receipts,Production taxes,Taxes on production of which VAT,NZGF,PSA6D_1!C63,210830000000
+receipts,Production taxes,Taxes on production of which Alcohol,MF6V,PSA6D_1!D63,12432000000
+receipts,Production taxes,Taxes on production of which Tobacco,GTAO,PSA6D_1!E63,7468000000
+receipts,Production taxes,Taxes on production of which Fuel duty,CUDG,PSA6D_1!F63,24559000000
+receipts,Production taxes,Taxes on production of which Business rates,CUKY,PSA6D_1!G63,30269000000
+receipts,Production taxes,Taxes on production of which Stamp duty on shares,BKST,PSA6D_1!H63,4735000000
+receipts,Production taxes,Taxes on production of which Stamp duty on land and property,MM9F,PSA6D_1!I63,16627000000
+receipts,Production taxes,Taxes on production of which Vehicle duty paid by businesses,EKED,PSA6D_1!J63,3502000000
+receipts,Production taxes,Taxes on production of which Customs Duties,FV2H,PSA6D_1!K63,5010000000
+receipts,Production taxes,Other taxes on production,MF6W,PSA6D_1!L63,46807000000
+receipts,Income and wealth taxes,Taxes on income and wealth of which income taxes Self assessed income tax,LISB,PSA6D_2!C63,54071000000
+receipts,Income and wealth taxes,Taxes on income and wealth of which income taxes Capital gains tax,MS62,PSA6D_2!D63,24310000000
+receipts,Income and wealth taxes,Taxes on income and wealth of which income taxes Pay as you earn income tax,MS6W,PSA6D_2!E63,280513000000
+receipts,Income and wealth taxes,Taxes on income and wealth of which income taxes Other income tax,MF6X,PSA6D_2!F63,-5436000000
+receipts,Income and wealth taxes,Taxes on income and wealth of which business taxes total Corporation tax,CPRN,PSA6D_2!G63,103433000000
+receipts,Income and wealth taxes,Taxes on income and wealth of which business taxes Miscellaneous taxes of which Petroleum revenue tax,ACCJ,PSA6D_2!I63,-443000000
+receipts,Income and wealth taxes,Taxes on income and wealth of which business taxes total Miscellaneous taxes,MF6Z,PSA6D_2!J63,752000000
+receipts,Other taxes,Other taxes of which Television licence,DH7A,PSA6D_3!C63,3910000000
+receipts,Other taxes,Other taxes of which Vehicle duty paid by households,CDDZ,PSA6D_3!D63,5529000000
+receipts,Other taxes,Other taxes of which Bank levy,KIH3,PSA6D_3!E63,1515000000
+receipts,Other taxes,Other taxes not elsewhere accounted for,MF72,PSA6D_3!F63,16444000000
+receipts,Contributions and other receipts,Compulsory social contributions,AIIH,PSA6D_4!C63,206748000000
+receipts,Contributions and other receipts,Total interest and dividends,LIQP,PSA6D_4!D63,21582000000
+receipts,Contributions and other receipts,"Other receipts, of which Gross operating surplus (imputed)",NRLN,PSA6D_4!H63,44424000000
+receipts,Contributions and other receipts,"Other receipts, of which Rent",NMCK,PSA6D_4!I63,366000000
+receipts,Contributions and other receipts,Other receipts not elsewhere accounted for,MF75,PSA6D_4!J63,4050000000
+spending,Goods and services,"Current expenditure on goods and services of which, Staff costs",NMBG,PSA6E_1!C63,229327000000
+spending,Goods and services,"Current expenditure on goods and services of which, market output and output for own final use",-MUT5,PSA6E_1!D63,-35465000000
+spending,Goods and services,"Current expenditure on goods and services of which, purchase of goods and services",MF76,PSA6E_1!E63,223936000000
+spending,Goods and services,"Current expenditure on goods and services of which, depreciation",NSRN,PSA6E_1!F63,44424000000
+spending,Subsidies and interest,Total Subsidies,NMCD,PSA6E_1!G63,31076000000
+spending,Subsidies and interest,Interest,NMFX,PSA6E_1!J63,96838000000
+spending,Net social benefits,Net social benefits of which national insurance fund benefits,QYRJ,PSA6E_2!C63,157813000000
+spending,Net social benefits,Net social benefits of which social assistance,NZGO,PSA6E_2!D63,172009000000
+spending,Net social benefits,Net social benefits of which public service pension payments,MF77,PSA6E_2!E63,56272000000
+spending,Net social benefits,Net social benefits of which public service pension contributions,-MF6Q,PSA6E_2!F63,-59700000000
+spending,Transfers and grants,"UK VAT, GNI and abatement contributions to the EU budget",M9LH,PSA6E_2!G63,0
+spending,Transfers and grants,Current transfers paid abroad,NMDZ,PSA6E_2!J63,7336000000
+spending,Transfers and grants,Current transfers received from abroad,-NMDL,PSA6E_2!L63,-5000000
+spending,Transfers and grants,Current transfers to local government,QYJR,PSA6E_2!M63,149171000000
+spending,Transfers and grants,Other current grants,NMFC,PSA6E_2!N63,23300000000
+spending,Gross investment,Gross capital formation,MS5Z,PSA6F!B63,78425000000
+spending,Gross investment,"Capital transfers to central government, of which Capital transfers from local government",-NMGL,PSA6F!E63,-1000000
+spending,Gross investment,"Capital transfers to central government, of which Capital transfers from public corporations",-MM9G,PSA6F!F63,0
+spending,Gross investment,"Capital transfers to central government, of which Capital transfers from private sector",-ANNN,PSA6F!G63,-1637000000
+spending,Gross investment,"Capital transfers from central government, of which Capital transfers to local government",MF78,PSA6F!I63,21207000000
+spending,Gross investment,"Capital transfers from central government, of which Capital transfers to public corporations",MF79,PSA6F!J63,1403000000
+spending,Gross investment,"Capital transfers from central government, of which Capital transfers to private sector",ANNI,PSA6F!K63,36796000000
+spending,Gross investment,"Capital transfers from central government, Capital transfers to Bank of England Asset Purchase Facility Fund",MF7A,PSA6F!L63,16660000000
+borrowing,Net borrowing,Net borrowing,-NMFJ,PSA6B_2!J63,125178000000
+control,receipts,Total current receipts,ANBV,PSA6B_1!L63,1124007000000
+control,spending,Memo item: Total expenditure,DU3N,PSA6B_2!K63,1249185000000
+sector,spending,Central government,ECOD,PSA6L!B63,1249185000000
+sector,spending,Local government,ECOC,PSA6L!C63,85742000000
+sector,spending,Public corporations,ECOE,PSA6L!E63,12105000000
+sector,spending,Public sector funded pension schemes,CWT8,PSA6L!F63,20822000000
+sector,spending,Bank of England,A7QL,PSA6L!G63,-4857000000
+sector,spending,Public sector excluding public sector banks,KX5Q,PSA6L!H63,1362997000000
+sector,borrowing,Central government net borrowing,-NMFJ,PSA2!B63,125178000000
+sector,borrowing,Local government net borrowing,-NMOE,PSA2!C63,15973000000
+sector,borrowing,Non-financial public corporations net borrowing,-CPCM,PSA2!E63,-4621000000
+sector,borrowing,Public Sector funded pensions net borrowing,-CWNY,PSA2!F63,-652000000
+sector,borrowing,Bank of England net borrowing,-JW2H,PSA2!H63,-5187000000
+sector,borrowing,Public sector net borrowing excluding public sector banks (PSNB ex),-J5II,PSA2!I63,130691000000

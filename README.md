@@ -11,7 +11,7 @@ uv sync --locked
 uv run finances run
 ```
 
-Python 3.15 is pinned. The first run downloads four Treasury workbooks.
+Python 3.15 is pinned. The first run downloads five Treasury workbooks.
 Use `uv run finances fetch` to verify or populate the cache separately.
 The source registry pins URLs, publication months and SHA-256 hashes.
 A changed file fails verification. Preserve the old cache before updating a release.
@@ -39,7 +39,16 @@ The SQL combines DEL administration and programme spending and selects departmen
 
 PESA publishes whole millions. A difference up to £500,000 is flagged as within rounding tolerance. Dashes remain null. Missing counterparts never become zero. The Single Intelligence Account has no mapped OSCAR counterpart. November OSCAR and July PESA have different publication dates. A difference alone cannot establish a revision.
 
-This first release covers departmental budgets only. It does not yet consolidate transfers, calculate total managed expenditure or ingest receipts.
+## Receipts and spending
+
+Start with these reports in `data/uk/2025-26/`. They are independent views. Never stack them into a single spending total.
+
+- `central_accounts.csv` has 26 receipt lines, 23 expenditure lines and net borrowing. Sum signed GBP within each flow. These are accrual accounts including non-cash items. Borrowing finances the gap. It is not tax revenue.
+- `local_accounts.csv` uses the ONS net presentation. Central grants appear as negative local spending. The £149.171bn current grant cancels when combining central and local figures. Do not add the sector totals again.
+- `sector_accounts.csv` shows contributions to the consolidated public sector excluding public sector banks. Filter out `is_total` before summing sectors. Receipts are implied by spending less borrowing, not separately observed gross sector revenues.
+- `spending_by_function.csv` uses July PESA Table 5.2. Sum only `level=function` for services, then add `adjustment` for total managed expenditure. Subfunctions sum £4m below the published services total at £1m source precision. Detail rows overlap their parents and sometimes cover multiple subfunctions.
+
+The committed UK [ONS Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110) extract preserves November 2026 figures and series identifiers under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The live URL changes. To regenerate the snapshot place the November workbook at `data/raw/ons.xlsx` and run `uv run python -m public_finances.ons`. The extractor checks its hash. The normal pipeline reads the snapshot directly.
 
 ## Verify
 

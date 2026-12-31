@@ -1,6 +1,6 @@
 # UK public finances · 2025–26 research notes
 
-The goal is to trace receipts and spending to the most detailed published lines while keeping totals reproducible. The pipeline currently covers departmental budgets. The wider public sector figures below are research findings from the named releases.
+The goal is to trace receipts and spending to the most detailed published lines while keeping totals reproducible. The pipeline keeps national accounts, spending by function and departmental budgets separate.
 
 ## Where the reconciliation stands
 
@@ -37,4 +37,12 @@ Two pitfalls from the initial investigation matter for this next step.
 1. OSCAR current expenditure of £1,080.375bn includes £179.556bn from local government. Comparing the central portion (£900.819bn) with ONS central current spending (£1,096.332bn) leaves £195.513bn. Setting aside ONS interest and depreciation leaves £54.251bn to investigate. This is a separate comparison from departmental DEL and AME.
 2. The 6,898 OSCAR rows with `NA_AGGREGATE_LONG_NAME = 'n/a'` net to £331.239bn. They include devolved transfers, pension liabilities, revaluations and lending. Preserve them without treating the net amount as additional spending.
 
-For receipts and borrowing, pin the November 2026 edition of [ONS Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110) before implementing the next checks. PSA1 and PSA6L imply £1,232.306bn receipts plus £130.691bn borrowing equals £1,362.997bn expenditure. PSA6D–F cover central government only. The live workbook changes monthly.
+For receipts and borrowing, the pipeline uses a pinned extract of [ONS Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110). PSA1 and PSA6L imply £1,232.306bn receipts plus £130.691bn borrowing equals £1,362.997bn expenditure. PSA6D–F cover central government only. The live workbook changes monthly.
+
+## Department boundaries and unallocated provision
+
+Reversing £31.620m resource and £1.630m capital transfers from Cabinet Office against the net X086 central allocations brings all six departmental comparisons within £0.5m of November controls. Five previously differed. See `boundary_rows.csv` and `boundaries.csv`. Both budgets balance independently. The match supports a reporting boundary explanation, but does not establish the administrative cause. Do not combine with the confirmed-only scenario because some rows overlap.
+
+[Budgeting guidance](https://www.gov.uk/government/publications/consolidated-budgeting-guidance-2025-to-2026/consolidated-budgeting-guidance-2025-26) describes voted DEL reserves. Scottish X075A523 is departmental AME. Its £785.775m cannot be removed by analogy. Excluding just goods and services and fixed investment would leave −£12.242m resource and +£30.613m capital. This is a sensitivity test only (`scotland_sensitivity.csv`).
+
+The [monthly OSCAR returns](https://www.gov.uk/government/publications/oscar-annual-release-november-2026) changed materially from R12 to R13. Comparing R13 with annual outturn across 223 Scottish segment and economic budget combinations found no difference above £6,000. Revisit Scotland after final outturn, expected in [spring 2027](https://www.parliament.scot/-/media/files/committees/session-7/social-justice-housing-and-local-government-committee/correspondence/2026/publication-of-scotlands-economic-and-fiscal-forecasts--december-2026.pdf#page=32). Until then prioritise programme breakdowns over further speculative adjustments.

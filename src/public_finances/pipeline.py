@@ -13,6 +13,8 @@ import duckdb
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
+from public_finances.functions import import_functions
+
 RAW = Path("data/raw")
 OUTPUT = Path("data/uk/2025-26")
 BUDGETS = {
@@ -135,32 +137,32 @@ def build() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with duckdb.connect() as db:
         import_oscar(db)
+        import_functions(db, RAW / "functions.xlsx")
         import_pesa(db)
         import_november(db)
         db.execute(Path("sql/budgets.sql").read_text())
         db.execute(Path("sql/supplements.sql").read_text())
         db.execute(Path("sql/scotland.sql").read_text())
-        for table in (
-            "oscar",
-            "pesa",
-            "classified",
+        db.execute(Path("sql/accounts.sql").read_text())
+        db.execute(Path("sql/boundaries.sql").read_text())
+        reports = (
             "reconciliation",
-            "november",
             "bridge",
             "supplements",
             "supplemented",
             "scotland",
             "scotland_offsets",
-        ):
+            "central_accounts",
+            "local_accounts",
+            "spending_by_function",
+            "sector_accounts",
+            "boundaries",
+            "boundary_rows",
+            "scotland_sensitivity",
+        )
+        for table in ("oscar", "pesa", "classified", "november", *reports):
             db.table(table).write_parquet(str(OUTPUT / f"{table}.parquet"))
-        for report in (
-            "reconciliation",
-            "bridge",
-            "supplements",
-            "supplemented",
-            "scotland",
-            "scotland_offsets",
-        ):
+        for report in reports:
             db.table(report).write_csv(str(OUTPUT / f"{report}.csv"), header=True)
         print("Budget | OSCAR | PESA | OSCAR minus PESA (GBP)")
         for row in db.sql(
