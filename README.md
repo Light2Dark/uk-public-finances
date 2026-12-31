@@ -1,6 +1,8 @@
 # Public finances
 
 Reconstruct UK departmental budgets for 2025–26 from [OSCAR annual outturn](https://www.gov.uk/government/publications/oscar-annual-release-november-2026) and compare them with [PESA](https://www.gov.uk/government/statistics/public-expenditure-statistical-analyses-2026) Annex E and Table 1.1.
+See [UK research notes](docs/uk-research.md) for reconciliation results, open questions and the next accounting checks.
+
 
 ## Run from the repository root
 
