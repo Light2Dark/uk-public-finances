@@ -39,25 +39,3 @@ export function displayNumber(value: number, format = "#,##0") {
       return String(value);
   }
 }
-
-export function search(index: Index, query: string) {
-  const exact = [];
-  const partial = [];
-  if (query) {
-    for (const [sheet, labels] of Object.entries(index)) {
-      for (const [cell, label] of Object.entries(labels)) {
-        const ref = sheet + "!" + cell;
-        if (
-          label.toLowerCase() === query ||
-          label.toLowerCase() === "-" + query ||
-          ref.toLowerCase() === query
-        ) {
-          exact.push({ ref, label });
-        } else if ((ref + " " + label).toLowerCase().includes(query)) {
-          partial.push({ ref, label });
-        }
-      }
-    }
-  }
-  return [...exact, ...partial];
-}

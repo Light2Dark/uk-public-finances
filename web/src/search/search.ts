@@ -1,6 +1,6 @@
 import { routes } from "../accounts";
 
-const aliases: Record<string, string[]> = {
+export const aliases: Record<string, string[]> = {
   CUDG: ["petrol", "diesel", "gasoline", "fuel tax"],
   NZGF: ["value added tax"],
   MS6W: ["pay as you earn"],
@@ -9,7 +9,7 @@ const aliases: Record<string, string[]> = {
   MM9F: ["stamp duty land tax", "sdlt"],
 };
 
-function normalize(text: string) {
+export function normalize(text: string) {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")

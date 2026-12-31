@@ -1,10 +1,11 @@
 import { Download, Search } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { rows } from "./accounts";
+import { searchWorkbook, type Figure } from "./search/workbook";
 import { published, resolveSource, sourceUrl, workbookUrl } from "./source";
 import metadata from "./workbook-data/metadata.json";
-import { displayNumber, search, type Sheet, index, loaders, sheets } from "./worksheet";
+import { displayNumber, type Sheet, loaders, sheets } from "./worksheet";
 
 const archives = import.meta.glob<string>("../../sources/archive/*.xlsx", {
   eager: true,
@@ -15,16 +16,15 @@ const file = archives["../../sources/archive/" + metadata.archive];
 const master = "Master";
 const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 10 });
 const fields = ["Flow", "Category", "Account", "Series", "Source", "Amount (£)"];
-const records = rows.map((row) => [
-  row.flow,
-  row.category,
-  row.label,
-  row.series,
-  row.source_cell,
-  Number(row.amount_gbp),
-]);
-
-function Master({ query }: { query: string }) {
+function Master({ accounts }: { accounts: Figure[] }) {
+  const records = accounts.map((row) => [
+    row.flow,
+    row.category,
+    row.label,
+    row.series,
+    row.ref,
+    row.amount,
+  ]);
   return (
     <table className="ledger">
       <thead>
@@ -36,7 +36,7 @@ function Master({ query }: { query: string }) {
       </thead>
       <tbody>
         {records
-          .filter((record) => record.join(" ").toLowerCase().includes(query))
+
           .map((record) => (
             <tr key={record[4]}>
               {record.map((value, i) => (
@@ -164,76 +164,142 @@ export default function Workbook({ hash }: { hash: string }) {
   const [limit, setLimit] = useState(50);
   const [input, setInput] = useState("");
   const query = input.trim().toLowerCase();
-  const matches = search(index, query);
+  const { direct, accounts, labels } = useMemo(() => searchWorkbook(query, sheet), [query, sheet]);
+  const suggestions = accounts.filter((item) => item.ref !== direct);
+  const first = direct ?? suggestions[0]?.ref ?? labels[0]?.ref;
+  const [open, setOpen] = useState(false);
+  function navigateResults(e: React.KeyboardEvent<HTMLElement>) {
+    const container = e.currentTarget.closest("search");
+    if (!container) {
+      return;
+    }
+
+    if (!open || !query || e.nativeEvent.isComposing) {
+      return;
+    }
+    const controls = Array.from(container.querySelectorAll<HTMLElement>("input, a, button"));
+    if (e.key === "Escape") {
+      e.preventDefault();
+      controls[0]?.focus();
+      setInput("");
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const position = controls.findIndex((control) => control === e.target);
+      controls[position + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+    }
+  }
   const active = useRef<HTMLAnchorElement>(null);
   useLayoutEffect(() => {
     active.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [hash]);
-  const direct = /^(?:([\w ]+)!)?([a-s]\d{1,3})$/i.exec(query);
-  const destination =
-    direct &&
-    (sheets.find((name) => name.toLowerCase() === direct[1]) ??
-      (!direct[1] && sheet !== master ? sheet : null));
   return (
     <section className="flex h-[calc(100dvh-8rem)] min-h-96 flex-col">
       <div className="flex flex-wrap items-center gap-4 py-5">
         <h1 className="mr-auto text-2xl font-semibold tracking-tight">Workbook</h1>
-        <div className="relative">
+        <search
+          className="relative"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setOpen(false);
+            }
+          }}
+        >
           <label className="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm focus-within:border-teal-700">
             <Search />
             <input
               type="search"
               aria-label="Search workbook"
-              placeholder="Label, series or sheet!cell"
+              placeholder="Account, series or sheet!cell"
+              onFocus={() => setOpen(true)}
               className="outline-none"
               value={input}
               onChange={(e) => {
+                setOpen(true);
                 setInput(e.target.value);
                 setLimit(50);
               }}
               onKeyDown={(e) => {
-                if (e.key === "Escape") {
+                navigateResults(e);
+                if (e.key === "Enter" && query && first && !e.nativeEvent.isComposing) {
+                  location.hash = sourceUrl(first);
                   setInput("");
                 }
               }}
             />
           </label>
-          {query && (
-            <div className="absolute right-0 z-30 mt-1 max-h-64 w-full overflow-auto rounded-md border border-slate-200 bg-white text-xs shadow-lg sm:w-96">
-              {destination && (
+          {open && query && (
+            <div
+              key={query}
+              className="absolute right-0 z-30 mt-1 max-h-[min(28rem,55dvh)] w-full overflow-auto rounded-md border border-slate-200 bg-white text-xs shadow-lg sm:w-[min(28rem,80vw)]"
+            >
+              {direct && (
                 <a
-                  className="block p-3 text-teal-800"
+                  className="block p-3 font-medium text-teal-800 hover:bg-slate-50"
+                  href={sourceUrl(direct)}
+                  onKeyDown={navigateResults}
                   onClick={() => setInput("")}
-                  href={sourceUrl(destination + "!" + direct[2]?.toUpperCase())}
                 >
-                  Go to {destination}!{direct[2]?.toUpperCase()}
+                  Go to {direct}
                 </a>
               )}
-              {matches.length > 0 && (
-                <p className="px-3 py-2 text-slate-500">
-                  {matches.length} {matches.length === 1 ? "match" : "matches"}
-                </p>
+              {suggestions.length > 0 && (
+                <>
+                  <p className="bg-slate-50 px-3 py-2 font-medium text-slate-600">
+                    2025–26 figures · {suggestions.length}
+                  </p>
+                  {suggestions.slice(0, limit).map((item) => (
+                    <a
+                      key={item.ref}
+                      href={sourceUrl(item.ref)}
+                      onKeyDown={navigateResults}
+                      onClick={() => setInput("")}
+                      className="block px-3 py-2 hover:bg-teal-50"
+                    >
+                      <span className="flex justify-between gap-2 text-sm font-medium">
+                        <span>{item.name}</span>
+                        <span className="shrink-0 text-teal-800">
+                          {item.amount < 0 ? "−" : ""}£{number.format(Math.abs(item.amount))}
+                        </span>
+                      </span>
+                      <span className="text-slate-500">
+                        {item.context} · {item.series} · {item.ref}
+                      </span>
+                    </a>
+                  ))}
+                </>
               )}
-              {matches.slice(0, limit).map(({ ref, label }) => (
-                <a
-                  key={ref}
-                  onClick={() => setInput("")}
-                  href={sourceUrl(ref)}
-                  className="block truncate px-3 py-2 hover:bg-slate-100"
+              {labels.length > 0 && (
+                <>
+                  <p className="bg-slate-50 px-3 py-2 font-medium text-slate-600">
+                    Worksheet matches · {labels.length}
+                  </p>
+                  {labels.slice(0, limit).map(({ ref, label }) => (
+                    <a
+                      key={ref}
+                      href={sourceUrl(ref)}
+                      onKeyDown={navigateResults}
+                      onClick={() => setInput("")}
+                      className="block px-3 py-2 hover:bg-teal-50"
+                    >
+                      <b className="mr-2 text-teal-800">{ref}</b>
+                      {label}
+                    </a>
+                  ))}
+                </>
+              )}
+              {Math.max(suggestions.length, labels.length) > limit && (
+                <button
+                  className="w-full text-teal-800"
+                  onKeyDown={navigateResults}
+                  onClick={() => setLimit(limit + 50)}
                 >
-                  <b className="mr-2 text-teal-800">{ref}</b>
-                  {label}
-                </a>
-              ))}
-              {matches.length > limit && (
-                <button className="w-full text-teal-800" onClick={() => setLimit(limit + 50)}>
                   Show more results
                 </button>
               )}
-              {!destination && !matches.length && <p className="p-3">No worksheet labels found</p>}
+              {!first && <p className="p-3">No matching figures or worksheet cells</p>}
             </div>
           )}
-        </div>
+        </search>
         <a
           href={file}
           download={metadata.archive}
@@ -253,7 +319,7 @@ export default function Workbook({ hash }: { hash: string }) {
           </p>
         ) : sheet === master ? (
           <div className="overflow-auto">
-            <Master query={query} />
+            <Master accounts={accounts} />
           </div>
         ) : (
           <Worksheet key={sheet} sheet={sheet} cell={cell} />
