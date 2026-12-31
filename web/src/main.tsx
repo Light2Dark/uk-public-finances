@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ChartNoAxesColumn, RotateCcw, Search, ChevronRight } from "lucide-react";
+import { ChartNoAxesColumn, RotateCcw, ChevronRight } from "lucide-react";
 import { left, right, routes, total, money, type Item } from "./accounts";
 import { Flow } from "./Flow";
+import { AccountSearch } from "./AccountSearch";
 import "./style.css";
 const share = (n: number, d: number) =>
   (n / d).toLocaleString("en-GB", { style: "percent", maximumFractionDigits: 4 });
@@ -72,7 +73,6 @@ function Inspector({ path, select }: { path: Item[]; select: (item: Item) => voi
 function App() {
   const [selected, setSelected] = useState(right[1]);
   const [open, setOpen] = useState(new Set<string>());
-  const [query, setQuery] = useState("");
   const [version, setVersion] = useState(0);
   const path = routes.find((p) => p.at(-1) === selected)!;
   function select(item: Item, toggle = false) {
@@ -86,15 +86,7 @@ function App() {
     }
     setOpen(next);
     setSelected(item);
-    setQuery("");
   }
-  const results = routes
-    .map((p) => p.at(-1)!)
-    .filter((n) =>
-      (n.name + " " + n.description + " " + n.id)
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-    );
   return (
     <main className="mx-auto px-4 md:px-6">
       <header className="flex justify-between py-5 items-center border-b border-slate-200">
@@ -107,43 +99,11 @@ function App() {
       <div className="flex flex-wrap items-center justify-between gap-4 my-8">
         <h1 className="font-semibold text-3xl tracking-tight">Central government flows</h1>
         <div className="flex items-center gap-2">
-          <div className="relative">
-            <label className="flex items-center gap-2 border border-slate-300 rounded-lg px-3 py-2">
-              <Search />
-              <input
-                type="search"
-                className="w-40 text-sm"
-                placeholder="Find a line or series"
-                aria-label="Find a line or series"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setQuery("");
-                  if (e.key === "Enter" && query.trim() && results.length) select(results[0]);
-                }}
-              />
-            </label>
-            {query.trim() && (
-              <div className="absolute z-10 bg-white shadow-lg p-2 max-h-72 w-full overflow-auto">
-                {results.length
-                  ? results.map((n) => (
-                      <button
-                        className="w-full text-left text-sm"
-                        key={n.id}
-                        onClick={() => select(n)}
-                      >
-                        {n.name}
-                      </button>
-                    ))
-                  : "No results"}
-              </div>
-            )}
-          </div>
+          <AccountSearch key={version} select={select} />
           <button
             onClick={() => {
               setOpen(new Set());
               setSelected(right[1]);
-              setQuery("");
               setVersion(version + 1);
             }}
           >

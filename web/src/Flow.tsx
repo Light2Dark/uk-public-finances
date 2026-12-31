@@ -172,7 +172,7 @@ export function Flow({ open, path, choose }: Props) {
             );
           })}
           <g transform={`translate(${center},${height / 2})`}>
-            <rect x="-70" y="-140" width="140" height="280" rx="7" fill="#354762" />
+            <rect x="-70" y="-140" width="140" height="280" fill="#354762" />
             {[
               ["Receipts", receipts],
               ["Net borrowing", total - receipts],
