@@ -3,7 +3,7 @@ import { csvParse } from "d3-dsv";
 import { funding, spending, type Account } from "./catalogue";
 
 declare const __ONS_CSV__: string;
-const rows = csvParse(__ONS_CSV__);
+export const rows = csvParse(__ONS_CSV__);
 export const accounts = rows.filter((r) =>
   ["receipts", "borrowing", "spending"].includes(r.flow ?? ""),
 );

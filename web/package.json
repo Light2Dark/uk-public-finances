@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
-    "build": "tsc --noEmit && vp build",
-    "test": "vp test run",
-    "check": "vp check --deny-warnings",
+    "workbook": "cd .. && uv run python -m public_finances.workbook",
+    "dev": "pnpm workbook && vp dev",
+    "build": "pnpm workbook && tsc --noEmit && vp build",
+    "test": "pnpm workbook && vp test run",
+    "check": "pnpm workbook && vp check --deny-warnings",
     "preview": "vp preview",
     "fix": "vp check --fix --deny-warnings"
   },

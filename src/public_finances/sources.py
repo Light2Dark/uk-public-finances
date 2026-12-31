@@ -18,6 +18,7 @@ class Source:
     publication_date: str
     archive: str | None = None
     archive_sha256: str | None = None
+    bulletin: str | None = None
 
     def __post_init__(self) -> None:
         date.fromisoformat(self.publication_date)

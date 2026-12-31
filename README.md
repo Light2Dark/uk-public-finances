@@ -8,7 +8,7 @@ This independent project compares published figures with reconstructions. It kee
 
 ## Run the interactive explorer
 
-The React app in `web/` uses the tracked `ons_2025_26.csv` at build time. It runs independently of the Python pipeline. Use Node.js 26 and pnpm 12.
+The React app in `web/` uses the tracked `ons_2025_26.csv` at build time. The dev and build commands use uv to export the archived ONS workbook into lazy-loaded worksheet files. Use uv, Node.js 26 and pnpm 12.
 
 ```sh
 cd web

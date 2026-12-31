@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 
 import { left, money, total, type Route, type Item } from "./accounts";
+import { published, sourceUrl } from "./source";
 
 function share(value: number, total: number) {
   const ratio = value / total;
@@ -73,11 +74,14 @@ export function Inspector({ route, select }: { route: Route; select: (item: Item
         </>
       )}
       <h3 className="mt-5">Source</h3>
-      <p>ONS Appendix A · November 2026</p>
+      <p>ONS Appendix A · Published {published}</p>
       {item.cell ? (
-        <p className="mt-2 font-mono text-xs">
+        <a
+          href={sourceUrl(item.cell)}
+          className="mt-2 inline-block font-mono text-xs text-teal-800 hover:underline"
+        >
           {item.cell} · {item.id}
-        </p>
+        </a>
       ) : (
         <p className="mt-1 text-slate-500">Calculated from signed components</p>
       )}

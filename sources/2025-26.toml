@@ -51,6 +51,7 @@ url = "https://assets.publishing.service.gov.uk/media/6b28f573963d6bb841d0cb3c/N
 sha256 = "92c80b4bd1ff822463b10ef02a5f6b2689286544d0ab9bcd53b9d78980e723e7"
 
 [ons]
+bulletin = "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/bulletins/publicsectorfinances/november2026"
 release = "2026-11"
 publication_date = "2026-12-22"
 url = "https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110/current/publicsectorfinancessummarytablesappendixafinal.xlsx"

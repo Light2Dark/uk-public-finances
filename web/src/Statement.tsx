@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, Download } from "lucide-react";
 import { Fragment, useState } from "react";
 
 import { left, receipts, right, routes, total, type Item } from "./accounts";
+import { sourceUrl } from "./source";
 
 function statementName(item: Item) {
   return item.name === "Contrib. & receipts" ? "Contribution & receipts" : item.name;
@@ -94,12 +95,15 @@ export function Statement() {
               ) : (
                 <div className="py-1.5 pr-2 pl-3 lg:pl-7">
                   {statementName(item)}{" "}
-                  <span
-                    title={item.sourceLabel}
-                    className="inline-block text-xs text-slate-500 lg:ml-2"
-                  >
-                    {item.id} · {item.cell}
-                  </span>
+                  {item.cell && (
+                    <a
+                      href={sourceUrl(item.cell)}
+                      title={item.sourceLabel}
+                      className="inline-block text-xs text-teal-800 hover:underline lg:ml-2"
+                    >
+                      {item.id} · {item.cell}
+                    </a>
+                  )}
                 </div>
               )}
             </th>
@@ -202,7 +206,12 @@ export function Statement() {
               <th scope="row" className="py-6 text-lg">
                 {borrowing.name}
                 <span className="block text-xs font-normal text-slate-500">
-                  Expenditure less receipts · {borrowing.id} · {borrowing.cell}
+                  Expenditure less receipts{" "}
+                  {borrowing.cell && (
+                    <a className="text-teal-800 hover:underline" href={sourceUrl(borrowing.cell)}>
+                      {borrowing.id} · {borrowing.cell}
+                    </a>
+                  )}
                 </span>
               </th>
               {figures(borrowing.value, 0, undefined, true)}

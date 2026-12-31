@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { lazy, Suspense, useLayoutEffect, useState, useRef } from "react";
 
 import { right, routes, routeFor, type Item } from "./accounts";
 import { Flow } from "./flow/Flow";
 import { Inspector } from "./Inspector";
 import { LogoMark } from "./Logo";
 import { AccountSearch } from "./search/AccountSearch";
+import { workbookUrl } from "./source";
 import { Statement } from "./Statement";
 
+const Workbook = lazy(() => import("./Workbook"));
 const initialItem = right[1];
 if (!initialItem) {
   throw new Error("Missing default spending account");
@@ -14,6 +16,22 @@ if (!initialItem) {
 const initialRoute = routeFor(initialItem);
 
 export function App() {
+  const [hash, setHash] = useState(location.hash);
+  const viewing = hash.startsWith("#/workbook/");
+  const scroll = useRef(0);
+  useLayoutEffect(() => {
+    function navigate() {
+      if (!viewing && location.hash.startsWith("#/workbook/")) {
+        scroll.current = window.scrollY;
+      }
+      setHash(location.hash);
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, [viewing]);
+  useLayoutEffect(() => {
+    window.scrollTo(0, viewing ? 0 : scroll.current);
+  }, [viewing]);
   const [route, setRoute] = useState(initialRoute);
   const [open, setOpen] = useState(new Set<string>());
   const [version, setVersion] = useState(0);
@@ -39,35 +57,58 @@ export function App() {
     setRoute(nextRoute);
   }
   return (
-    <main className="mx-auto px-4 md:px-6">
-      <header className="flex items-center justify-between border-b border-slate-200 py-5">
+    <main className="mx-auto px-4 md:px-8 lg:px-12 xl:px-20">
+      <header className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-slate-200 py-5">
         <div className="flex items-center gap-2.5">
           <LogoMark className="h-7 w-7" />
           <span className="font-brand text-[1.3125rem] leading-none font-semibold tracking-[-0.008em]">
             UK Public Finances
           </span>
         </div>
-        <span className="text-sm">April 2025 – March 2026</span>
+        <nav className="flex gap-5 text-sm font-medium">
+          <a
+            href="#/"
+            aria-current={!viewing ? "page" : undefined}
+            className="underline-offset-8 aria-[current=page]:text-teal-700 aria-[current=page]:underline"
+          >
+            Explorer
+          </a>
+          <a
+            href={workbookUrl}
+            aria-current={viewing ? "page" : undefined}
+            className="underline-offset-8 aria-[current=page]:text-teal-700 aria-[current=page]:underline"
+          >
+            Workbook
+          </a>
+        </nav>
+        <span className="ml-auto text-sm">April 2025 – March 2026</span>
       </header>
-      <div className="my-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-semibold tracking-tight">Central government flows</h1>
-        <AccountSearch key={version} select={select} />
+      {viewing && (
+        <Suspense fallback={<p>Loading workbook…</p>}>
+          <Workbook hash={hash} />
+        </Suspense>
+      )}
+      <div hidden={viewing}>
+        <div className="my-8 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-semibold tracking-tight">Central government flows</h1>
+          <AccountSearch key={version} select={select} />
+        </div>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+          <Flow
+            key={version}
+            route={route}
+            open={open}
+            choose={(n) => select(n, true)}
+            reset={() => {
+              setOpen(new Set());
+              setRoute(initialRoute);
+              setVersion(version + 1);
+            }}
+          />
+          <Inspector route={route} select={(n) => select(n)} />
+        </div>
+        <Statement />
       </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <Flow
-          key={version}
-          route={route}
-          open={open}
-          choose={(n) => select(n, true)}
-          reset={() => {
-            setOpen(new Set());
-            setRoute(initialRoute);
-            setVersion(version + 1);
-          }}
-        />
-        <Inspector route={route} select={(n) => select(n)} />
-      </div>
-      <Statement />
       <footer className="mt-6 border-t border-slate-200 py-6 text-sm leading-relaxed text-slate-500">
         <p>
           Contains public sector information licensed under the{" "}
