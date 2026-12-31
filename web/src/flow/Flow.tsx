@@ -1,4 +1,4 @@
-import { Minus, Plus, Maximize2 } from "lucide-react";
+import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useMemo, useLayoutEffect, useRef, useState } from "react";
 
 import { type Route, type Item, money, total, receipts } from "../accounts";
@@ -6,9 +6,14 @@ import { column, layout } from "./layout";
 import { useExpansion } from "./useExpansion";
 import { usePinchZoom, type ZoomAnchor } from "./usePinchZoom";
 
-type Props = { open: ReadonlySet<string>; route: Route; choose: (item: Item) => void };
+type Props = {
+  open: ReadonlySet<string>;
+  route: Route;
+  choose: (item: Item) => void;
+  reset: () => void;
+};
 
-export function Flow({ open, route, choose }: Props) {
+export function Flow({ open, route, choose, reset }: Props) {
   const view = useRef<HTMLDivElement>(null);
   const [manualZoom, setZoom] = useState<number>();
   const [available, setAvailable] = useState(908);
@@ -64,8 +69,8 @@ export function Flow({ open, route, choose }: Props) {
   usePinchZoom(view, anchor, zoom, setZoom);
   return (
     <div className="relative min-w-0">
-      <div className="flex items-center justify-center pb-2 text-xs font-medium">
-        <div className="flex items-center gap-1">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center pb-2 text-xs font-medium">
+        <div className="col-start-2 flex items-center gap-1">
           <button
             aria-label="Zoom out"
             onClick={() => setZoom(Math.max(Math.min(zoom, 0.25), zoom - 0.15))}
@@ -76,19 +81,11 @@ export function Flow({ open, route, choose }: Props) {
           <button aria-label="Zoom in" onClick={() => setZoom(Math.min(5, zoom + 0.15))}>
             <Plus />
           </button>
-          <button
-            title="Fit diagram"
-            aria-label="Fit diagram"
-            onClick={() => {
-              const el = view.current;
-              if (el) {
-                setZoom(Math.min(5, el.clientWidth / width, el.clientHeight / height));
-              }
-            }}
-          >
-            <Maximize2 />
-          </button>
         </div>
+        <button className="justify-self-end" onClick={reset}>
+          <RotateCcw />
+          Reset
+        </button>
       </div>
       <div
         ref={view}

@@ -1,10 +1,11 @@
-import { ChartNoAxesColumn, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 import { right, routes, routeFor, type Item } from "./accounts";
 import { Flow } from "./flow/Flow";
 import { Inspector } from "./Inspector";
+import { LogoMark } from "./Logo";
 import { AccountSearch } from "./search/AccountSearch";
+import { Statement } from "./Statement";
 
 const initialItem = right[1];
 if (!initialItem) {
@@ -40,42 +41,35 @@ export function App() {
   return (
     <main className="mx-auto px-4 md:px-6">
       <header className="flex items-center justify-between border-b border-slate-200 py-5">
-        <div className="flex items-center gap-2 font-bold tracking-tight">
-          <ChartNoAxesColumn className="text-teal-700" />
-          UK Public Finances
+        <div className="flex items-center gap-2.5">
+          <LogoMark className="h-7 w-7" />
+          <span className="font-brand text-[1.3125rem] leading-none font-semibold tracking-[-0.008em]">
+            UK Public Finances
+          </span>
         </div>
         <span className="text-sm">April 2025 – March 2026</span>
       </header>
       <div className="my-8 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">Central government flows</h1>
-        <div className="flex items-center gap-2">
-          <AccountSearch key={version} select={select} />
-          <button
-            onClick={() => {
-              setOpen(new Set());
-              setRoute(initialRoute);
-              setVersion(version + 1);
-            }}
-          >
-            <RotateCcw />
-            Reset
-          </button>
-        </div>
+        <AccountSearch key={version} select={select} />
       </div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <Flow key={version} route={route} open={open} choose={(n) => select(n, true)} />
+        <Flow
+          key={version}
+          route={route}
+          open={open}
+          choose={(n) => select(n, true)}
+          reset={() => {
+            setOpen(new Set());
+            setRoute(initialRoute);
+            setVersion(version + 1);
+          }}
+        />
         <Inspector route={route} select={(n) => select(n)} />
       </div>
+      <Statement />
       <footer className="mt-6 border-t border-slate-200 py-6 text-sm leading-relaxed text-slate-500">
         <p>
-          Amber shows borrowing or deductions. Ribbon ends use a common scale with a minimum width
-          for small amounts. Splits taper where deductions affect the net total.
-        </p>
-        <p>
-          Receipts fund spending collectively. The diagram does not assign individual taxes to
-          services.
-        </p>
-        <p className="mt-3">
           Contains public sector information licensed under the{" "}
           <a
             className="underline"

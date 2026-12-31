@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round" role="img" aria-labelledby="title desc">
+  <title id="title">UK Public Finances</title>
+  <desc id="desc">Pound sign whose amber crossbar branches into two ribbons beneath a teal spine.</desc>
+  <g transform="translate(-0.625 1.648)">
+    <path d="M44 18C40 11 25 12 25 25V38C25 44 21 47 13 47" stroke="#2bb5ae" stroke-width="8"/>
+    <path d="M13 35H34" stroke="#e5a44a" stroke-width="8"/>
+    <path d="M34 35C41 35 41 25 47 25H53" stroke="#e5a44a" stroke-width="6.5"/>
+    <path d="M34 35C41 35 41 45 47 45H53" stroke="#e5a44a" stroke-width="6.5"/>
+  </g>
+</svg>

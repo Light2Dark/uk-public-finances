@@ -1,3 +1,5 @@
+<img src="brand/logo.svg" alt="UK Public Finances" height="48" />
+
 # UK Public Finances
 
 Explore UK government receipts, borrowing and expenditure for **April 2025 to March 2026**. Build 25 datasets from official publications and trace figures back to source cells, programme codes and accounting records.
