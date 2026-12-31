@@ -1,19 +1,22 @@
-import { left, right, total, type Item } from "./accounts";
+import { left, right, total, type Item } from "../accounts";
+
 export const column = 260;
 const hub = 140;
 const first = 204;
 const margin = 180;
+
 export type Position = {
   item: Item;
   x: number;
   y: number;
-  direction: number;
+  direction: -1 | 1;
   width: number;
   ribbon: string;
   visibility: number;
   expanded: number;
   start: number;
 };
+
 type Branch = {
   item: Item;
   width: number;
@@ -22,15 +25,18 @@ type Branch = {
   children: Branch[];
   expanded: number;
 };
+
 function sumHeight(branches: Branch[]) {
   return branches.reduce((s, b) => s + b.height, 0);
 }
+
 function extent(branches: Branch[]) {
   return Math.max(0, ...branches.map((b) => b.extent));
 }
-export function layout(open: Set<string>, progress?: Map<string, number>) {
+
+export function layout(open: ReadonlySet<string>, progress?: ReadonlyMap<string, number>) {
   const positions: Position[] = [];
-  function measure(items: Item[]): Branch[] {
+  function measure(items: readonly Item[]): Branch[] {
     return items.map((item) => {
       const width = item.value === 0 ? 0 : Math.max(2, (Math.abs(item.value) / total) * 280);
       const expanded = progress?.get(item.id) ?? Number(open.has(item.id));
@@ -46,30 +52,32 @@ export function layout(open: Set<string>, progress?: Map<string, number>) {
       };
     });
   }
-  const incoming = measure(left),
-    outgoing = measure(right);
+  const incoming = measure(left);
+  const outgoing = measure(right);
   const center = margin + first + extent(incoming) + hub / 2;
   const height = Math.max(480, sumHeight(incoming), sumHeight(outgoing)) + 24;
   function place(
     branches: Branch[],
     start: number,
     parentY: number,
-    direction: number,
+    direction: -1 | 1,
     parentWidth: number,
     distance: number,
     visibility: number,
   ) {
-    if (!branches.length) return;
+    if (!branches.length) {
+      return;
+    }
     let top = parentY - (sumHeight(branches) * visibility) / 2;
     let source = parentY - parentWidth / 2;
     const gross = branches.reduce((s, b) => s + b.width, 0);
-    const x = start + direction * distance * visibility,
-      mid = (start + x) / 2;
+    const x = start + direction * distance * visibility;
+    const mid = (start + x) / 2;
     for (const { item, width, height, children, expanded } of branches) {
       // Deductions and minimum widths can make gross children wider than their net parent.
       const slice = gross ? (width / gross) * parentWidth : 0;
-      const y = top + (height * visibility) / 2,
-        end = y - width / 2;
+      const y = top + (height * visibility) / 2;
+      const end = y - width / 2;
       const ribbon = `M${start} ${source} C${mid} ${source} ${mid} ${end} ${x} ${end} v${width} C${mid} ${end + width} ${mid} ${source + slice} ${start} ${source + slice}Z`;
       positions.push({ item, x, y, direction, width, ribbon, visibility, expanded, start });
       place(children, x, y, direction, width, column, visibility * expanded);

@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
-export function useExpansion(open: Set<string>) {
+
+export function useExpansion(open: ReadonlySet<string>) {
   const current = useRef(new Map<string, number>());
-  const [progress, setProgress] = useState(current.current);
+  const [progress, setProgress] = useState(new Map<string, number>());
   useLayoutEffect(() => {
     const from = current.current;
     const ids = new Set([...from.keys(), ...open]);
@@ -14,13 +15,19 @@ export function useExpansion(open: Set<string>) {
       const next = new Map<string, number>();
       for (const id of ids) {
         const initial = from.get(id) ?? 0;
-        if (open.has(id) || t < 1) next.set(id, initial + (Number(open.has(id)) - initial) * eased);
+        if (open.has(id) || t < 1) {
+          next.set(id, initial + (Number(open.has(id)) - initial) * eased);
+        }
       }
       current.current = next;
       setProgress(next);
-      if (t < 1) frame = requestAnimationFrame(tick);
+      if (t < 1) {
+        frame = requestAnimationFrame(tick);
+      }
     }
-    if (ids.size) tick(start);
+    if (ids.size) {
+      tick(start);
+    }
     return () => cancelAnimationFrame(frame);
   }, [open]);
   return progress;

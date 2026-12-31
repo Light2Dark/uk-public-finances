@@ -1,41 +1,67 @@
-import { usePinchZoom } from "./usePinchZoom";
-import { useExpansion } from "./useExpansion";
-import { useLayoutEffect, useRef, useState } from "react";
-import { type Item, money, total, receipts } from "./accounts";
-import { column, layout } from "./layout";
 import { Minus, Plus, Maximize2 } from "lucide-react";
-type Props = { open: Set<string>; path: Item[]; choose: (item: Item) => void };
-export function Flow({ open, path, choose }: Props) {
+import { useMemo, useLayoutEffect, useRef, useState } from "react";
+
+import { type Route, type Item, money, total, receipts } from "../accounts";
+import { column, layout } from "./layout";
+import { useExpansion } from "./useExpansion";
+import { usePinchZoom, type ZoomAnchor } from "./usePinchZoom";
+
+type Props = { open: ReadonlySet<string>; route: Route; choose: (item: Item) => void };
+
+export function Flow({ open, route, choose }: Props) {
   const view = useRef<HTMLDivElement>(null);
   const [manualZoom, setZoom] = useState<number>();
   const [available, setAvailable] = useState(908);
   const [space, setSpace] = useState(600);
   useLayoutEffect(() => {
+    const el = view.current;
+    if (!el) {
+      return;
+    }
     const observer = new ResizeObserver(([entry]) => {
+      if (!entry) {
+        return;
+      }
       setAvailable(entry.contentRect.width);
       setSpace(entry.contentRect.height);
     });
-    observer.observe(view.current!);
+    observer.observe(el);
     return () => observer.disconnect();
   }, []);
   const zoom = manualZoom ?? Math.max(0.75, Math.min(available / 908, space / 504));
   const [hover, setHover] = useState("");
-  const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(
-    null,
-  );
+  const drag = useRef<{
+    x: number;
+    y: number;
+    left: number;
+    top: number;
+    moved: boolean;
+  } | null>(null);
   const progress = useExpansion(open);
-  const { positions, center, height, width } = layout(open, progress);
-  const selected = path.at(-1)!;
+  const { positions, center, height, width } = useMemo(
+    () => layout(open, progress),
+    [open, progress],
+  );
+  const selected = route.item;
+  const anchor = useRef<ZoomAnchor | null>(null);
+  // Recenter before the pinch effect consumes the pending anchor.
   useLayoutEffect(() => {
-    const el = view.current!;
-    if (anchor.current) return;
+    const el = view.current;
+    if (!el) {
+      return;
+    }
+    if (anchor.current) {
+      return;
+    }
     const pos = positions.find((p) => p.item === selected);
-    if (!pos) return;
+    if (!pos) {
+      return;
+    }
     const focus = pos.x + pos.direction * (90 + (pos.expanded * column) / 2);
     el.scrollLeft = (progress.size ? focus : center) * zoom - el.clientWidth / 2;
     el.scrollTop = (progress.size ? pos.y : height / 2) * zoom - el.clientHeight / 2;
-  }, [open, selected, zoom, available, space, progress]);
-  const anchor = usePinchZoom(view, zoom, setZoom);
+  }, [selected, zoom, positions, center, height, progress, available, space]);
+  usePinchZoom(view, anchor, zoom, setZoom);
   return (
     <div className="relative min-w-0">
       <div className="flex items-center justify-center pb-2 text-xs font-medium">
@@ -53,11 +79,12 @@ export function Flow({ open, path, choose }: Props) {
           <button
             title="Fit diagram"
             aria-label="Fit diagram"
-            onClick={() =>
-              setZoom(
-                Math.min(5, view.current!.clientWidth / width, view.current!.clientHeight / height),
-              )
-            }
+            onClick={() => {
+              const el = view.current;
+              if (el) {
+                setZoom(Math.min(5, el.clientWidth / width, el.clientHeight / height));
+              }
+            }}
           >
             <Maximize2 />
           </button>
@@ -65,7 +92,7 @@ export function Flow({ open, path, choose }: Props) {
       </div>
       <div
         ref={view}
-        className="h-[clamp(380px,calc(100dvh-420px),760px)] touch-pan-x touch-pan-y overflow-auto cursor-grab active:cursor-grabbing select-none"
+        className="h-[clamp(380px,calc(100dvh-420px),760px)] cursor-grab touch-pan-x touch-pan-y overflow-auto select-none active:cursor-grabbing"
         onPointerDown={(e) => {
           drag.current = null;
           if (e.pointerType === "mouse") {
@@ -80,10 +107,14 @@ export function Flow({ open, path, choose }: Props) {
         }}
         onPointerMove={(e) => {
           const d = drag.current;
-          if (!d || !e.buttons) return;
+          if (!d || !e.buttons) {
+            return;
+          }
           const dx = e.clientX - d.x,
             dy = e.clientY - d.y;
-          if (Math.hypot(dx, dy) > 4) d.moved = true;
+          if (Math.hypot(dx, dy) > 4) {
+            d.moved = true;
+          }
           if (d.moved) {
             e.currentTarget.scrollLeft = d.left - dx;
             e.currentTarget.scrollTop = d.top - dy;
@@ -105,7 +136,7 @@ export function Flow({ open, path, choose }: Props) {
                 : direction < 0
                   ? "#13928e"
                   : "#8362c3";
-            const active = path.includes(item) || hover === item.id;
+            const active = selected === item || route.ancestors.includes(item) || hover === item.id;
             const tx = x + direction * (13 - 26 * expanded);
             const labelY = y - 5 - expanded * (width / 2 + 29);
             const inside = expanded > 0.5;
@@ -114,6 +145,7 @@ export function Flow({ open, path, choose }: Props) {
               <g
                 key={item.id}
                 opacity={visibility}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- SVG groups cannot be HTML buttons.
                 role="button"
                 tabIndex={0}
                 aria-label={item.name + " " + money(item.value)}
@@ -122,7 +154,9 @@ export function Flow({ open, path, choose }: Props) {
                 onMouseEnter={() => setHover(item.id)}
                 onMouseLeave={() => setHover("")}
                 onClick={() => {
-                  if (!drag.current?.moved) choose(item);
+                  if (!drag.current?.moved) {
+                    choose(item);
+                  }
                 }}
                 onKeyDown={(e) => {
                   if (["Enter", " "].includes(e.key)) {

@@ -6,8 +6,9 @@
     "dev": "vp dev",
     "build": "tsc --noEmit && vp build",
     "test": "vp test run",
-    "check": "vp check",
-    "preview": "vp preview"
+    "check": "vp check --deny-warnings",
+    "preview": "vp preview",
+    "fix": "vp check --fix --deny-warnings"
   },
   "dependencies": {
     "@radix-ui/react-popover": "^1.5.1",

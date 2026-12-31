@@ -1,4 +1,4 @@
-import { routes } from "./accounts";
+import { routes } from "../accounts";
 
 const aliases: Record<string, string[]> = {
   CUDG: ["petrol", "diesel", "gasoline", "fuel tax"],
@@ -17,14 +17,14 @@ function normalize(text: string) {
 }
 
 const index = new Map(
-  routes.map((path) => {
-    const item = path.at(-1)!;
+  routes.map(({ item }) => {
     return [
       item.id,
       {
         name: normalize(item.name),
         series: item.cell ? normalize(item.id) : undefined,
         description: normalize(item.description),
+        sourceLabel: normalize(item.sourceLabel ?? ""),
         aliases: aliases[item.id] ?? [],
       },
     ];
@@ -32,18 +32,39 @@ const index = new Map(
 );
 
 // cmdk sorts positive scores in descending order and hides zero scores.
+
 export function accountScore(id: string, search: string): number {
   const item = index.get(id);
-  if (!item) return 0;
-  if (!search.trim()) return 1;
+  if (!item) {
+    return 0;
+  }
+  if (!search.trim()) {
+    return 1;
+  }
   const query = normalize(search);
-  if (!query) return 0;
-  if (item.name === query || item.series === query) return 1;
-  if (item.name.startsWith(query)) return 0.9;
-  if (item.series?.startsWith(query)) return 0.85;
-  if (item.name.includes(" " + query)) return 0.8;
-  if (item.name.includes(query)) return 0.7;
-  if (item.aliases.some((alias) => alias.includes(query))) return 0.6;
-  if (item.description.includes(query)) return 0.5;
+  if (!query) {
+    return 0;
+  }
+  if (item.name === query || item.series === query) {
+    return 1;
+  }
+  if (item.name.startsWith(query)) {
+    return 0.9;
+  }
+  if (item.series?.startsWith(query)) {
+    return 0.85;
+  }
+  if (item.name.includes(" " + query)) {
+    return 0.8;
+  }
+  if (item.name.includes(query)) {
+    return 0.7;
+  }
+  if (item.aliases.some((alias) => alias.includes(query))) {
+    return 0.6;
+  }
+  if (item.description.includes(query) || item.sourceLabel.includes(query)) {
+    return 0.5;
+  }
   return 0;
 }
