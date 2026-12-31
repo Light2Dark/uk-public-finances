@@ -70,3 +70,5 @@ The confirmation check separately compares only Confirmed OSCAR entries. This is
 - Scotland remains unchanged pending a full reconciliation. No confirmed-only filter is applied.
 
 National totals already include each supplement once. Exclude them when summing departments. Recheck coverage before changing source releases because segment names alone cannot rule out overlap.
+
+The [Scottish reconciliation](docs/uk-research.md#scottish-block-grants) produces `scotland.csv` and `scotland_offsets.csv` alongside the other reports. These diagnostics do not change the totals.

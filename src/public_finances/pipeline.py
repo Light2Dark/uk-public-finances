@@ -139,6 +139,7 @@ def build() -> None:
         import_november(db)
         db.execute(Path("sql/budgets.sql").read_text())
         db.execute(Path("sql/supplements.sql").read_text())
+        db.execute(Path("sql/scotland.sql").read_text())
         for table in (
             "oscar",
             "pesa",
@@ -148,9 +149,18 @@ def build() -> None:
             "bridge",
             "supplements",
             "supplemented",
+            "scotland",
+            "scotland_offsets",
         ):
             db.table(table).write_parquet(str(OUTPUT / f"{table}.parquet"))
-        for report in ("reconciliation", "bridge", "supplements", "supplemented"):
+        for report in (
+            "reconciliation",
+            "bridge",
+            "supplements",
+            "supplemented",
+            "scotland",
+            "scotland_offsets",
+        ):
             db.table(report).write_csv(str(OUTPUT / f"{report}.csv"), header=True)
         print("Budget | OSCAR | PESA | OSCAR minus PESA (GBP)")
         for row in db.sql(

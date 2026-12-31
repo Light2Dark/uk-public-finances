@@ -106,3 +106,18 @@ def test_supplements_count_once(results: duckdb.DuckDBPyConnection) -> None:
     """).fetchall()
         == []
     )
+
+
+def test_scottish_block_grants_cancel(results: duckdb.DuckDBPyConnection) -> None:
+    assert results.sql("""
+        select count(*), count(distinct del_row), count(distinct ame_row),
+               sum(abs(del_gbp + ame_gbp)) from scotland_offsets
+    """).fetchall() == [(5, 5, 5, 0)]
+    assert results.sql("""
+        select del_budget, oscar_before_offset_gbp - treasury_combined_gbp,
+               combined_gap_gbp, del_less_reserve_gap_gbp
+        from scotland order by del_budget
+    """).fetchall() == [
+        ("Capital DEL", 238233000, 238233000, 24945000),
+        ("Resource DEL", 320366000, 320366000, 375000),
+    ]

@@ -13,7 +13,17 @@ Run `uv run finances run` and open `data/uk/2025-26/supplemented.csv`. A positiv
 
 - **Revisions.** Comparing November OSCAR with November Treasury figures resolves 14 departmental differences against July PESA, including Work and Pensions and Transport resource AME. See `bridge.csv`. Restricting OSCAR to confirmed entries resolves all four Welsh differences but worsens Education resource DEL. Keep that filter as a sensitivity check.
 - **Defence and intelligence.** Adding MOD operations leaves Defence resource and capital DEL within £109,000 and £56,000 respectively. The reason for omission remains unverified. Intelligence contributes £5.759bn of Treasury aggregates with restricted underlying detail. These cannot independently validate the same totals. See the [source notes](../README.md#supplemented-november-comparison).
-- **Scotland remains open.** OSCAR has five DEL allocation rows, all in-year returns. The [Scottish accounts](https://www.gov.scot/publications/scottish-government-consolidated-accounts-year-ended-31-march-2026/) report a provisional £312m resource underspend, consistent with the £312.375m gap. Capital and financial transaction underspends of £46m leave £25.045m of the £71.045m gap unexplained. Check final outturn and budget boundaries before adjusting anything. Capital AME is separately £167.188m above Treasury.
+
+### Scottish block grants
+
+Each of the five Scottish DEL allocation entries has an equal and opposite departmental AME entry in the same account. See `scotland_offsets.csv` for the workbook rows. Reclassifying the allocation changes both budgets and leaves their sum unchanged.
+
+| £m above November Treasury figures | DEL | AME | Combined |
+|---|---:|---:|---:|
+| Resource | 312.375 | 7.991 | 320.366 |
+| Capital | 71.045 | 167.188 | 238.233 |
+
+[Scotland Reserve table 19](https://www.gov.scot/publications/fiscal-framework-outturn-report-2026/pages/10/) reports provisional additions of £312.0m resource, £42.1m capital and £4.0m financial transactions. Comparing additions with DEL leaves £0.375m and £24.945m respectively. This does not establish a common accounting boundary. No reserve amount is deducted. The next evidence needed is a breakdown of Treasury's combined controls against Scottish expenditure before the allocation offsets, including any revisions after the in-year returns.
 
 ## Moving from budgets to public spending
 
