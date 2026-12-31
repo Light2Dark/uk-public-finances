@@ -129,10 +129,10 @@ export function Flow({ open, route, choose, reset }: Props) {
           {positions.map(({ item, x, y, direction, width, ribbon, expanded, visibility }) => {
             const color =
               item.value < 0 || item.id === "-NMFJ"
-                ? "#cc8325"
+                ? "var(--color-flow-borrowing)"
                 : direction < 0
-                  ? "#13928e"
-                  : "#8362c3";
+                  ? "var(--color-flow-funding)"
+                  : "var(--color-flow-spending)";
             const active = selected === item || route.ancestors.includes(item) || hover === item.id;
             const tx = x + direction * (13 - 26 * expanded);
             const labelY = y - 5 - expanded * (width / 2 + 29);
@@ -179,7 +179,7 @@ export function Flow({ open, route, choose, reset }: Props) {
                 />
                 <text
                   paintOrder="stroke"
-                  stroke="white"
+                  stroke="var(--color-white)"
                   strokeWidth={4 * expanded}
                   strokeLinejoin="round"
                   textAnchor={direction < 0 ? "end" : "start"}
@@ -191,10 +191,15 @@ export function Flow({ open, route, choose, reset }: Props) {
                   y={labelY}
                   fontSize="14"
                   fontWeight={active ? 650 : 450}
-                  fill="#263950"
+                  fill="var(--color-flow-label)"
                 >
                   {item.name}
-                  <tspan x={tx} dy="22" fontWeight="700" fill={active ? color : "#263950"}>
+                  <tspan
+                    x={tx}
+                    dy="22"
+                    fontWeight="700"
+                    fill={active ? color : "var(--color-flow-label)"}
+                  >
                     {money(item.value)}
                     {item.children.length ? (open.has(item.id) ? "  −" : "  +") : ""}
                   </tspan>

@@ -1,3 +1,4 @@
+import { Moon, Sun } from "lucide-react";
 import { lazy, Suspense, useLayoutEffect, useState, useRef } from "react";
 
 import { right, routes, routeFor, type Item } from "./accounts";
@@ -7,6 +8,28 @@ import { LogoMark } from "./Logo";
 import { AccountSearch } from "./search/AccountSearch";
 import { workbookUrl } from "./source";
 import { Statement } from "./Statement";
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  const nextTheme = dark ? "light" : "dark";
+  const label = `Switch to ${nextTheme} mode`;
+
+  function toggleTheme() {
+    document.documentElement.dataset.theme = nextTheme;
+    setDark(!dark);
+    try {
+      localStorage.setItem("theme", nextTheme);
+    } catch {
+      // Keep the selection for this page when storage is disabled.
+    }
+  }
+
+  return (
+    <button type="button" aria-label={label} title={label} onClick={toggleTheme}>
+      {dark ? <Sun aria-hidden /> : <Moon aria-hidden />}
+    </button>
+  );
+}
 
 const Workbook = lazy(() => import("./Workbook"));
 const initialItem = right[1];
@@ -81,7 +104,10 @@ export function App() {
             Workbook
           </a>
         </nav>
-        <span className="ml-auto text-sm">April 2025 – March 2026</span>
+        <div className="ml-auto flex items-center gap-3 text-sm">
+          April 2025 – March 2026
+          <ThemeToggle />
+        </div>
       </header>
       {viewing && (
         <Suspense fallback={<p>Loading workbook…</p>}>

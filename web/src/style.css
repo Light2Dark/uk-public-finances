@@ -12,8 +12,53 @@
   --font-brand: "Source Serif 4", Georgia, serif;
 }
 
-body {
+@theme static {
+  --color-funding: #09766f;
+  --color-borrowing: #945006;
+  --color-spending: #7048b7;
+  --color-flow-label: #263950;
+  --color-flow-funding: #13928e;
+  --color-flow-borrowing: #cc8325;
+  --color-flow-spending: #8362c3;
+}
+
+:root {
+  color-scheme: light;
+  background: var(--color-white);
   color: #22364b;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e1eaf4;
+  --color-white: #101923;
+  --color-slate-50: #172330;
+  --color-slate-100: #202f40;
+  --color-slate-200: #304155;
+  --color-slate-300: #51647a;
+  --color-slate-500: #a1b4c9;
+  --color-slate-600: #bbccdd;
+  --color-slate-800: #e1eaf4;
+  --color-teal-50: #123337;
+  --color-teal-100: #17474a;
+  --color-teal-600: #2dd4bf;
+  --color-teal-700: #5eead4;
+  --color-teal-800: #79efdb;
+  --color-teal-900: #99f6e4;
+  --color-teal-950: #ccfbf1;
+  --color-amber-100: #49341a;
+  --color-amber-800: #ffc46c;
+  --color-amber-900: #ffdfa0;
+  --color-funding: #5eead4;
+  --color-borrowing: #ffc46c;
+  --color-spending: #c4a5ff;
+  --color-flow-label: #e1eaf4;
+  --color-flow-funding: var(--color-funding);
+  --color-flow-borrowing: var(--color-borrowing);
+  --color-flow-spending: var(--color-spending);
+}
+
+body {
   font-family: system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }

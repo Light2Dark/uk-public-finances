@@ -37,7 +37,13 @@ export function Inspector({ route, select }: { route: Route; select: (item: Item
       <div className="my-2 flex flex-wrap items-center gap-2">
         <strong
           className="text-3xl tracking-tight"
-          style={{ color: label ? "#a05d06" : funding ? "#09766f" : "#7048b7" }}
+          style={{
+            color: label
+              ? "var(--color-borrowing)"
+              : funding
+                ? "var(--color-funding)"
+                : "var(--color-spending)",
+          }}
         >
           {money(item.value)}
         </strong>
