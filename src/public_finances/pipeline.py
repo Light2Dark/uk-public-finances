@@ -2,6 +2,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import tempfile
 import tomllib
 from datetime import UTC, datetime
@@ -96,17 +97,60 @@ def import_pesa(db: duckdb.DuckDBPyConnection) -> None:
             )
 
 
+def import_november(db: duckdb.DuckDBPyConnection) -> None:
+    book = load_workbook(RAW / "november.xlsx", data_only=True)
+    db.execute("""create table november(department varchar, budget varchar,
+        source_cell varchar, amount_gbp bigint)""")
+    for number, total_row in [(2, 31), (3, 31), (4, 30), (5, 29)]:
+        sheet = book[f"Table_{number}"]
+        total = str(sheet[f"A{total_row}"].value)
+        budget = next(
+            name
+            for name, _ in BUDGETS.values()
+            if total.casefold() == f"total {name}".casefold()
+        )
+        if sheet["F4"].value != "2025-26":
+            raise ValueError(f"Unexpected period in {sheet.title}")
+        for row in range(7, total_row + 1):
+            label = re.sub(r" \(\d+\)$", "", str(sheet[f"A{row}"].value).strip())
+            if row == total_row:
+                label = "Total for all departments"
+            elif label.startswith("MHCLG - "):
+                label = "Housing, Communities and Local Government"
+            value = sheet[f"F{row}"].value
+            if value != "-" and not isinstance(value, int):
+                raise ValueError(f"Unexpected amount in {sheet.title}!F{row}")
+            db.execute(
+                "insert into november values (?,?,?,?)",
+                [
+                    label,
+                    budget,
+                    f"{sheet.title}!F{row}",
+                    None if value == "-" else int(str(value)) * 1_000_000,
+                ],
+            )
+
+
 def build() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with duckdb.connect() as db:
         import_oscar(db)
         import_pesa(db)
+        import_november(db)
         db.execute(Path("sql/budgets.sql").read_text())
-        for table in ("oscar", "pesa", "classified", "reconciliation"):
+        for table in (
+            "oscar",
+            "pesa",
+            "classified",
+            "reconciliation",
+            "november",
+            "bridge",
+        ):
             db.table(table).write_parquet(str(OUTPUT / f"{table}.parquet"))
         db.table("reconciliation").write_csv(
             str(OUTPUT / "reconciliation.csv"), header=True
         )
+        db.table("bridge").write_csv(str(OUTPUT / "bridge.csv"), header=True)
         print("Budget | OSCAR | PESA | OSCAR minus PESA (GBP)")
         for row in db.sql(
             "select budget, calculated_gbp, official_gbp, difference_gbp from reconciliation where department='Total for all departments'"
@@ -114,6 +158,7 @@ def build() -> None:
             budget, calculated, official, difference = row
             print(f"{budget} | {calculated:,} | {official:,} | {difference:+,}")
         print(f"Report: {OUTPUT / 'reconciliation.csv'}")
+        print(f"November comparison: {OUTPUT / 'bridge.csv'}")
 
 
 def main() -> None:

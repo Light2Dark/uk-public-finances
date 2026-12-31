@@ -9,7 +9,7 @@ uv sync --locked
 uv run finances run
 ```
 
-Python 3.15 is pinned. The first run downloads three Treasury workbooks.
+Python 3.15 is pinned. The first run downloads four Treasury workbooks.
 Use `uv run finances fetch` to verify or populate the cache separately.
 The source registry pins URLs, publication months and SHA-256 hashes.
 A changed file fails verification. Preserve the old cache before updating a release.
@@ -50,3 +50,11 @@ uv run pytest
 
 Integration tests use the pinned workbooks and require network access on a cold cache.
 They verify record conservation, published controls, rollups and missing data treatment.
+
+## Comparing releases
+
+`bridge.csv` joins the July baseline to [November Public Spending Statistics](https://www.gov.uk/government/statistics/public-spending-statistics-release-november-2026), budget tables 2–5. Both November releases cover 2025–26 but may have different data cutoffs. The source cells are recorded in the report and the individual observations in `november.parquet`.
+
+For comparable rows, the July difference equals the published revision (November minus July) plus the remaining residual (OSCAR minus November). Allow £500,000 per independently rounded control, including both MHCLG resource rows. Exclude national totals when counting departments.
+
+The confirmation check separately compares only Confirmed OSCAR entries. This is a sensitivity test. For example, omitting Submitted entries brings Welsh Government resource AME within rounding but moves Education resource DEL outside it. Do not choose a filter individually to force a match. No missing OSCAR amounts are imputed.

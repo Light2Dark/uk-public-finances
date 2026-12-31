@@ -52,3 +52,25 @@ def test_missing_is_not_zero(results: duckdb.DuckDBPyConnection) -> None:
         select status, calculated_gbp, difference_gbp from reconciliation
         where department='Single Intelligence Account' and budget='Resource DEL'
     """).fetchall()[0] == ("missing OSCAR", None, None)
+
+
+def test_release_bridge(results: duckdb.DuckDBPyConnection) -> None:
+    assert results.sql("""
+        select count(*), count(distinct (department, budget)),
+            count(*) filter (where november_cells is null and (july_gbp is not null or calculated_gbp is not null)),
+            count(*) filter (where calculated_gbp - july_gbp is distinct from revision_gbp + residual_gbp)
+        from bridge
+    """).fetchall() == [(100, 100, 0, 0)]
+    assert results.sql("""
+        select revision_gbp, residual_gbp from bridge
+        where department='Work and Pensions' and budget='Resource Departmental AME'
+    """).fetchall() == [(1401000000, -298000)]
+
+
+def test_confirmation_is_a_separate_scenario(
+    results: duckdb.DuckDBPyConnection,
+) -> None:
+    assert results.sql("""
+        select residual_gbp, confirmed_residual_gbp from bridge
+        where department='Welsh Government' and budget='Resource Departmental AME'
+    """).fetchall() == [(504756000, -227000)]
