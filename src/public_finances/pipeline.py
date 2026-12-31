@@ -138,6 +138,7 @@ def build() -> None:
         import_pesa(db)
         import_november(db)
         db.execute(Path("sql/budgets.sql").read_text())
+        db.execute(Path("sql/supplements.sql").read_text())
         for table in (
             "oscar",
             "pesa",
@@ -145,18 +146,19 @@ def build() -> None:
             "reconciliation",
             "november",
             "bridge",
+            "supplements",
+            "supplemented",
         ):
             db.table(table).write_parquet(str(OUTPUT / f"{table}.parquet"))
-        db.table("reconciliation").write_csv(
-            str(OUTPUT / "reconciliation.csv"), header=True
-        )
-        db.table("bridge").write_csv(str(OUTPUT / "bridge.csv"), header=True)
+        for report in ("reconciliation", "bridge", "supplements", "supplemented"):
+            db.table(report).write_csv(str(OUTPUT / f"{report}.csv"), header=True)
         print("Budget | OSCAR | PESA | OSCAR minus PESA (GBP)")
         for row in db.sql(
             "select budget, calculated_gbp, official_gbp, difference_gbp from reconciliation where department='Total for all departments'"
         ).fetchall():
             budget, calculated, official, difference = row
             print(f"{budget} | {calculated:,} | {official:,} | {difference:+,}")
+        print(f"Supplemented comparison: {OUTPUT / 'supplemented.csv'}")
         print(f"Report: {OUTPUT / 'reconciliation.csv'}")
         print(f"November comparison: {OUTPUT / 'bridge.csv'}")
 

@@ -58,3 +58,13 @@ They verify record conservation, published controls, rollups and missing data tr
 For comparable rows, the July difference equals the published revision (November minus July) plus the remaining residual (OSCAR minus November). Allow £500,000 per independently rounded control, including both MHCLG resource rows. Exclude national totals when counting departments.
 
 The confirmation check separately compares only Confirmed OSCAR entries. This is a sensitivity test. For example, omitting Submitted entries brings Welsh Government resource AME within rounding but moves Education resource DEL outside it. Do not choose a filter individually to force a match. No missing OSCAR amounts are imputed.
+
+## Supplemented November comparison
+
+`supplements.csv` records the source URL, line or cell, reason and signed GBP amount for each addition. `supplemented.csv` shows the original OSCAR figures alongside the combined amounts and November residuals. Both are also exported as Parquet. The original reconciliation and bridge remain unchanged.
+
+- Defence operations were transcribed from [MOD SOPS 1.1 and 1.2](https://assets.publishing.service.gov.uk/media/6a5740ec2f6185941a9a650a/Ministry_of_Defence_annual_report_and_accounts_2025_to_2026.pdf#page=147) into `mod_operations_2025_26.csv` in £000. Line W offsets spending and the dash on Z remains null. The absence of operations labels and the resulting reconciliation support the mapping. The reason for omission is unverified.
+- Single Intelligence Account figures come from November Treasury tables 2–4. They cannot independently validate those same controls. The [agencies’ statement, PDF page 13](https://assets.publishing.service.gov.uk/media/6accca28a57ddfe32196ab18/E03571176_Security_and_Intelligence_Agencies_Financial_Statement_2025-26_V01_ELAY__1__-_corrected2.pdf#page=13) explains the restriction on line detail.
+- Scotland remains unchanged pending a full reconciliation. No confirmed-only filter is applied.
+
+National totals already include each supplement once. Exclude them when summing departments. Recheck coverage before changing source releases because segment names alone cannot rule out overlap.

@@ -74,3 +74,35 @@ def test_confirmation_is_a_separate_scenario(
         select residual_gbp, confirmed_residual_gbp from bridge
         where department='Welsh Government' and budget='Resource Departmental AME'
     """).fetchall() == [(504756000, -227000)]
+
+
+def test_operations_reconcile_without_changing_oscar(
+    results: duckdb.DuckDBPyConnection,
+) -> None:
+    assert results.sql("""
+        select budget, supplement_gbp, residual_gbp, status from supplemented
+        where department='Defence' and basis='operations' order by budget
+    """).fetchall() == [
+        ("Capital DEL", 1916655000, -56000, "within rounding"),
+        ("Resource DEL", 2041115000, -109000, "within rounding"),
+    ]
+
+
+def test_intelligence_is_disclosed_as_imported(
+    results: duckdb.DuckDBPyConnection,
+) -> None:
+    assert results.sql("""
+        select count(*), sum(combined_gbp), count(oscar_gbp) from supplemented
+        where department='Single Intelligence Account' and status='official aggregate only'
+    """).fetchall() == [(3, 5759000000, 0)]
+
+
+def test_supplements_count_once(results: duckdb.DuckDBPyConnection) -> None:
+    assert (
+        results.sql("""
+        select budget from supplemented group by budget
+        having sum(combined_gbp) filter (department!='Total for all departments')
+            is distinct from max(combined_gbp) filter (department='Total for all departments')
+    """).fetchall()
+        == []
+    )

@@ -1,0 +1,11 @@
+budget,note,pdf_page,line,item,amount_thousands
+Resource DEL,SOPS 1.1,147,Q,Service personnel,298864
+Resource DEL,SOPS 1.1,147,R,Civilian personnel and peacekeeping,18938
+Resource DEL,SOPS 1.1,148,S,Infrastructure,302424
+Resource DEL,SOPS 1.1,148,T,Inventory consumption,254143
+Resource DEL,SOPS 1.1,148,U,Equipment support,922222
+Resource DEL,SOPS 1.1,148,V,Other costs and services,263540
+Resource DEL,SOPS 1.1,148,W,Receipts and other income,-19016
+Capital DEL,SOPS 1.2,151,X,Single use military equipment,861891
+Capital DEL,SOPS 1.2,151,Y,Other capital,1054764
+Capital DEL,SOPS 1.2,151,Z,Research and development,-
