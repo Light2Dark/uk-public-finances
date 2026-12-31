@@ -1,0 +1,27 @@
+@import "tailwindcss";
+body {
+  color: #22364b;
+  font-family: system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button {
+  @apply inline-flex items-center gap-1.5 rounded-md py-1.5 px-1.5 cursor-pointer hover:bg-slate-100 hover:text-teal-800;
+}
+button svg,
+label svg {
+  width: 16px;
+  height: 16px;
+}
+h3 {
+  @apply uppercase tracking-widest text-xs text-slate-500 font-semibold mb-2;
+}
+dd {
+  @apply font-semibold text-right;
+}
+.flow-branch:focus {
+  outline: none;
+}
+.flow-branch:focus-visible text {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

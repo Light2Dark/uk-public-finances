@@ -1,0 +1,31 @@
+{
+  "name": "uk-public-finances-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "tsc --noEmit && vp build",
+    "test": "vp test run",
+    "check": "vp check",
+    "preview": "vp preview"
+  },
+  "dependencies": {
+    "d3-dsv": "^3.0.2",
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/d3-dsv": "^3.0.7",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core",
+    "vite-plus": "^1.12.0"
+  },
+  "packageManager": "pnpm@12.10.1"
+}

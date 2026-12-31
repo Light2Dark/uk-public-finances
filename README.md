@@ -4,6 +4,20 @@ Explore UK government receipts, borrowing and expenditure for **April 2025 to Ma
 
 This independent project compares published figures with reconstructions. It keeps unresolved differences visible. It cannot trace individual taxes to specific services.
 
+## Run the interactive explorer
+
+The React app in `web/` uses the tracked `ons_2025_26.csv` at build time. It runs independently of the Python pipeline. Use Node.js 26 and pnpm 12.
+
+```sh
+cd web
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Select a branch to expand the central government accounts or search by name or ONS series. Ribbon ends share a scale with a minimum visible width. Splits fit the net parent width, so use signed values for exact comparisons. Groupings are defined in `web/src/accounts.ts`. Restart the dev server after changing the CSV.
+
+Run `pnpm run check`, `pnpm test` and `pnpm build` from `web/` to lint, test, type-check and produce the static site in `web/dist/`.
+
 ## Build the datasets
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root. The project pins Python 3.15. The first run downloads nine government workbooks and verifies their hashes. The November ONS workbook is included because the live download changes.
