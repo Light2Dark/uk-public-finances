@@ -88,6 +88,7 @@ dev = [
     { name = "pyrefly" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "types-openpyxl" },
 ]
 
 [package.metadata]
@@ -101,6 +102,7 @@ dev = [
     { name = "pyrefly", specifier = ">=1.5.3" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.8" },
+    { name = "types-openpyxl", specifier = ">=3.1.5.20261230" },
 ]
 
 [[package]]
@@ -171,4 +173,13 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/68/99/0965ccbdb7243221b33c89b9a7a4fbe58b3097794eeef86bd38afd405b47/ruff-0.17.8-py3-none-win32.whl", hash = "sha256:50575bffb2dca4d030675804713f9530aa96d5051af66311d42e5d791c80fdbe", size = 10031236, upload-time = "2026-12-17T17:07:16.763Z" },
     { url = "https://files.pythonhosted.org/packages/78/5d/dea1523ad4c93242561f12253f1abf8007da8f065670190e1262fc6144a5/ruff-0.17.8-py3-none-win_amd64.whl", hash = "sha256:8113402adfdac5d658656755bc8c56f457d28a9396aa6668c97d14df7f6a46d2", size = 10492674, upload-time = "2026-12-17T17:07:19.532Z" },
     { url = "https://files.pythonhosted.org/packages/e8/96/70da578a24876784bc3f79f4b7a1fa1b62e223d5583df41edd8794b23929/ruff-0.17.8-py3-none-win_arm64.whl", hash = "sha256:905fbc444636ab1625d9344b7a73053224a1012d18341d589cdce69b8f924c04", size = 9975276, upload-time = "2026-12-17T17:07:22.226Z" },
+]
+
+[[package]]
+name = "types-openpyxl"
+version = "3.1.5.20261230"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/40/16/4cd1fd433c7d80028cbe47e078f5c57997457e451746842c08d2a1ebac66/types_openpyxl-3.1.5.20261230.tar.gz", hash = "sha256:21b0efcf0e731857886c216877f27a9af69a60f86d4f51e5d0d49c8c9a2905cc", size = 103811, upload-time = "2026-12-30T08:45:53.321Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6d/13/c16b77dbe08d55b0bfc65da17ce88648cdcdf54cbf6822fce52e085b0392/types_openpyxl-3.1.5.20261230-py3-none-any.whl", hash = "sha256:66a8621b1f52f41781229080ed5ad7b71aee0000e232cb340febeff2846b4b21", size = 167158, upload-time = "2026-12-30T08:45:52.427Z" },
 ]

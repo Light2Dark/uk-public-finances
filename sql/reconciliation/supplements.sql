@@ -4,7 +4,7 @@ select 'Defence' as department, budget, 'operations' as basis, item,
        'https://assets.publishing.service.gov.uk/media/6a5740ec2f6185941a9a650a/Ministry_of_Defence_annual_report_and_accounts_2025_to_2026.pdf#page=' || pdf_page as source_url,
        note || ' line ' || line as reference,
        'No operations segment identified in OSCAR Defence DEL' as reason
-from read_csv('mod_operations_2025_26.csv', header=true, all_varchar=true)
+from read_csv('mappings/mod_operations_2025_26.csv', header=true, all_varchar=true)
 union all
 select department, budget, 'official aggregate', 'Single Intelligence Account', amount_gbp,
        'https://assets.publishing.service.gov.uk/media/6af47511a4004bdbe54e54fe/PSS_Nov_2026_Budgets.xlsx',
@@ -47,3 +47,11 @@ select *, combined_gbp - november_gbp as residual_gbp,
             when abs(combined_gbp - november_gbp)<=tolerance_gbp then 'within rounding'
             else 'unresolved' end as status
 from combined order by department,budget;
+
+alter table supplemented add column evidence varchar;
+update supplemented set evidence = case
+    when basis='official aggregate' then 'published_aggregate'
+    when basis='operations' then 'reconstructed'
+    when basis='supplemented total' then 'mixed'
+    when combined_gbp is null then 'unavailable'
+    else 'derived' end;

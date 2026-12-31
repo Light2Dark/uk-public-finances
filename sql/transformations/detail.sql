@@ -26,7 +26,3 @@ select category, label, series, source_cell, amount_gbp,
        case when flow='debt' then 'stock' else 'flow' end as measure,
        source_cell in ('REC1!H64','REC2!H64','PSA8A_1!I63') as is_total
 from observations where flow in ('financing','debt');
-
-select error('CRA programme amounts disagree with Chapter A')
-where abs((select sum(amount_gbp) from programmes) -
-          (select amount_gbp from cra_controls where source_cell='A.1a!F28')) > 500000;

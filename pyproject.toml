@@ -10,7 +10,7 @@ dependencies = [
 ]
 
 [project.scripts]
-finances = "public_finances.pipeline:main"
+finances = "public_finances.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
@@ -21,4 +21,9 @@ dev = [
     "pyrefly>=1.5.3",
     "pytest>=9.2.0",
     "ruff>=0.17.8",
+    "types-openpyxl>=3.1.5.20261230",
 ]
+
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+untyped-def-behavior = "check-and-infer-return-any"

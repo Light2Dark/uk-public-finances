@@ -1,42 +1,59 @@
 [oscar]
 sha256 = "2fd02aecb2e1f0bcb94d45711bcf062fdf253b326d4fd7a0d237c47f0d541f8a"
 release = "2026-11"
+publication_date = "2026-11-18"
 url = "https://assets.publishing.service.gov.uk/media/6afc2d7cfa213984592843e5/OSCAR_Annual_Data_2025-26__Outturn_.xlsx"
 [annex]
 sha256 = "e0a62355a663e333565ddfd5419e0aff3ccb2e116b7a2800f54957f7e74165e0"
 release = "2026-07"
+publication_date = "2026-07-16"
 url = "https://assets.publishing.service.gov.uk/media/6a5773af2f6185941a9a6571/PESA_2026_CP_Annex_E.xlsx"
 [chapter1]
 sha256 = "0e88d4904e747460fbf254c358b0922f74898b8dd3d4364e0ca1ebe35e12e454"
 release = "2026-07"
+publication_date = "2026-07-16"
 url = "https://assets.publishing.service.gov.uk/media/6a57728b822fbe6b8245c9a1/PESA_2026_CP_Chapter_1_tables.xlsx"
 
 [november]
 release = "2026-11"
+publication_date = "2026-11-18"
 url = "https://assets.publishing.service.gov.uk/media/6af47511a4004bdbe54e54fe/PSS_Nov_2026_Budgets.xlsx"
 sha256 = "dda6a66291150a8380b4c111e4cf0d1aa7b5a6a462160c824f547c267727dc5b"
 
 [functions]
 release = "2026-07"
+publication_date = "2026-07-16"
 url = "https://assets.publishing.service.gov.uk/media/6a5772f59e63154454413701/PESA_2026_CP_Chapter_5_tables.xlsx"
 sha256 = "ccb4539bb837c2b6a7f9509da49bd409eb9e5a910f3332311b494291fbd33107"
 
 [cra]
 release = "2026-11"
+publication_date = "2026-11-18"
 url = "https://assets.publishing.service.gov.uk/media/6afaf8f5740e16c0699ca8d5/CRA_2026_Database_with_population_estimates.xlsx"
 sha256 = "0db4bccd2c5254fcb47711c4dbd4be41bc71a9cc22536bdaadd603d4c402b891"
 
 [regions]
 release = "2026-11"
+publication_date = "2026-11-18"
 url = "https://assets.publishing.service.gov.uk/media/6afb14bb9be17c68c69ca90c/CRA_2026_Chapter_A_tables_.xlsx"
 sha256 = "ae7504fb0b440c3f46393d3c522a747a6922216190d677513ffce9d1797cc583"
 
 [dwp]
 release = "2026-11"
+publication_date = "2026-11-24"
 url = "https://assets.publishing.service.gov.uk/media/6b00617707e86cba56db9779/Benefit-Expenditure-and-Caseloads-Tables-Autumn-2026..xlsx"
 sha256 = "ff10851324fb1d60924af4cf5e5902900a75473bfb4300e08c1350ec4fa8e979"
 
 [hmrc]
 release = "2026-12"
+publication_date = "2026-12-22"
 url = "https://assets.publishing.service.gov.uk/media/6b28f573963d6bb841d0cb3c/NS_Table.ods"
 sha256 = "92c80b4bd1ff822463b10ef02a5f6b2689286544d0ab9bcd53b9d78980e723e7"
+
+[ons]
+release = "2026-11"
+publication_date = "2026-12-22"
+url = "https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110/current/publicsectorfinancessummarytablesappendixafinal.xlsx"
+sha256 = "ab921c83329b0dc1168fa48e282052606826a6cbea237a9ecd0be4601a509340"
+archive_sha256 = "c9cef0d64854de1023639beb5200bde8d41b9dc76902acfc515db44f89d15181"
+archive = "sources/archive/ons-2026-11.xlsx"

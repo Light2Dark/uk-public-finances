@@ -15,7 +15,9 @@ Python 3.15 is pinned. The first run downloads nine government workbooks.
 Use `uv run finances fetch` to verify or populate the cache separately.
 The source registry pins URLs, publication months and SHA-256 hashes.
 A changed file fails verification. Preserve the old cache before updating a release.
-The local manifest records file sizes and save times. Raw and generated data stay out of Git.
+The [registry](sources/2025-26.toml) pins the nine downloadable workbooks and the archived ONS edition. The local manifest records sizes, filenames and checksums.
+
+Start with `data/uk/2025-26/quality.md` for validation results and outstanding differences. Use `catalog.json` beside it for the 25 dataset definitions, including edition months and workbook publication dates, accounting basis, scope, units, evidence and column types. See [methodology](docs/methodology.md) for safe aggregation and the code layout.
 
 ## Where to start for 2025–26
 
@@ -69,7 +71,7 @@ Start with these reports in `data/uk/2025-26/`. They are independent views. Neve
 - `sector_accounts.csv` shows contributions to the consolidated public sector excluding public sector banks. Filter out `is_total` before summing sectors. Receipts are implied by spending less borrowing, not separately observed gross sector revenues.
 - `spending_by_function.csv` uses July PESA Table 5.2. Sum only `level=function` for services, then add `adjustment` for total managed expenditure. Subfunctions sum £4m below the published services total at £1m source precision. Detail rows overlap their parents and sometimes cover multiple subfunctions.
 
-The committed UK [ONS Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110) extract preserves November 2026 figures and series identifiers under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The live URL changes. To regenerate the snapshot place the November workbook at `data/raw/ons.xlsx` and run `uv run python -m public_finances.ons`. The extractor checks its hash. The normal pipeline reads the snapshot directly.
+The committed UK [ONS Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110) extract preserves November 2026 figures and series identifiers under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Each build verifies the [archived workbook](sources/archive/ons-2026-11.xlsx) and regenerates the extract in a temporary directory. A difference from the tracked CSV stops publication. To explicitly regenerate the tracked file after reviewing the mappings, run `uv run python -m public_finances.parsers.ons` after fetching.
 
 ## Verify
 
@@ -95,7 +97,7 @@ The confirmation check separately compares only Confirmed OSCAR entries. This is
 
 `supplements.csv` records the source URL, line or cell, reason and signed GBP amount for each addition. `supplemented.csv` shows the original OSCAR figures alongside the combined amounts and November residuals. Both are also exported as Parquet. The original reconciliation and bridge remain unchanged.
 
-- Defence operations were transcribed from [MOD SOPS 1.1 and 1.2](https://assets.publishing.service.gov.uk/media/6a5740ec2f6185941a9a650a/Ministry_of_Defence_annual_report_and_accounts_2025_to_2026.pdf#page=147) into `mod_operations_2025_26.csv` in £000. Line W offsets spending and the dash on Z remains null. The absence of operations labels and the resulting reconciliation support the mapping. The reason for omission is unverified.
+- Defence operations were transcribed from [MOD SOPS 1.1 and 1.2](https://assets.publishing.service.gov.uk/media/6a5740ec2f6185941a9a650a/Ministry_of_Defence_annual_report_and_accounts_2025_to_2026.pdf#page=147) into `mappings/mod_operations_2025_26.csv` in £000. Line W offsets spending and the dash on Z remains null. The absence of operations labels and the resulting reconciliation support the mapping. The reason for omission is unverified.
 - Single Intelligence Account figures come from November Treasury tables 2–4. They cannot independently validate those same controls. The [agencies’ statement, PDF page 13](https://assets.publishing.service.gov.uk/media/6accca28a57ddfe32196ab18/E03571176_Security_and_Intelligence_Agencies_Financial_Statement_2025-26_V01_ELAY__1__-_corrected2.pdf#page=13) explains the restriction on line detail.
 - Scotland remains unchanged pending a full reconciliation. No confirmed-only filter is applied.
 

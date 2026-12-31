@@ -1,12 +1,13 @@
 """Extract the November 2026 Appendix A edition into a stable annual snapshot."""
 
 import csv
-import hashlib
+import warnings
 from pathlib import Path
 
 from openpyxl import load_workbook
 
-SOURCE_HASH = "ab921c83329b0dc1168fa48e282052606826a6cbea237a9ecd0be4601a509340"
+from public_finances.sources import registry
+
 # Exclude nested "of which" figures and use gross investment alongside current costs including depreciation.
 LINES = [
     ("REC1", "BCDEFGH", "financing", "Public sector excluding public sector banks"),
@@ -35,11 +36,13 @@ LINES = [
 
 
 def extract(source: Path, target: Path) -> None:
-    if hashlib.sha256(source.read_bytes()).hexdigest() != SOURCE_HASH:
-        raise ValueError(
-            "Expected November 2026 Appendix A. Review column mappings before changing editions."
+    registry()["ons"].verify(source.read_bytes())
+    with warnings.catch_warnings():
+        # ONS defines a print range on an unrelated sheet that openpyxl cannot render.
+        warnings.filterwarnings(
+            "ignore", message=r"Print area cannot be set to Defined name: PSA4_1\[.*"
         )
-    book = load_workbook(source, read_only=True, data_only=True)
+        book = load_workbook(source, read_only=True, data_only=True)
     with target.open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(
