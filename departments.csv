@@ -1,0 +1,24 @@
+sr_group_code,department
+SR_NHS,Health and Social care
+SR_022,Education
+SR_034,Home Office
+SR_047,Justice
+SR_LOD,Law Officers' Departments
+SR_017,Defence
+SR_030,"Foreign, Commonwealth and Development Office"
+SR_COM,"Housing, Communities and Local Government"
+SR_048,"Culture, Media and Sport"
+SR_084,"Science, Innovation and Technology"
+SR_004,Transport
+SR_066,Energy Security and Net Zero
+SR_003,"Environment, Food and Rural Affairs"
+SR_013,Business and Trade
+SR_032,Work and Pensions
+SR_041,HM Revenue and Customs
+SR_087,HM Treasury
+SR_010,Cabinet Office
+SR_075,Scottish Government
+SR_090,Welsh Government
+SR_099,Northern Ireland Executive
+SR_SIB,Small and Independent Bodies
+SR_LGV,"Housing, Communities and Local Government"
