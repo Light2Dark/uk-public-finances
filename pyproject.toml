@@ -1,6 +1,7 @@
 [project]
 name = "public-finances"
 version = "0.1.0"
+license = "MIT"
 description = "Reconcile UK departmental outturn against Treasury publications"
 readme = "README.md"
 requires-python = ">=3.15"

@@ -9,3 +9,8 @@ wheels/
 # Virtual environments
 .venv
 /data/
+
+.env
+.env.*
+*.bundle
+.DS_Store

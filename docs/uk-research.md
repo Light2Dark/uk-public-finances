@@ -12,7 +12,7 @@ Run `uv run finances run` and open `data/uk/2025-26/supplemented.csv`. A positiv
 | Departmental annually managed expenditure (AME) | +£504.046m | +£170.418m |
 
 - **Revisions.** Comparing November OSCAR with November Treasury figures resolves 14 departmental differences against July PESA, including Work and Pensions and Transport resource AME. See `bridge.csv`. Restricting OSCAR to confirmed entries resolves all four Welsh differences but worsens Education resource DEL. Keep that filter as a sensitivity check.
-- **Defence and intelligence.** Adding MOD operations leaves Defence resource and capital DEL within £109,000 and £56,000 respectively. The reason for omission remains unverified. Intelligence contributes £5.759bn of Treasury aggregates with restricted underlying detail. These cannot independently validate the same totals. See the [source notes](../README.md#supplemented-november-comparison).
+- **Defence and intelligence.** Adding MOD operations leaves Defence resource and capital DEL within £109,000 and £56,000 respectively. The reason for omission remains unverified. Intelligence contributes £5.759bn of Treasury aggregates with restricted underlying detail. These cannot independently validate the same totals. See the [source notes](datasets.md#supplemented-november-comparison).
 
 ### Scottish block grants
 
