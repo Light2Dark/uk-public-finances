@@ -11,11 +11,32 @@ uv sync --locked
 uv run finances run
 ```
 
-Python 3.15 is pinned. The first run downloads five Treasury workbooks.
+Python 3.15 is pinned. The first run downloads nine government workbooks.
 Use `uv run finances fetch` to verify or populate the cache separately.
 The source registry pins URLs, publication months and SHA-256 hashes.
 A changed file fails verification. Preserve the old cache before updating a release.
 The local manifest records file sizes and save times. Raw and generated data stay out of Git.
+
+## Where to start for 2025–26
+
+Each report is available as CSV and Parquet in `data/uk/2025-26/`. Amounts are signed pounds. Choose one accounting view per question.
+
+| Question | Report | How to use it |
+|---|---|---|
+| Where did spending go? | `programme_summary` → `programmes` → `regional_spending` | Filter by function and subfunction, then use segment_code for the underlying country and regional estimates. Include non-identifiable rows for UK totals. |
+| What did departments buy? | `programme_costs` | OSCAR budget components by segment, economic category and account. Include offsets. These codes have no assumed one-to-one link to CRA programmes. |
+| Which benefits were paid? | `benefits` | [DWP Table 1a](https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026), nominal outturn. Exclude is_total. A zero for Child Benefit reflects DWP coverage. |
+| What did HMRC collect? | `tax_cash` | [HMRC annual receipts](https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk). Sum level=tax only. Detail overlaps parents. Blank amounts retain the source's [X] marker as null. |
+| How was the deficit financed? | `financing` | ONS REC1 and REC2 reconcile borrowing to cash requirement. PSA8A_1 shows outstanding gross debt by instrument at year end. Exclude is_total and keep each category separate. |
+
+The [CRA database](https://www.gov.uk/government/statistics/country-and-regional-analysis-2026) includes current and capital segments. Its national totals are in `cra_controls`. DWP, HMRC and OSCAR are separate cross-checks. Adding any of them to CRA would double count.
+
+```sql
+SELECT department, programme, sum(amount_gbp) AS gbp
+FROM 'data/uk/2025-26/programmes.parquet'
+WHERE cofog_function = '7. Health'
+GROUP BY ALL ORDER BY gbp DESC LIMIT 15;
+```
 
 ## Inspect results
 

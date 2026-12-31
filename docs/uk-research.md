@@ -46,3 +46,13 @@ Reversing £31.620m resource and £1.630m capital transfers from Cabinet Office 
 [Budgeting guidance](https://www.gov.uk/government/publications/consolidated-budgeting-guidance-2025-to-2026/consolidated-budgeting-guidance-2025-26) describes voted DEL reserves. Scottish X075A523 is departmental AME. Its £785.775m cannot be removed by analogy. Excluding just goods and services and fixed investment would leave −£12.242m resource and +£30.613m capital. This is a sensitivity test only (`scotland_sensitivity.csv`).
 
 The [monthly OSCAR returns](https://www.gov.uk/government/publications/oscar-annual-release-november-2026) changed materially from R12 to R13. Comparing R13 with annual outturn across 223 Scottish segment and economic budget combinations found no difference above £6,000. Revisit Scotland after final outturn, expected in [spring 2027](https://www.parliament.scot/-/media/files/committees/session-7/social-justice-housing-and-local-government-committee/correspondence/2026/publication-of-scotlands-economic-and-fiscal-forecasts--december-2026.pdf#page=32). Until then prioritise programme breakdowns over further speculative adjustments.
+
+## Programme coverage and stopping point
+
+November CRA is the preferred view for exploring spending by purpose. Its 20,864 rows give 2,428 segment codes (1,975 with nonzero net amounts). The sum is £1,231,973,883,000 against £1,231,974m in Chapter A table A.1a. Adding that table's £133,624m accounting adjustments gives £1,365,598m managed expenditure. Keep this release separate from July PESA and the later ONS statement. Even November Public Spending Statistics Table 10 splits the same managed total differently (£1,230,169m services and £135,429m adjustments).
+
+The five CRA debt interest lines total £128.109bn. Health and education can be explored by organisation and programme. For an economic breakdown of NHS providers use OSCAR X0333012, which includes basic salaries, clinical purchases, pension costs and sales income. These are departmental accounting components. Do not apportion them to individual CRA services without a published mapping.
+
+DWP's 30 nonzero benefit rows sum to within £2 of its published £310.600bn total after rounding to pounds. HMRC's 35 reported top-level cash amounts sum to £937.800bn against £937.797bn published at whole-million precision. Preserve both totals. HMRC cash receipts differ in timing and coverage from ONS accrual receipts.
+
+This is sufficient for a national explorer. Larger gains now come from making alternative views navigable. Investigate trust, school or council accounts only for a specific local question. The outstanding reconciliation work is to explain release differences and identify reliable mappings between classifications.

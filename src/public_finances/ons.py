@@ -9,6 +9,9 @@ from openpyxl import load_workbook
 SOURCE_HASH = "ab921c83329b0dc1168fa48e282052606826a6cbea237a9ecd0be4601a509340"
 # Exclude nested "of which" figures and use gross investment alongside current costs including depreciation.
 LINES = [
+    ("REC1", "BCDEFGH", "financing", "Public sector excluding public sector banks"),
+    ("REC2", "BCDEFGH", "financing", "Central government"),
+    ("PSA8A_1", "BCDEFGHI", "debt", "Central government gross debt at 31 March 2026"),
     ("PSA6I", "BDEFGHI", "local receipts", "Local current receipts"),
     ("PSA6J_1", "CDEFGH", "local spending", "Goods, services, subsidies and interest"),
     ("PSA6J_2", "CDEFG", "local spending", "Benefits and grants"),

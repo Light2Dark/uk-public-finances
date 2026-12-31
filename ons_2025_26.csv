@@ -1,4 +1,26 @@
 flow,category,label,series,source_cell,amount_gbp
+financing,Public sector excluding public sector banks,Net borrowing,-B.9g,REC1!B64,130691000000
+financing,Public sector excluding public sector banks,Net lending to private sector and rest of world,F.4,REC1!C64,14291000000
+financing,Public sector excluding public sector banks,Net acquisition of company securities,F.5,REC1!D64,7881000000
+financing,Public sector excluding public sector banks,Adjustment for interest on gilts,F.3,REC1!E64,-16427000000
+financing,Public sector excluding public sector banks,Accounts receivable/payable,no code,REC1!F64,8427000000
+financing,Public sector excluding public sector banks,Other financial transactions,no code,REC1!G64,-109926000000
+financing,Public sector excluding public sector banks,Net cash requirement,no code,REC1!H64,34937000000
+financing,Central government,Net borrowing,-B.9g,REC2!B64,125178000000
+financing,Central government,Net lending to private sector and rest of world,F.4,REC2!C64,12870000000
+financing,Central government,Net acquisition of company securities,F.5,REC2!D64,-1474000000
+financing,Central government,Adjustment for interest on gilts,F.3,REC2!E64,-16427000000
+financing,Central government,Accounts receivable/payable,no code,REC2!F64,7368000000
+financing,Central government,Other financial transactions,no code,REC2!G64,567000000
+financing,Central government,Net cash requirement,no code,REC2!H64,128082000000
+debt,Central government gross debt at 31 March 2026,British government stock (gilts),BKPM,PSA8A_1!B63,2641711000000
+debt,Central government gross debt at 31 March 2026,Sterling treasury bills,BKPJ,PSA8A_1!C63,94318000000
+debt,Central government gross debt at 31 March 2026,National savings,ACUA,PSA8A_1!D63,250154000000
+debt,Central government gross debt at 31 March 2026,Tax instruments,ACRV,PSA8A_1!E63,6000000
+debt,Central government gross debt at 31 March 2026,Other sterling debt and foreign currency debt,KW6Q,PSA8A_1!F63,68810000000
+debt,Central government gross debt at 31 March 2026,NRAM and B&B,KW6R,PSA8A_1!G63,0
+debt,Central government gross debt at 31 March 2026,Network Rail,MDL3,PSA8A_1!H63,30240000000
+debt,Central government gross debt at 31 March 2026,Total central government gross debt,BKPW,PSA8A_1!I63,3085239000000
 local receipts,Local current receipts,Taxes on production,DMHD,PSA6I!B63,773000000
 local receipts,Local current receipts,"Other current taxes of which, Council tax",NMHM,PSA6I!D63,50885000000
 local receipts,Local current receipts,"Other current taxes of which, not elsewhere accounted for",MSE8,PSA6I!E63,-1680000000

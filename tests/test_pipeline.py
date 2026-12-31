@@ -161,3 +161,43 @@ def test_central_grants_cancel(results: duckdb.DuckDBPyConnection) -> None:
         select amount_gbp from local_accounts where source_cell like 'PSA6J_2!F%'
         order by amount_gbp
     """).fetchall() == [(-149171000000,), (149171000000,)]
+
+
+def test_programme_rollups(results: duckdb.DuckDBPyConnection) -> None:
+    assert results.sql("""
+        select count(*),sum(amount_gbp) from regional_spending
+    """).fetchall() == [(20864, 1231973883000)]
+    assert results.sql("""
+        select sum(segments),sum(amount_gbp) from programme_summary
+    """).fetchall() == [(2428, 1231973883000)]
+    assert results.sql("""
+        select sum(amount_gbp) from programmes where subfunction like '1.7 %'
+    """).fetchall() == [(128109000000,)]
+    assert results.sql("""
+        select (select sum(amount_gbp) from programme_costs) -
+               (select sum(amount_gbp) from classified where treatment='mapped')
+    """).fetchall() == [(0,)]
+
+
+def test_cash_and_benefit_controls(results: duckdb.DuckDBPyConnection) -> None:
+    assert results.sql("""
+        select sum(amount_gbp) filter(level='tax'),max(amount_gbp) filter(level='total')
+        from tax_cash
+    """).fetchall() == [(937800000000, 937797000000)]
+    assert results.sql("""
+        select sum(amount_gbp) filter(not is_total), max(amount_gbp) filter(is_total)
+        from benefits
+    """).fetchall() == [(310599768747, 310599768749)]
+
+
+def test_financing_components(results: duckdb.DuckDBPyConnection) -> None:
+    assert results.sql("""
+        select count(distinct category),countif(is_total) from financing
+    """).fetchall() == [(3, 3)]
+    assert (
+        results.sql("""
+        select category from financing group by category
+        having sum(if(is_total,-amount_gbp,amount_gbp))<>0
+    """).fetchall()
+        == []
+    )

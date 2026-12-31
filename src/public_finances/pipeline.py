@@ -13,6 +13,7 @@ import duckdb
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
+from public_finances.detail import import_benefits, import_cra, import_hmrc
 from public_finances.functions import import_functions
 
 RAW = Path("data/raw")
@@ -29,7 +30,7 @@ def fetch() -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     sources = tomllib.loads(Path("sources.toml").read_text())
     for name, source in sources.items():
-        path = RAW / f"{name}.xlsx"
+        path = RAW / (name + Path(source["url"]).suffix)
         if not path.exists():
             with urlopen(source["url"], timeout=60) as response:
                 content = response.read()
@@ -145,7 +146,19 @@ def build() -> None:
         db.execute(Path("sql/scotland.sql").read_text())
         db.execute(Path("sql/accounts.sql").read_text())
         db.execute(Path("sql/boundaries.sql").read_text())
+        import_cra(db, RAW)
+        import_benefits(db, RAW)
+        import_hmrc(db, RAW)
+        db.execute(Path("sql/detail.sql").read_text())
         reports = (
+            "financing",
+            "programme_summary",
+            "programmes",
+            "programme_costs",
+            "regional_spending",
+            "cra_controls",
+            "tax_cash",
+            "benefits",
             "reconciliation",
             "bridge",
             "supplements",
