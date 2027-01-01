@@ -49,6 +49,7 @@ def build(raw: Path, output: Path) -> None:
             "transformations/classify",
             "transformations/accounts",
             "transformations/detail",
+            "reconciliation/services",
             "reconciliation/budgets",
             "reconciliation/supplements",
             "reconciliation/scotland",

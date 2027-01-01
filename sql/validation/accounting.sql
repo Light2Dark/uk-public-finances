@@ -67,3 +67,19 @@ select error('Missing or duplicated benefit, tax or financing total')
 where (select count(distinct category) from financing)<>3
    or (select count(amount_gbp) from financing)<>22
    or (select count(amount_gbp) from tax_cash where level='total')<>1;
+
+select error('Service comparison changed source totals')
+where (select sum(oscar_gbp) from service_comparison) <>
+      (select sum(amount_gbp) from classified join oscar using(source_row)
+       where tes_code in ('TES CURRENT','TES CAPITAL'))
+   or (select sum(cra_gbp) from service_comparison) <> (select sum(amount_gbp) from programmes);
+
+select error('Economic detail does not reconcile to OSCAR services')
+from (
+    select department, org, spending_function, spending_type, sum(oscar_gbp) as total
+    from service_comparison where oscar_gbp is not null group by all
+) a full join (
+    select department, org, spending_function, spending_type, sum(oscar_gbp) as total
+    from service_economics group by all
+) b using(department,org,spending_function,spending_type)
+where a.total is distinct from b.total;

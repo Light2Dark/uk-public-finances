@@ -8,6 +8,10 @@ This independent project compares published figures with reconstructions. It kee
 
 ## Run the interactive explorer
 
+The Sankey opens on public sector spending by function. Switch to geography, department, sector, economic category or current and capital expenditure. Central and local government use ONS economic accounts. Search, the inspector and statement download follow the selected view. Choose **Break down & compare** in the inspector for regional and programme comparisons. Switch to service or budget costs to explore OSCAR economic categories. Only matching functions carry between sources. Methodology includes the reconciliation table.
+
+After rebuilding the datasets, run `uv run python -m public_finances.explorer`, `uv run python -m public_finances.service_history` and `(cd web && pnpm exec vp fmt src/spending/*.json)` to refresh them. Each snapshot stores dimension dictionaries, then rows of dimension indices followed by the workbook row and signed pounds. Zero records are omitted. The compact flows and geography snapshots group regional records before export and store the first contributing row. See [classification research](docs/uk-research.md#connecting-function-and-economic-category) for coverage and limits on the seven-group comparison.
+
 The React app in `web/` uses the tracked `ons_2025_26.csv` at build time. The dev and build commands use uv to export the archived ONS workbook into lazy-loaded worksheet files. Use uv, Node.js 26 and pnpm 12.
 
 ```sh
@@ -24,7 +28,7 @@ From `web/`, run `pnpm run check` for formatting, type-aware linting and TypeScr
 
 ## Build the datasets
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root. The project pins Python 3.15. The first run downloads nine government workbooks and verifies their hashes. The November ONS workbook is included because the live download changes.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root. The project pins Python 3.15. The first run downloads fifteen government workbooks and verifies their hashes. The November ONS workbook is included because the live download changes.
 
 ```sh
 uv sync --locked

@@ -14,7 +14,11 @@ export type Item = Readonly<{
   description: string;
   value: number;
   children: readonly Item[];
+  source?: string;
   cell?: string;
+  dimension?: { field: string; label: string };
+  revision?: { before: number; after: number; cell: string; previousCell: string };
+  programmeCode?: string;
   sourceLabel?: string;
 }>;
 
@@ -67,7 +71,7 @@ for (const [category, amount] of Object.entries({ receipts, spending: total })) 
 
 export type Route = { item: Item; ancestors: readonly Item[] };
 
-function buildRoutes(items: readonly Item[], ancestors: readonly Item[] = []): Route[] {
+export function buildRoutes(items: readonly Item[], ancestors: readonly Item[] = []): Route[] {
   return items.flatMap((item) => [
     { item, ancestors },
     ...buildRoutes(item.children, [...ancestors, item]),

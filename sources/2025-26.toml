@@ -58,3 +58,39 @@ url = "https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/p
 sha256 = "ab921c83329b0dc1168fa48e282052606826a6cbea237a9ecd0be4601a509340"
 archive_sha256 = "c9cef0d64854de1023639beb5200bde8d41b9dc76902acfc515db44f89d15181"
 archive = "sources/archive/ons-2026-11.xlsx"
+
+[tes]
+release = "2026-11"
+publication_date = "2026-11-18"
+url = "https://assets.publishing.service.gov.uk/media/6af4752ba4004bdbe54e5500/PSS_Nov_2026_TES.xlsx"
+sha256 = "ce37bf8d80211e4ed72428368e546a700609beb26de68a2c72acb3a01339f6eb"
+
+[ons_september]
+release = "2026-09"
+publication_date = "2026-10-21"
+url = "https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110/current/previous/v145/publicsectorfinancessummarytablesappendixafinal.xlsx"
+sha256 = "394cd4617f3e9f2f2e8e65e4ffb8b18321f1c5d1ee8b67ebbf5538721b792c43"
+
+[oscar_2021-22]
+sha256 = "39f512b917e6bd7e739c12d7fc1c732f9fbd2419db5369f205da0c44fc61a936"
+release = "2026-11"
+publication_date = "2026-11-18"
+url = "https://assets.publishing.service.gov.uk/media/6afc1e349101ff6a5ae9263d/OSCAR_Annual_Data_2021-22.xlsx"
+
+[oscar_2022-23]
+sha256 = "99eae57e481d60727958c05806ba951b993fab0af4e29764982ea647e1287ce2"
+release = "2026-11"
+publication_date = "2026-11-18"
+url = "https://assets.publishing.service.gov.uk/media/6afc1e439d474f80e4d2ef28/OSCAR_Annual_Data_2022-23.xlsx"
+
+[oscar_2023-24]
+sha256 = "9c9ceffa79f07989b23934c22d29ed3ad92606aa731d0036b3ca5e73e272ac6c"
+release = "2026-11"
+publication_date = "2026-11-18"
+url = "https://assets.publishing.service.gov.uk/media/6afc1e582cb5c108ede9263d/OSCAR_Annual_Data_2023-24.xlsx"
+
+[oscar_2024-25]
+sha256 = "955dcfa19787120586f933d11f49ec6b61e95de9fc18b2a60e3d7326eaa414c7"
+release = "2026-11"
+publication_date = "2026-11-18"
+url = "https://assets.publishing.service.gov.uk/media/6afc1e699d474f80e4d2ef29/OSCAR_Annual_Data_2024-25.xlsx"

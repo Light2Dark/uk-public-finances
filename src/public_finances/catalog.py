@@ -4,6 +4,24 @@ from public_finances.models import Framework as F
 
 DATASETS = (
     Dataset(
+        "service_comparison",
+        1187,
+        F.SERVICES,
+        "accrual",
+        "public sector",
+        E.DERIVED,
+        ("oscar", "cra"),
+    ),
+    Dataset(
+        "service_economics",
+        2360,
+        F.SERVICES,
+        "accrual",
+        "public sector",
+        E.DERIVED,
+        ("oscar", "cra"),
+    ),
+    Dataset(
         "central_accounts", 50, F.NATIONAL, "accrual", "central", E.OBSERVED, ("ons",)
     ),
     Dataset("local_accounts", 23, F.NATIONAL, "accrual", "local", E.OBSERVED, ("ons",)),

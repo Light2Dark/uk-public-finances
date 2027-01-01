@@ -1,19 +1,21 @@
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useMemo, useLayoutEffect, useRef, useState } from "react";
 
-import { type Route, type Item, money, total, receipts } from "../accounts";
+import { type Route, type Item, money } from "../accounts";
+import type { Diagram } from "../diagram";
 import { column, layout } from "./layout";
 import { useExpansion } from "./useExpansion";
 import { usePinchZoom, type ZoomAnchor } from "./usePinchZoom";
-
 type Props = {
+  model: Diagram;
   open: ReadonlySet<string>;
   route: Route;
   choose: (item: Item) => void;
   reset: () => void;
 };
 
-export function Flow({ open, route, choose, reset }: Props) {
+export function Flow({ model, open, route, choose, reset }: Props) {
+  const { total, receipts } = model;
   const view = useRef<HTMLDivElement>(null);
   const [manualZoom, setZoom] = useState<number>();
   const [available, setAvailable] = useState(908);
@@ -44,8 +46,8 @@ export function Flow({ open, route, choose, reset }: Props) {
   } | null>(null);
   const progress = useExpansion(open);
   const { positions, center, height, width } = useMemo(
-    () => layout(open, progress),
-    [open, progress],
+    () => layout(open, progress, model),
+    [open, progress, model],
   );
   const selected = route.item;
   const anchor = useRef<ZoomAnchor | null>(null);
@@ -64,7 +66,11 @@ export function Flow({ open, route, choose, reset }: Props) {
     }
     const focus = pos.x + pos.direction * (90 + (pos.expanded * column) / 2);
     el.scrollLeft = (progress.size ? focus : center) * zoom - el.clientWidth / 2;
-    el.scrollTop = (progress.size ? pos.y : height / 2) * zoom - el.clientHeight / 2;
+    const mid = height / 2;
+    const target = progress.size
+      ? pos.y
+      : Math.max(pos.y - space / (2 * zoom) + 34, Math.min(mid, pos.y + space / (2 * zoom) - 34));
+    el.scrollTop = target * zoom - el.clientHeight / 2;
   }, [selected, zoom, positions, center, height, progress, available, space]);
   usePinchZoom(view, anchor, zoom, setZoom);
   return (
@@ -124,89 +130,98 @@ export function Flow({ open, route, choose, reset }: Props) {
           width={width * zoom}
           height={height * zoom}
           viewBox={`0 0 ${width} ${height}`}
-          aria-label="Central government funding and spending"
+          aria-label={model.scope + " funding and spending"}
         >
-          {positions.map(({ item, x, y, direction, width, ribbon, expanded, visibility }) => {
-            const color =
-              item.value < 0 || item.id === "-NMFJ"
-                ? "var(--color-flow-borrowing)"
-                : direction < 0
-                  ? "var(--color-flow-funding)"
-                  : "var(--color-flow-spending)";
-            const active = selected === item || route.ancestors.includes(item) || hover === item.id;
-            const tx = x + direction * (13 - 26 * expanded);
-            const labelY = y - 5 - expanded * (width / 2 + 29);
-            const inside = expanded > 0.5;
-            const labelDirection = inside ? -direction : direction;
-            return (
-              <g
-                key={item.id}
-                opacity={visibility}
-                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- SVG groups cannot be HTML buttons.
-                role="button"
-                tabIndex={0}
-                aria-label={item.name + " " + money(item.value)}
-                aria-expanded={item.children.length ? open.has(item.id) : undefined}
-                className="flow-branch cursor-pointer"
-                onMouseEnter={() => setHover(item.id)}
-                onMouseLeave={() => setHover("")}
-                onClick={() => {
-                  if (!drag.current?.moved) {
-                    choose(item);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (["Enter", " "].includes(e.key)) {
-                    e.preventDefault();
-                    choose(item);
-                  }
-                }}
-              >
-                <path d={ribbon} fill={color} opacity={active ? 0.88 : 0.48} />
-                <rect
-                  x={x - 3}
-                  y={y - Math.max(width, 3) / 2}
-                  width="6"
-                  height={Math.max(width, 3)}
-                  fill={width ? color : "#bcc4cc"}
-                />
-                <rect
-                  x={labelDirection < 0 ? tx - 165 : tx - 8}
-                  y={labelY - 25}
-                  width="180"
-                  height="60"
-                  fill="transparent"
-                />
-                <text
-                  paintOrder="stroke"
-                  stroke="var(--color-white)"
-                  strokeWidth={4 * expanded}
-                  strokeLinejoin="round"
-                  textAnchor={direction < 0 ? "end" : "start"}
-                  style={{
-                    transformBox: "fill-box",
-                    transform: "translateX(" + -direction * expanded * 100 + "%)",
+          {positions.map(
+            ({ item, lines, x, y, direction, width, ribbon, expanded, visibility }) => {
+              const color =
+                item.value < 0 || item === model.borrowing
+                  ? "var(--color-flow-borrowing)"
+                  : direction < 0
+                    ? "var(--color-flow-funding)"
+                    : "var(--color-flow-spending)";
+              const active =
+                selected === item || route.ancestors.includes(item) || hover === item.id;
+              const tx = x + direction * (13 - 26 * expanded);
+              const labelY =
+                y - 5 - expanded * (width / 2 + 29) - (lines.length - 1) * (9 + 9 * expanded);
+              const inside = expanded > 0.5;
+              const labelDirection = inside ? -direction : direction;
+              return (
+                <g
+                  key={item.id}
+                  opacity={visibility}
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- SVG groups cannot be HTML buttons.
+                  role="button"
+                  tabIndex={0}
+                  aria-label={item.name + " " + money(item.value)}
+                  aria-expanded={item.children.length ? open.has(item.id) : undefined}
+                  className="flow-branch cursor-pointer"
+                  onMouseEnter={() => setHover(item.id)}
+                  onMouseLeave={() => setHover("")}
+                  onClick={() => {
+                    if (!drag.current?.moved) {
+                      choose(item);
+                    }
                   }}
-                  x={tx}
-                  y={labelY}
-                  fontSize="14"
-                  fontWeight={active ? 650 : 450}
-                  fill="var(--color-flow-label)"
+                  onKeyDown={(e) => {
+                    if (["Enter", " "].includes(e.key)) {
+                      e.preventDefault();
+                      choose(item);
+                    }
+                  }}
                 >
-                  {item.name}
-                  <tspan
+                  <title>{item.name}</title>
+                  <path d={ribbon} fill={color} opacity={active ? 0.88 : 0.48} />
+                  <rect
+                    x={x - 3}
+                    y={y - Math.max(width, 3) / 2}
+                    width="6"
+                    height={Math.max(width, 3)}
+                    fill={width ? color : "#bcc4cc"}
+                  />
+                  <rect
+                    x={labelDirection < 0 ? tx - 165 : tx - 8}
+                    y={labelY - 25}
+                    width="180"
+                    height="60"
+                    fill="transparent"
+                  />
+                  <text
+                    paintOrder="stroke"
+                    stroke="var(--color-white)"
+                    strokeWidth={4 * expanded}
+                    strokeLinejoin="round"
+                    textAnchor={direction < 0 ? "end" : "start"}
+                    style={{
+                      transformBox: "fill-box",
+                      transform: "translateX(" + -direction * expanded * 100 + "%)",
+                    }}
                     x={tx}
-                    dy="22"
-                    fontWeight="700"
-                    fill={active ? color : "var(--color-flow-label)"}
+                    y={labelY}
+                    fontSize="14"
+                    fontWeight={active ? 650 : 450}
+                    fill="var(--color-flow-label)"
                   >
-                    {money(item.value)}
-                    {item.children.length ? (open.has(item.id) ? "  −" : "  +") : ""}
-                  </tspan>
-                </text>
-              </g>
-            );
-          })}
+                    {lines.map((text, i) => (
+                      <tspan key={i} x={tx} dy={i ? 18 : 0}>
+                        {text}
+                      </tspan>
+                    ))}
+                    <tspan
+                      x={tx}
+                      dy="22"
+                      fontWeight="700"
+                      fill={active ? color : "var(--color-flow-label)"}
+                    >
+                      {money(item.value)}
+                      {item.children.length ? (open.has(item.id) ? "  −" : "  +") : ""}
+                    </tspan>
+                  </text>
+                </g>
+              );
+            },
+          )}
           <g transform={`translate(${center},${height / 2})`}>
             <rect x="-70" y="-140" width="140" height="280" fill="#354762" />
             {[

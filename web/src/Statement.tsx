@@ -1,38 +1,23 @@
-import { csvFormatRows } from "d3-dsv";
 import { ChevronDown, ChevronRight, Download } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 
-import { left, receipts, right, routes, total, type Item } from "./accounts";
+import { type Item } from "./accounts";
+import type { Diagram } from "./diagram";
 import { sourceUrl } from "./source";
+import { statementCsv, statementName } from "./statementCsv";
 
-function statementName(item: Item) {
-  return item.name === "Contrib. & receipts" ? "Contribution & receipts" : item.name;
-}
+export function Statement({ model }: { model: Diagram }) {
+  const { left, right, routes, total, receipts, borrowing } = model;
+  const sections = [
+    { name: "Receipts", roots: left.filter((item) => item !== borrowing), amount: receipts },
+    { name: "Expenditure", roots: right, amount: total },
+  ];
+  const groups = routes.filter(({ item }) => item.children.length).map(({ item }) => item);
+  const download = useMemo(
+    () => "data:text/csv;charset=utf-8," + encodeURIComponent(statementCsv(model)),
+    [model],
+  );
 
-const borrowingAccount = left.find((item) => item.id === "-NMFJ");
-if (!borrowingAccount) {
-  throw new Error("Missing net borrowing");
-}
-const borrowing = borrowingAccount;
-const sections = [
-  { name: "Receipts", roots: left.filter((item) => item !== borrowing), amount: receipts },
-  { name: "Expenditure", roots: right, amount: total },
-];
-const groups = routes.filter(({ item }) => item.children.length).map(({ item }) => item);
-const csv = csvFormatRows([
-  ["Account path", "ONS series", "Source cell", "Amount (GBP)"],
-  ...routes
-    .filter(({ item }) => item.cell)
-    .map(({ item, ancestors }) => [
-      [...ancestors, item].map((node) => statementName(node)).join(" / "),
-      item.id,
-      item.cell ?? "",
-      String(item.value),
-    ]),
-]);
-const download = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
-
-export function Statement() {
   const [expanded, setExpanded] = useState(new Set<Item>());
   const [unit, setUnit] = useState(1e6);
   const format = new Intl.NumberFormat("en-GB", {
@@ -85,7 +70,7 @@ export function Statement() {
             <th scope="row" colSpan={open ? 4 : 1} className="font-normal" style={indent}>
               {item.children.length ? (
                 <button
-                  className={`w-full text-left font-semibold ${open ? "pt-4" : ""}`}
+                  className={`w-full text-left font-semibold hover:bg-transparent! ${open ? "pt-4" : ""}`}
                   aria-expanded={open}
                   onClick={() => toggle(item)}
                 >
@@ -154,7 +139,7 @@ export function Statement() {
           </button>
           <a
             href={download}
-            download="central-government-2025-26.csv"
+            download={model.scope + "-" + model.by.replace("/", "-") + "-2025-26.csv"}
             className="inline-flex items-center gap-1.5 text-teal-800 hover:underline"
           >
             <Download size={16} />

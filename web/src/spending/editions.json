@@ -1,0 +1,66 @@
+{
+  "editions": {
+    "ons_september": {
+      "date": "2026-10-21",
+      "release": "2026-09",
+      "url": "https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110/current/previous/v145/publicsectorfinancessummarytablesappendixafinal.xlsx"
+    },
+    "ons": {
+      "date": "2026-12-22",
+      "release": "2026-11",
+      "url": "https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110/current/publicsectorfinancessummarytablesappendixafinal.xlsx"
+    },
+    "november": {
+      "date": "2026-11-18",
+      "release": "2026-11",
+      "url": "https://assets.publishing.service.gov.uk/media/6af47511a4004bdbe54e54fe/PSS_Nov_2026_Budgets.xlsx"
+    },
+    "tes": {
+      "date": "2026-11-18",
+      "release": "2026-11",
+      "url": "https://assets.publishing.service.gov.uk/media/6af4752ba4004bdbe54e5500/PSS_Nov_2026_TES.xlsx"
+    },
+    "cra": {
+      "date": "2026-11-18",
+      "release": "2026-11",
+      "url": "https://assets.publishing.service.gov.uk/media/6afaf8f5740e16c0699ca8d5/CRA_2026_Database_with_population_estimates.xlsx"
+    },
+    "oscar": {
+      "date": "2026-11-18",
+      "release": "2026-11",
+      "url": "https://assets.publishing.service.gov.uk/media/6afc2d7cfa213984592843e5/OSCAR_Annual_Data_2025-26__Outturn_.xlsx"
+    }
+  },
+  "sectors": [
+    {
+      "series": "ECOD",
+      "cell": "PSA6L!B63",
+      "amount": 1250068000000
+    },
+    {
+      "series": "ECOC",
+      "cell": "PSA6L!C63",
+      "amount": 86885000000
+    },
+    {
+      "series": "ECOE",
+      "cell": "PSA6L!E63",
+      "amount": 12951000000
+    },
+    {
+      "series": "CWT8",
+      "cell": "PSA6L!F63",
+      "amount": 20551000000
+    },
+    {
+      "series": "A7QL",
+      "cell": "PSA6L!G63",
+      "amount": -4857000000
+    },
+    {
+      "series": "KX5Q",
+      "cell": "PSA6L!H63",
+      "amount": 1365598000000
+    }
+  ]
+}

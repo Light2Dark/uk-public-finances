@@ -13,7 +13,7 @@ function matches(query: string) {
 
 test("names outrank aliases and description matches", () => {
   expect(matches("petrol").slice(0, 3)).toEqual(["Petroleum tax", "Fuel duty", "Business taxes"]);
-  expect(matches(" PAYE ").slice(0, 2)).toEqual(["PAYE", "Personal taxes"]);
+  expect(matches(" PAYE ").slice(0, 2)).toEqual(["PAYE", "Income & capital gains"]);
 });
 
 test("original ONS labels remain searchable alongside plain English descriptions", () => {

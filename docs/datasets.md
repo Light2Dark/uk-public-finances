@@ -85,3 +85,9 @@ The confirmation check separately compares only Confirmed OSCAR entries. This is
 National totals already include each supplement once. Exclude them when summing departments. Recheck coverage before changing source releases because segment names alone cannot rule out overlap.
 
 The [Scottish reconciliation](uk-research.md#scottish-block-grants) produces `scotland.csv` and `scotland_offsets.csv` alongside the other reports. These diagnostics do not change the totals.
+
+### Service comparison exports
+
+After `uv run finances run`, use `data/uk/2025-26/service_comparison.csv` to compare OSCAR TES rows with CRA programmes. Group by department and spending_function, or spending_function and spending_type. The signed difference is OSCAR less CRA. A blank source amount means no matching record. Only difference_gbp treats missing amounts as zero. confirmed_gbp is an alternative subtotal within oscar_gbp. Programme lists show source labels and do not define a one-to-one crosswalk. Department uses the CRA organisation mapping where available and the OSCAR group otherwise.
+
+Use `service_economics.csv` for department by economic category, with organisation, function and spending type available for filtering. Values come from OSCAR alone because CRA has no corresponding economic category. Aggregate both exports to their common dimensions before joining to prevent multiplication of amounts. These tables cover overlapping spending and must never be added together.

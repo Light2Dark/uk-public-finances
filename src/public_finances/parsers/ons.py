@@ -1,4 +1,4 @@
-"""Extract the November 2026 Appendix A edition into a stable annual snapshot."""
+"""Extract a pinned Appendix A edition into a stable annual snapshot."""
 
 import csv
 import warnings
@@ -6,7 +6,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from public_finances.sources import registry
+from public_finances.sources import Source, registry
 
 # Exclude nested "of which" figures and use gross investment alongside current costs including depreciation.
 LINES = [
@@ -35,8 +35,8 @@ LINES = [
 ]
 
 
-def extract(source: Path, target: Path) -> None:
-    registry()["ons"].verify(source.read_bytes())
+def extract(source: Path, target: Path, *, edition: Source | None = None) -> None:
+    (edition or registry()["ons"]).verify(source.read_bytes())
     with warnings.catch_warnings():
         # ONS defines a print range on an unrelated sheet that openpyxl cannot render.
         warnings.filterwarnings(

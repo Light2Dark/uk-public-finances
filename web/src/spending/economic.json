@@ -1,0 +1,134 @@
+[
+  {
+    "label": "Pay",
+    "cell": "F7",
+    "amount": 315565000000,
+    "kind": "component"
+  },
+  {
+    "label": "Gross current procurement",
+    "cell": "F8",
+    "amount": 349572000000,
+    "kind": "component"
+  },
+  {
+    "label": "Income from sales of goods and services",
+    "cell": "F9",
+    "amount": -90816000000,
+    "kind": "component"
+  },
+  {
+    "label": "Current grants to persons and non-profit bodies",
+    "cell": "F10",
+    "amount": 360307000000,
+    "kind": "component"
+  },
+  {
+    "label": "Current grants abroad",
+    "cell": "F11",
+    "amount": 6877000000,
+    "kind": "component"
+  },
+  {
+    "label": "Subsidies to private sector companies",
+    "cell": "F12",
+    "amount": 16923000000,
+    "kind": "component"
+  },
+  {
+    "label": "Subsidies to public corporations",
+    "cell": "F13",
+    "amount": 3316000000,
+    "kind": "component"
+  },
+  {
+    "label": "Net public service pensions",
+    "cell": "F14",
+    "amount": -3742000000,
+    "kind": "component"
+  },
+  {
+    "label": "Public sector debt interest",
+    "cell": "F15",
+    "amount": 128109000000,
+    "kind": "component"
+  },
+  {
+    "label": "Other",
+    "cell": "F16",
+    "amount": 1395000000,
+    "kind": "component"
+  },
+  {
+    "label": "Total public sector current expenditure on services",
+    "cell": "F17",
+    "amount": 1087507000000,
+    "kind": "control"
+  },
+  {
+    "label": "Accounting adjustments",
+    "cell": "F18",
+    "amount": 118867000000,
+    "kind": "control"
+  },
+  {
+    "label": "Total public sector current expenditure",
+    "cell": "F19",
+    "amount": 1206374000000,
+    "kind": "control"
+  },
+  {
+    "label": "Capital grants",
+    "cell": "F21",
+    "amount": 31751000000,
+    "kind": "component"
+  },
+  {
+    "label": "Gross capital procurement",
+    "cell": "F22",
+    "amount": 116890000000,
+    "kind": "component"
+  },
+  {
+    "label": "Income from sales of capital assets",
+    "cell": "F23",
+    "amount": -5979000000,
+    "kind": "component"
+  },
+  {
+    "label": "Total public sector capital expenditure on services",
+    "cell": "F24",
+    "amount": 142662000000,
+    "kind": "control"
+  },
+  {
+    "label": "Accounting adjustments",
+    "cell": "F25",
+    "amount": 16562000000,
+    "kind": "control"
+  },
+  {
+    "label": "Total public sector capital expenditure",
+    "cell": "F26",
+    "amount": 159224000000,
+    "kind": "control"
+  },
+  {
+    "label": "Total public sector expenditure on services",
+    "cell": "F27",
+    "amount": 1230169000000,
+    "kind": "control"
+  },
+  {
+    "label": "Accounting adjustments",
+    "cell": "F28",
+    "amount": 135429000000,
+    "kind": "control"
+  },
+  {
+    "label": "Total Managed Expenditure",
+    "cell": "F29",
+    "amount": 1365598000000,
+    "kind": "control"
+  }
+]

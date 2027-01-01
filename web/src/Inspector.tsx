@@ -1,7 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 
-import { left, money, total, type Route, type Item } from "./accounts";
+import { money, type Route, type Item } from "./accounts";
 import { published, sourceUrl } from "./source";
+import { editions, publishedOn } from "./spending/editions";
 
 function share(value: number, total: number) {
   const ratio = value / total;
@@ -14,11 +15,23 @@ function share(value: number, total: number) {
   return ratio < 0 ? "−" + percentage : percentage;
 }
 
-export function Inspector({ route, select }: { route: Route; select: (item: Item) => void }) {
+import type { Diagram } from "./diagram";
+export function Inspector({
+  model,
+  route,
+  select,
+  explore,
+}: {
+  model: Diagram;
+  route: Route;
+  explore: () => void;
+  select: (item: Item) => void;
+}) {
+  const { left, total } = model;
   const { item, ancestors } = route;
   const parent = ancestors.at(-1);
   const funding = left.includes(ancestors[0] ?? item);
-  const label = item.id === "-NMFJ" ? "Borrowing" : item.value < 0 ? "Deduction" : null;
+  const label = item === model.borrowing ? "Borrowing" : item.value < 0 ? "Deduction" : null;
   return (
     <aside aria-live="polite" className="self-start rounded-xl bg-slate-50 p-6 text-sm">
       <div className="text-xs text-slate-500">
@@ -64,6 +77,14 @@ export function Inspector({ route, select }: { route: Route; select: (item: Item
         <dt>Share of {funding ? "funding" : "spending"}</dt>
         <dd>{share(item.value, total)}</dd>
       </dl>
+      {model.scope === "Public sector" && !funding && !item.revision && item.id !== "revision" && (
+        <button
+          className="mb-4 w-full justify-center border border-teal-700 text-teal-700"
+          onClick={explore}
+        >
+          {item.dimension ? "Break down & compare" : "Explore Treasury records"}
+        </button>
+      )}
       {item.children.length > 0 && (
         <>
           <h3>Components</h3>
@@ -80,7 +101,26 @@ export function Inspector({ route, select }: { route: Route; select: (item: Item
         </>
       )}
       <h3 className="mt-5">Source</h3>
-      <p>ONS Appendix A · Published {published}</p>
+      {item.programmeCode && <p className="font-mono text-xs">{item.programmeCode}</p>}
+      <p>{item.source ?? "ONS Appendix A · Published " + published}</p>
+      {item.revision && (
+        <div className="mt-2 grid gap-2 tabular-nums">
+          <a
+            className="flex justify-between text-teal-800 underline"
+            href={editions.ons_september.url}
+          >
+            <span>{publishedOn(editions.ons_september)} · XLSX</span>
+            {money(item.revision.before)}
+          </a>
+          <a
+            className="flex justify-between text-teal-800 underline"
+            href={sourceUrl(item.revision.cell)}
+          >
+            <span>{publishedOn(editions.ons)}</span>
+            {money(item.revision.after)}
+          </a>
+        </div>
+      )}
       {item.cell ? (
         <a
           href={sourceUrl(item.cell)}
@@ -88,9 +128,9 @@ export function Inspector({ route, select }: { route: Route; select: (item: Item
         >
           {item.cell} · {item.id}
         </a>
-      ) : (
+      ) : item.children.length ? (
         <p className="mt-1 text-slate-500">Calculated from signed components</p>
-      )}
+      ) : null}
     </aside>
   );
 }

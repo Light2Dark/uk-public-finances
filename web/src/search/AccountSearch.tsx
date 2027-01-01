@@ -1,14 +1,30 @@
 import * as Popover from "@radix-ui/react-popover";
 import { Command } from "cmdk";
 import { Search, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useMemo, useLayoutEffect, useRef, useState } from "react";
 
-import { routes, type Item } from "../accounts";
-import { accountScore } from "./search";
+import { type Route, type Item } from "../accounts";
+import { makeScore } from "./search";
 
-export function AccountSearch({ select }: { select: (item: Item) => void }) {
+export function AccountSearch({
+  routes,
+  select,
+}: {
+  routes: Route[];
+  select: (item: Item) => void;
+}) {
+  const accountScore = useMemo(() => makeScore(routes), [routes]);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const results = useMemo(
+    () =>
+      routes
+        .map((r) => ({ r, score: accountScore(r.item.id, query) }))
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 100),
+    [routes, accountScore, query],
+  );
   const field = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -33,16 +49,11 @@ export function AccountSearch({ select }: { select: (item: Item) => void }) {
 
   return (
     <Popover.Root open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
-      <Command
-        filter={accountScore}
-        label="Find a line or series"
-        loop
-        className="w-[min(18rem,calc(100vw-7.5rem))]"
-      >
+      <Command shouldFilter={false} label="Find a line or series" loop className="w-full sm:w-72">
         <Popover.Anchor asChild>
           <div
             ref={field}
-            className="flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 shadow-xs transition focus-within:border-teal-600 focus-within:ring-3 focus-within:ring-teal-600/15"
+            className="flex h-9 items-center gap-2 rounded-md border border-slate-300 bg-white px-3 shadow-xs transition focus-within:border-teal-600 focus-within:ring-3 focus-within:ring-teal-600/15"
           >
             <Search aria-hidden size={16} className="shrink-0 text-slate-500" />
             <Command.Input
@@ -112,7 +123,7 @@ export function AccountSearch({ select }: { select: (item: Item) => void }) {
               <Command.Empty className="p-5 text-center text-sm text-slate-500">
                 No matching lines or series
               </Command.Empty>
-              {routes.map(({ item, ancestors }) => {
+              {results.map(({ r: { item, ancestors } }) => {
                 const parent = ancestors.at(-1);
                 return (
                   <Command.Item

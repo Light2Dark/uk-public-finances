@@ -1,0 +1,19 @@
+{
+  "inventories": 699232000,
+  "valuables": 26852000,
+  "disposals": -449251000,
+  "removal": -1200000000,
+  "replacement": -16000000,
+  "supplements": [
+    {
+      "name": "Defence",
+      "amount": 1916655000,
+      "url": "https://assets.publishing.service.gov.uk/media/6a5740ec2f6185941a9a650a/Ministry_of_Defence_annual_report_and_accounts_2025_to_2026.pdf#page=151"
+    },
+    {
+      "name": "Single Intelligence Account",
+      "amount": 1675000000,
+      "url": "https://assets.publishing.service.gov.uk/media/6af47511a4004bdbe54e54fe/PSS_Nov_2026_Budgets.xlsx"
+    }
+  ]
+}

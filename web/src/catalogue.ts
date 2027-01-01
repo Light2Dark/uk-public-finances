@@ -12,10 +12,10 @@ function group(name: string, description: string, children: [Account, ...Account
 }
 
 export const funding = [
-  group("Income & wealth", "Taxes on personal income, capital gains and business profits.", [
+  group("Income & wealth", "Taxes on income, capital gains and business profits.", [
     group(
-      "Personal taxes",
-      "Income tax collected through PAYE, Self Assessment and other routes, plus Capital Gains Tax.",
+      "Income & capital gains",
+      "Income tax collected through PAYE, Self Assessment and other routes, plus Capital Gains Tax. This group includes payments by companies as well as households.",
       [
         line(
           "LISB",
@@ -25,7 +25,7 @@ export const funding = [
         line(
           "MS62",
           "Capital gains tax",
-          "Tax on the profit people make when they sell or give away assets such as shares or a second home.",
+          "Tax on gains from disposing of assets such as shares or a second home. The ONS also includes legacy tax in this line.",
         ),
         line(
           "MS6W",
@@ -35,7 +35,7 @@ export const funding = [
         line(
           "MF6X",
           "Other income tax",
-          "Income tax outside PAYE and Self Assessment. Repayments and some tax credits outweigh the receipts in this category, reducing total income tax revenue.",
+          "Repayments and certain tax credits outweigh receipts from company income tax and tax deducted from interest, reducing total income tax revenue.",
         ),
       ],
     ),
@@ -96,18 +96,22 @@ export const funding = [
         "Business rates",
         "Tax on non-domestic properties such as shops, offices and warehouses. This figure covers the share recorded as central government revenue.",
       ),
-      group("Stamp duties", "Taxes on transactions involving shares, land and buildings.", [
-        line(
-          "BKST",
-          "Share stamp duty",
-          "Tax on purchases of shares, including electronic transactions subject to Stamp Duty Reserve Tax.",
-        ),
-        line(
-          "MM9F",
-          "Land stamp duty",
-          "Tax on purchases and certain leases of land and buildings, including Stamp Duty Land Tax.",
-        ),
-      ]),
+      group(
+        "Stamp duties",
+        "Taxes on share and property transactions and certain residential property holdings.",
+        [
+          line(
+            "BKST",
+            "Share stamp duty",
+            "Tax on purchases of shares, including electronic transactions subject to Stamp Duty Reserve Tax.",
+          ),
+          line(
+            "MM9F",
+            "Land stamp duty",
+            "Includes Stamp Duty Land Tax on property transactions and the Annual Tax on Enveloped Dwellings.",
+          ),
+        ],
+      ),
       line(
         "EKED",
         "Business vehicles",
@@ -347,7 +351,7 @@ export const spending = [
   ),
   group(
     "Subsidies & interest",
-    "Payments to support producers and the interest central government owes on its borrowing.",
+    "Payments to support producers and central government interest costs.",
     [
       line(
         "NMCD",
@@ -357,7 +361,7 @@ export const spending = [
       line(
         "NMFX",
         "Interest",
-        "Interest that builds up on central government debt during the year, including inflation adjustments on index-linked government bonds.",
+        "Interest on central government debt, including inflation adjustments on index-linked bonds. The ONS also includes investment income attributable to insurance policyholders.",
       ),
     ],
   ),

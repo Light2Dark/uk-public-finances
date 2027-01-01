@@ -1,0 +1,163 @@
+[
+  {
+    "label": "Goods and services",
+    "base": 395476550000,
+    "welshSubmitted": -95277000,
+    "scottishProvision": 0,
+    "control": 462222000000,
+    "earlier": 462354000000,
+    "cell": "8(b) F7",
+    "series": ["NMBG", "-MUT5", "MF76", "NSRN"],
+    "adjustment": 66500000000,
+    "components": [
+      {
+        "label": "VAT refunds",
+        "cell": "F8",
+        "amount": 15700000000
+      },
+      {
+        "label": "capital consumption",
+        "cell": "F10",
+        "amount": 38200000000
+      },
+      {
+        "label": "Network rail adjustments",
+        "cell": "F11",
+        "amount": 1000000000
+      },
+      {
+        "label": "other",
+        "cell": "F13",
+        "amount": 11600000000
+      }
+    ]
+  },
+  {
+    "label": "Net social benefits",
+    "base": 325610194000,
+    "welshSubmitted": 0,
+    "scottishProvision": 0,
+    "control": 326394000000,
+    "earlier": 326332000000,
+    "cell": "8(b) F14",
+    "series": ["QYRJ", "NZGO", "MF77", "-MF6Q"],
+    "adjustment": 700000000,
+    "components": [
+      {
+        "label": "other",
+        "cell": "F16",
+        "amount": 700000000
+      }
+    ]
+  },
+  {
+    "label": "Net grants abroad",
+    "base": 8307335000,
+    "welshSubmitted": 0,
+    "scottishProvision": 0,
+    "control": 7331000000,
+    "earlier": 7331000000,
+    "cell": "8(b) F17",
+    "series": ["NMDZ", "-NMDL"],
+    "adjustment": -1000000000,
+    "components": [
+      {
+        "label": "EU receipts",
+        "cell": "F19",
+        "amount": 0
+      },
+      {
+        "label": "other",
+        "cell": "F20",
+        "amount": -1000000000
+      }
+    ]
+  },
+  {
+    "label": "Other grants",
+    "base": 18167469000,
+    "welshSubmitted": 0,
+    "scottishProvision": 0,
+    "control": 23300000000,
+    "earlier": 23300000000,
+    "cell": "8(b) F21",
+    "series": ["NMFC"],
+    "adjustment": 5100000000,
+    "components": [
+      {
+        "label": "other",
+        "cell": "F26",
+        "amount": 5100000000
+      }
+    ]
+  },
+  {
+    "label": "Subsidies",
+    "base": 14838532000,
+    "welshSubmitted": 341000000,
+    "scottishProvision": 0,
+    "control": 31076000000,
+    "earlier": 31028000000,
+    "cell": "8(b) F27",
+    "series": ["NMCD"],
+    "adjustment": 16500000000,
+    "components": [
+      {
+        "label": "Renewable Obligation Certificates",
+        "cell": "F28",
+        "amount": 10900000000
+      },
+      {
+        "label": "other",
+        "cell": "F31",
+        "amount": 5600000000
+      }
+    ]
+  },
+  {
+    "label": "Gross capital formation",
+    "base": 75912490000,
+    "welshSubmitted": 78273000,
+    "scottishProvision": 207620000,
+    "control": 78425000000,
+    "earlier": 78425000000,
+    "cell": "8(c) F33",
+    "series": ["MS5Z"],
+    "adjustment": 400000000,
+    "components": [
+      {
+        "label": "profit or loss - sale of other assets (from resource budgets)",
+        "cell": "F34",
+        "amount": -400000000
+      },
+      {
+        "label": "other",
+        "cell": "F36",
+        "amount": 800000000
+      }
+    ]
+  },
+  {
+    "label": "Private capital grants",
+    "base": 27276572000,
+    "welshSubmitted": 53894000,
+    "scottishProvision": 0,
+    "control": 35159000000,
+    "earlier": 36019000000,
+    "cell": "8(c) F37",
+    "series": ["ANNI", "-ANNN"],
+    "adjustment": 8800000000,
+    "components": [
+      {
+        "label": "Student loan adjustments",
+        "cell": "F38",
+        "amount": 8100000000
+      },
+      {
+        "label": "other",
+        "cell": "F40",
+        "amount": 700000000
+      }
+    ]
+  }
+]

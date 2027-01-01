@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "./spending/*.txt";
 
 @font-face {
   font-family: "Source Serif 4";
@@ -133,4 +134,17 @@ dd {
 }
 .original button[aria-pressed="true"] {
   @apply bg-teal-100 font-semibold text-teal-950 outline-2 -outline-offset-2 outline-teal-700;
+}
+
+.methodology h2 {
+  @apply mt-8 mb-2 text-xl leading-snug font-semibold tracking-tight;
+}
+.methodology p + p {
+  @apply mt-3;
+}
+.methodology p a {
+  @apply text-teal-800;
+}
+.methodology a {
+  @apply underline decoration-current/40 underline-offset-4 hover:decoration-current;
 }

@@ -1,0 +1,166 @@
+[
+  {
+    "year": "2021-22",
+    "org": "HOF034",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc1e349101ff6a5ae9263d/OSCAR_Annual_Data_2021-22.xlsx",
+    "oscar": 4148137000,
+    "cra": 1504846000,
+    "entries": [
+      {
+        "row": 22791,
+        "esa": "ESA-P131",
+        "amount": -2650948000
+      },
+      {
+        "row": 32593,
+        "esa": "ESA-P131",
+        "amount": 7657000
+      }
+    ]
+  },
+  {
+    "year": "2021-22",
+    "org": "ESC066",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc1e349101ff6a5ae9263d/OSCAR_Annual_Data_2021-22.xlsx",
+    "oscar": 859950000,
+    "cra": 0,
+    "entries": [
+      {
+        "row": 3132,
+        "esa": "ESA-P2",
+        "amount": -856165000
+      }
+    ]
+  },
+  {
+    "year": "2022-23",
+    "org": "HOF034",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc1e439d474f80e4d2ef28/OSCAR_Annual_Data_2022-23.xlsx",
+    "oscar": 3148436000,
+    "cra": 3148436000,
+    "entries": []
+  },
+  {
+    "year": "2022-23",
+    "org": "ESC066",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc1e439d474f80e4d2ef28/OSCAR_Annual_Data_2022-23.xlsx",
+    "oscar": 685759000,
+    "cra": 1955000,
+    "entries": [
+      {
+        "row": 2234,
+        "esa": "ESA-P2",
+        "amount": -680310000
+      },
+      {
+        "row": 36112,
+        "esa": "ESA-P2",
+        "amount": -205000
+      }
+    ]
+  },
+  {
+    "year": "2023-24",
+    "org": "HOF034",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc1e582cb5c108ede9263d/OSCAR_Annual_Data_2023-24.xlsx",
+    "oscar": 8176930000,
+    "cra": 4258187000,
+    "entries": [
+      {
+        "row": 20866,
+        "esa": "ESA-D61R",
+        "amount": -1679678000
+      },
+      {
+        "row": 20867,
+        "esa": "ESA-D59",
+        "amount": -2218344000
+      }
+    ]
+  },
+  {
+    "year": "2023-24",
+    "org": "ESC066",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc1e582cb5c108ede9263d/OSCAR_Annual_Data_2023-24.xlsx",
+    "oscar": 1030679000,
+    "cra": 0,
+    "entries": [
+      {
+        "row": 11349,
+        "esa": "ESA-P2",
+        "amount": -1024664000
+      }
+    ]
+  },
+  {
+    "year": "2024-25",
+    "org": "HOF034",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc1e699d474f80e4d2ef29/OSCAR_Annual_Data_2024-25.xlsx",
+    "oscar": 7830165000,
+    "cra": 3051218000,
+    "entries": [
+      {
+        "row": 20556,
+        "esa": "ESA-D61R",
+        "amount": -2420109000
+      },
+      {
+        "row": 20557,
+        "esa": "ESA-D59",
+        "amount": -2358838000
+      }
+    ]
+  },
+  {
+    "year": "2024-25",
+    "org": "ESC066",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc1e699d474f80e4d2ef29/OSCAR_Annual_Data_2024-25.xlsx",
+    "oscar": 1250812000,
+    "cra": 3198000,
+    "entries": [
+      {
+        "row": 11531,
+        "esa": "ESA-P2",
+        "amount": -1247614000
+      },
+      {
+        "row": 29867,
+        "esa": "ESA-P2",
+        "amount": 1202000
+      }
+    ]
+  },
+  {
+    "year": "2025-26",
+    "org": "HOF034",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc2d7cfa213984592843e5/OSCAR_Annual_Data_2025-26__Outturn_.xlsx",
+    "oscar": 7403318000,
+    "cra": 4212000000,
+    "entries": [
+      {
+        "row": 29204,
+        "esa": "ESA-D29",
+        "amount": -3191318000
+      }
+    ]
+  },
+  {
+    "year": "2025-26",
+    "org": "ESC066",
+    "url": "https://assets.publishing.service.gov.uk/media/6afc2d7cfa213984592843e5/OSCAR_Annual_Data_2025-26__Outturn_.xlsx",
+    "oscar": 1616325000,
+    "cra": 4632000,
+    "entries": [
+      {
+        "row": 10607,
+        "esa": "ESA-P2",
+        "amount": -1612651000
+      },
+      {
+        "row": 24521,
+        "esa": "ESA-P2",
+        "amount": 958000
+      }
+    ]
+  }
+]

@@ -1,0 +1,179 @@
+import { useState } from "react";
+
+import { money } from "../accounts";
+import { workbookUrl } from "../source";
+import bridge from "./bridge.json";
+import { capitalControl, capitalScenario, comparisonBase } from "./capital";
+import capital from "./capital.json";
+import { editions, publishedOn } from "./editions";
+import { reconcile } from "./model";
+
+const exact = (n: number) =>
+  n.toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+const display = (n: number) => (Math.abs(n) < 1e6 ? exact(n) : money(n));
+export function Bridge() {
+  const [edition, setEdition] = useState<"earlier" | "control">("earlier");
+  const [excludeWelsh, setExcludeWelsh] = useState(false);
+  const [excludeScottish, setExcludeScottish] = useState(false);
+  const excluded = { welsh: excludeWelsh, scottish: excludeScottish };
+  const { capitalSteps, estimate } = capitalScenario(excluded);
+  const base = (row: (typeof bridge)[number]) => comparisonBase(row, excluded);
+  const earlier = edition === "earlier";
+  const difference = (row: (typeof bridge)[number]) =>
+    reconcile(base(row), row.adjustment, row[edition]);
+  const absolute = bridge.reduce((total, row) => total + Math.abs(difference(row)), 0);
+
+  return (
+    <section className="my-8">
+      <h2 className="text-xl font-semibold">Central government reconciliation</h2>
+      <p className="my-3 max-w-3xl text-sm">
+        This compares seven groups of mapped OSCAR budgets with ONS accounts. It does not cover all
+        spending or establish that the accounting boundaries match. The remaining amount is ONS less
+        OSCAR and the Treasury adjustment. Table 8 rounds to £100m. These adjustments cannot be
+        allocated to individual functions.
+      </p>
+      <div className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <label>
+          ONS publication{" "}
+          <select
+            className="rounded border border-slate-300 bg-white p-2"
+            value={edition}
+            onChange={(e) => setEdition(e.target.value === "earlier" ? "earlier" : "control")}
+          >
+            <option value="earlier">
+              {publishedOn(editions.ons_september)} · Treasury baseline
+            </option>
+            <option value="control">{publishedOn(editions.ons)} · Later estimate</option>
+          </select>
+        </label>
+        <a href={earlier ? editions.ons_september.url : workbookUrl}>
+          {earlier ? "Download ONS workbook" : "Open ONS workbook"}
+        </a>
+      </div>
+      <p className="text-sm">
+        Both editions cover April 2025 to March 2026. The earlier edition matches Treasury’s
+        national spending total. Changing this comparison leaves the Sankey on the later edition.
+      </p>
+      <label className="mt-4 flex items-center gap-2 text-sm font-medium">
+        <input
+          type="checkbox"
+          checked={excludeWelsh}
+          onChange={(event) => setExcludeWelsh(event.target.checked)}
+        />
+        Exclude Welsh submitted final outturn
+      </label>
+      <label className="mt-2 flex items-center gap-2 text-sm font-medium">
+        <input
+          type="checkbox"
+          checked={excludeScottish}
+          onChange={(event) => setExcludeScottish(event.target.checked)}
+        />
+        Exclude Scottish capital provision (X075A523)
+      </label>
+      <p className="mt-2 text-sm">
+        These tests affect only the comparison and estimate below. Welsh submissions improve the
+        match to spending by service but worsen the match to budget totals. Scotland’s confirmed
+        building purchase has no direct match under unallocated spending in Treasury’s regional
+        data. Table 8 adjustments stay fixed.
+      </p>
+      <p className="my-3 text-sm" aria-live="polite">
+        Sum of absolute differences <strong title={exact(absolute)}>{display(absolute)}</strong>
+      </p>
+      <div className="overflow-auto">
+        <table className="w-full text-right text-sm tabular-nums">
+          <thead>
+            <tr>
+              {["Category / ONS series", "OSCAR", "Table 8", "ONS", "Remaining"].map((x) => (
+                <th className="p-2 first:text-left" key={x}>
+                  {x}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {bridge.map((r) => (
+              <tr className="border-t border-slate-200" key={r.label}>
+                <td className="p-2 text-left">
+                  {r.label}
+                  <div className="text-xs text-slate-500">{r.series.join(" · ")}</div>
+                </td>
+                {[base(r), r.adjustment, r[edition], difference(r)].map((v, i) => (
+                  <td key={i} className="p-2 whitespace-nowrap" title={exact(v)}>
+                    {display(v)}
+                    {i === 1 && (
+                      <details className="text-xs">
+                        <summary className="cursor-pointer py-1 text-teal-700">{r.cell}</summary>
+                        <dl className="w-56 space-y-2 py-2 text-left whitespace-normal">
+                          {r.components.map((component) => (
+                            <div key={component.cell} className="flex justify-between gap-3">
+                              <dt>
+                                {component.cell} · {component.label}
+                              </dt>
+                              <dd className="whitespace-nowrap">{display(component.amount)}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </details>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="my-3 text-sm">
+        Capital formation uses capital budgets only. Table 8(c) F33 already includes a disposal
+        adjustment, so the {display(capital.disposals)} of resource entries is excluded. The full
+        OSCAR base before exclusions includes {display(capital.inventories)} of inventories and{" "}
+        {display(capital.valuables)} of valuables identified by ESA codes P52 and P53.
+      </p>
+      <details className="my-4 rounded-lg border border-slate-300 p-4 text-sm">
+        <summary className="cursor-pointer font-semibold">
+          Capital formation · estimated coverage
+        </summary>
+        <p className="my-3">
+          This separate estimate uses the December ONS publication regardless of the ONS edition
+          selected above. It assumes all missing defence operations and intelligence capital
+          qualifies before replacing budget inventories and valuables. The published budgets do not
+          establish that split. This estimate leaves the table and Sankey unchanged.
+        </p>
+        <dl className="divide-y divide-slate-200 tabular-nums">
+          {capitalSteps.map((step) => (
+            <div className="flex justify-between gap-3 py-2" key={step.name}>
+              <dt>
+                {"url" in step ? (
+                  <a className="underline" href={step.url}>
+                    {step.name}
+                  </a>
+                ) : (
+                  step.name
+                )}
+              </dt>
+              <dd>{exact(step.amount)}</dd>
+            </div>
+          ))}
+          <div className="flex justify-between gap-3 py-2 font-semibold">
+            <dt>Estimated capital formation</dt>
+            <dd>{exact(estimate)}</dd>
+          </div>
+          <div className="flex justify-between gap-3 py-2">
+            <dt>ONS · MS5Z</dt>
+            <dd>{exact(capitalControl)}</dd>
+          </div>
+          <div className="flex justify-between gap-3 py-2 font-semibold">
+            <dt>ONS less estimate</dt>
+            <dd>{exact(capitalControl - estimate)}</dd>
+          </div>
+        </dl>
+        <p className="mt-2">
+          Treasury rounds F10 and F33 to £100m. Exact arithmetic here does not imply that precision
+          in the underlying estimates.
+        </p>
+      </details>
+      <a className="text-sm text-teal-700 underline" href={editions.november.url}>
+        Treasury budget tables · {publishedOn(editions.november)} (XLSX)
+      </a>
+    </section>
+  );
+}
