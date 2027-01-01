@@ -39,6 +39,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: "vendor-react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: "vendor-posthog", test: /node_modules[\\/](@posthog|posthog-js)[\\/]/ },
             { name: "vendor", test: /node_modules[\\/]/ },
             { name: "data-workbook-index", test: /workbook-data[\\/]index\.json$/ },
             { name: "data-spending-services", test: /spending[\\/]services\.txt/ },
