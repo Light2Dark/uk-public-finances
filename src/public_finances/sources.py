@@ -1,13 +1,19 @@
 import hashlib
 import json
 import re
+import time
 import tomllib
 from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 REGISTRY = Path("sources/2025-26.toml")
+USER_AGENT = (
+    "uk-public-finances/0.1.0 (+https://github.com/Light2Dark/uk-public-finances)"
+)
+ATTEMPTS = 3
 
 MANUAL_SOURCES = {
     "capital": {"release": "2026-12", "publication_date": "2026-12-22"},
@@ -48,6 +54,22 @@ def registry() -> dict[str, Source]:
     }
 
 
+def download(url: str) -> bytes:
+    request = Request(url, headers={"User-Agent": USER_AGENT})
+    for attempt in range(ATTEMPTS):
+        try:
+            with urlopen(request, timeout=60) as response:
+                return response.read()
+        except HTTPError as error:
+            if attempt == ATTEMPTS - 1 or (error.code < 500 and error.code != 429):
+                raise
+        except URLError:
+            if attempt == ATTEMPTS - 1:
+                raise
+        time.sleep(2**attempt)
+    raise RuntimeError(f"Failed to download {url}")
+
+
 def fetch(raw: Path) -> None:
     raw.mkdir(parents=True, exist_ok=True)
     archive = raw.parent / "archive"
@@ -67,8 +89,12 @@ def fetch(raw: Path) -> None:
         elif path.exists():
             content = path.read_bytes()
         else:
-            with urlopen(source.url, timeout=60) as response:
-                content = response.read()
+            try:
+                content = download(source.url)
+            except (HTTPError, URLError) as error:
+                raise RuntimeError(
+                    f"Failed to fetch source {name!r} from {source.url}: {error}"
+                ) from error
         if source.archive:
             if not path.exists() or path.read_bytes() != content:
                 path.write_bytes(content)

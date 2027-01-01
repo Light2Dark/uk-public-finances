@@ -1,4 +1,7 @@
 import duckdb
+import pytest
+
+pytestmark = pytest.mark.data
 
 
 def test_programme_rollups(results: duckdb.DuckDBPyConnection) -> None:

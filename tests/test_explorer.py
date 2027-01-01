@@ -7,6 +7,8 @@ from openpyxl import load_workbook
 
 from public_finances import explorer
 
+pytestmark = pytest.mark.data
+
 
 def test_browser_snapshots_match_rebuilt_sources(
     results: duckdb.DuckDBPyConnection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
