@@ -33,5 +33,5 @@
     "vite": "npm:@voidzero-dev/vite-plus-core",
     "vite-plus": "^1.12.0"
   },
-  "packageManager": "pnpm@12.10.1"
+  "packageManager": "pnpm@12.31.0"
 }
