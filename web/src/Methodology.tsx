@@ -1,3 +1,4 @@
+import { Check, Copy } from "lucide-react";
 import { useRef, useState } from "react";
 
 import explorerDark from "./assets/explorer-dark.png";
@@ -14,6 +15,7 @@ import controls from "./spending/controls.json";
 import { editions, publishedOn } from "./spending/editions";
 import { reconcile } from "./spending/model";
 import { ServiceHistory } from "./spending/ServiceHistory";
+import { verificationPrompt } from "./verification";
 import localAccounts from "./workbook-data/PSA6H_3.json";
 
 const local = diagram("Local government", "Economic category");
@@ -108,6 +110,57 @@ function Salary() {
         </p>
       </div>
     </figure>
+  );
+}
+
+function VerifyPrompt() {
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const prompt = verificationPrompt(location.origin);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
+    }
+  }
+
+  return (
+    <div className="mt-6 rounded-xl bg-slate-50 p-5 sm:p-7">
+      <h3 className="mb-3 text-sm font-semibold tracking-normal text-slate-800 normal-case">
+        Verify with your AI
+      </h3>
+      <div className="relative">
+        <textarea
+          readOnly
+          aria-label="Verification prompt"
+          spellCheck={false}
+          rows={8}
+          value={prompt}
+          className="block w-full resize-none rounded-lg border border-slate-200 bg-white p-4 pr-12 font-mono text-sm leading-relaxed"
+        />
+        <button
+          type="button"
+          aria-label="Copy prompt"
+          title="Copy prompt"
+          className="absolute top-2 right-2 border border-slate-300 bg-white"
+          onClick={() => void copy()}
+        >
+          {status === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
+        </button>
+      </div>
+      <output
+        aria-live="polite"
+        className={status === "failed" ? "mt-2 block text-sm text-amber-800" : "sr-only"}
+      >
+        {status === "copied"
+          ? "Prompt copied"
+          : status === "failed"
+            ? "Could not copy automatically. Select the prompt above."
+            : ""}
+      </output>
+    </div>
   );
 }
 
@@ -484,6 +537,7 @@ export default function Methodology() {
           </a>
           .
         </p>
+        <VerifyPrompt />
       </section>
       <section>
         <h2>Technical reference</h2>
