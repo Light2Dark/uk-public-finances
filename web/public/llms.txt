@@ -16,7 +16,7 @@
 - [Source registry (TOML)](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sources/2025-26.toml) — edition details, download URLs and checksums.
 - [Methodology](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/methodology.md) — accounting identities, evidence categories and rounding tolerances.
 - [Dataset guide](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/datasets.md) — report selection, filters and worked queries.
-- [Research notes](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/uk-research.md) — mapping decisions and unresolved comparisons.
+- [Research notes](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/research.md) — mapping decisions and unresolved comparisons.
 - [Build instructions and source code](https://github.com/Light2Dark/uk-public-finances) — run `uv run finances run` from the repository root to regenerate reports and inspect `data/uk/2025-26/quality.md`.
 
 ## Official sources by question
@@ -36,7 +36,7 @@
 - Within a consistent scope, receipts plus net borrowing equals spending. [Receipts inferred from this identity](https://github.com/Light2Dark/uk-public-finances/blob/main/docs/methodology.md#choose-a-question-before-adding-amounts) cannot independently confirm it. Debt is a balance at a date. Borrowing is a flow over a period.
 - [Consolidation](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sql/transformations/accounts.sql) removes internal transfers. Use a consolidated total or its components once. Departmental, functional and regional views overlap. Adding them together double counts spending.
 - Preserve negative offsets and distinguish missing values from zero. Each independently rounded £m observation can contribute up to £500,000 of [rounding error](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sql/validation/accounting.sql).
-- The [intelligence reconstruction](https://github.com/Light2Dark/uk-public-finances/blob/main/docs/uk-research.md#where-the-reconciliation-stands) uses published aggregates. Agreement with those same controls provides no independent evidence.
+- The [intelligence reconstruction](https://github.com/Light2Dark/uk-public-finances/blob/main/docs/research.md#where-the-reconciliation-stands) uses published aggregates. Agreement with those same controls provides no independent evidence.
 
 ## Choices to challenge
 
@@ -55,7 +55,7 @@ Lead with what you could verify and what remains unresolved. Separate facts from
 - **Data revision** — a later release changes the same measure for the same period.
 - **Coverage gap** — records needed to answer the question are missing or outside the source's scope.
 
-For each finding, cite the source location and show the site's value, the comparison value and the signed difference (comparison minus site). Change one assumption at a time where possible. Rank findings by absolute impact in pounds and report changes in shares in percentage points. If the impact cannot be estimated, say what evidence is missing. Keep [unexplained differences](https://github.com/Light2Dark/uk-public-finances/blob/main/docs/uk-research.md#where-the-reconciliation-stands) open until the evidence supports a classification.
+For each finding, cite the source location and show the site's value, the comparison value and the signed difference (comparison minus site). Change one assumption at a time where possible. Rank findings by absolute impact in pounds and report changes in shares in percentage points. If the impact cannot be estimated, say what evidence is missing. Keep [unexplained differences](https://github.com/Light2Dark/uk-public-finances/blob/main/docs/research.md#where-the-reconciliation-stands) open until the evidence supports a classification.
 
 ## Further reading
 

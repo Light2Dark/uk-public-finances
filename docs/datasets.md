@@ -2,17 +2,19 @@
 
 ## Where to start for 2025–26
 
-Reports are available as Parquet in `data/uk/2025-26/`, with CSV exports for all except `oscar`, `classified`, `pesa` and `november`. Amounts are signed pounds. Choose one accounting view per question.
+[Build the datasets](../README.md#build-the-datasets) to create the reports in `data/uk/2025-26/`. Every report has a Parquet file. All except `oscar`, `classified`, `pesa` and `november` also have CSV files. Check `catalog.json` for units. Most reports use signed pounds, but raw OSCAR amounts use thousands of pounds.
 
 | Question | Report | How to use it |
 |---|---|---|
+| How much came in, and how much did government borrow? | [Central, local and sector accounts](#receipts-and-spending) | Choose one scope. The public sector total already includes central and local government. |
+| How closely do departments match Treasury totals? | [Reconciliation](#inspect-results), [bridge](#comparing-releases) and [supplemented](#supplemented-november-comparison) | Compare the same budget and publication edition. |
 | Where did spending go? | `programme_summary` → `programmes` → `regional_spending` | Filter by function and subfunction, then use segment_code for the underlying country and regional estimates. Include non-identifiable rows for UK totals. |
-| What did departments buy? | `programme_costs` | OSCAR budget components by segment, economic category and account. Include offsets. These codes have no assumed one-to-one link to CRA programmes. |
+| What did departments buy? | `programme_costs` | Departmental budget records (OSCAR) by segment, economic category and account. Include offsets. These codes have no assumed one-to-one link to CRA programmes. |
 | Which benefits were paid? | `benefits` | [DWP Table 1a](https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026), nominal outturn. Exclude is_total. A zero for Child Benefit reflects DWP coverage. Blank outturn rows remain present with null amounts. |
 | What did HMRC collect? | `tax_cash` | [HMRC annual receipts](https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk). Sum level=tax only. Detail overlaps parents. Blank amounts retain the source's [X] marker as null. |
 | How was the deficit financed? | `financing` | ONS REC1 and REC2 reconcile borrowing to cash requirement. PSA8A_1 shows outstanding gross debt by instrument at year end. Exclude is_total and keep each category separate. |
 
-The [CRA database](https://www.gov.uk/government/statistics/country-and-regional-analysis-2026) includes current and capital segments. Its national totals are in `cra_controls`. DWP, HMRC and OSCAR are separate cross-checks. Adding DWP benefits or OSCAR departmental costs to CRA would double count spending; HMRC cash receipts are a separate cash-basis revenue measure and must not be added to spending totals.
+The [Country and Regional Analysis (CRA) database](https://www.gov.uk/government/statistics/country-and-regional-analysis-2026) includes current and capital segments. Its national totals are in `cra_controls`. DWP, HMRC and OSCAR are separate cross-checks. Adding DWP benefits or OSCAR departmental costs to CRA would double count spending; HMRC cash receipts are a separate cash-basis revenue measure and must not be added to spending totals.
 
 ```sql
 SELECT department, programme, sum(amount_gbp) AS gbp
@@ -23,7 +25,7 @@ GROUP BY ALL ORDER BY gbp DESC LIMIT 15;
 
 ## Inspect results
 
-Open `data/uk/2025-26/reconciliation.csv` or query the Parquet files with DuckDB.
+To find the largest departmental differences against July Public Expenditure Statistical Analyses (PESA), open `reconciliation.csv` or run this DuckDB query.
 
 ```sql
 SELECT department, budget, difference_gbp, status
@@ -39,7 +41,7 @@ ORDER BY abs(difference_gbp) DESC NULLS LAST;
 
 ## Accounting choices
 
-The SQL combines DEL administration and programme spending and selects departmental AME separately. Resource and capital follow ECONOMIC_BUDGET_CODE. The spending review mapping combines SR_COM and SR_LGV under Housing, Communities and Local Government. Other AME and non-budget rows stay outside these four controls. Three rows lack a usable economic code and remain available for investigation.
+Departmental expenditure limits (DEL) include administration and programme spending. The reports show departmental annually managed expenditure (AME) separately. Resource and capital follow ECONOMIC_BUDGET_CODE. The spending review mapping combines SR_COM and SR_LGV under Housing, Communities and Local Government. Other AME and non-budget rows stay outside these four controls. Three rows lack a usable economic code and remain available for investigation.
 
 PESA publishes whole millions. A difference up to £500,000 is flagged as within rounding tolerance. Dashes remain null. Missing counterparts never become zero. The Single Intelligence Account has no mapped OSCAR counterpart. November OSCAR and July PESA have different publication dates. A difference alone cannot establish a revision.
 
@@ -53,18 +55,6 @@ Start with these reports in `data/uk/2025-26/`. They are independent views. Neve
 - `spending_by_function.csv` uses July PESA Table 5.2. Sum only `level=function` for services, then add `adjustment` for total managed expenditure. Subfunctions sum £4m below the published services total at £1m source precision. Detail rows overlap their parents and sometimes cover multiple subfunctions.
 
 The committed UK [ONS Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110) extract preserves November 2026 figures and series identifiers under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Each build verifies the [archived workbook](../sources/archive/ons-2026-11.xlsx) and regenerates the extract in a temporary directory. A difference from the tracked CSV stops publication. To explicitly regenerate the tracked file after reviewing the mappings, run `uv run python -m public_finances.parsers.ons` after fetching.
-
-## Verify
-
-```sh
-uv run ruff check
-uv run ruff format --check
-uv run pyrefly check
-uv run pytest
-```
-
-Integration tests use the pinned workbooks and require network access on a cold cache.
-They verify record conservation, published controls, rollups and missing data treatment.
 
 ## Comparing releases
 
@@ -84,10 +74,12 @@ The confirmation check separately compares only Confirmed OSCAR entries. This is
 
 National totals already include each supplement once. Exclude them when summing departments. Recheck coverage before changing source releases because segment names alone cannot rule out overlap.
 
-The [Scottish reconciliation](uk-research.md#scottish-block-grants) produces `scotland.csv` and `scotland_offsets.csv` alongside the other reports. These diagnostics do not change the totals.
+The [Scottish reconciliation](research.md#scottish-block-grants) produces `scotland.csv` and `scotland_offsets.csv` alongside the other reports. These diagnostics do not change the totals.
 
-### Service comparison exports
+## Service comparison exports
 
-After `uv run finances run`, use `data/uk/2025-26/service_comparison.csv` to compare OSCAR TES rows with CRA programmes. Group by department and spending_function, or spending_function and spending_type. The signed difference is OSCAR less CRA. A blank source amount means no matching record. Only difference_gbp treats missing amounts as zero. confirmed_gbp is an alternative subtotal within oscar_gbp. Programme lists show source labels and do not define a one-to-one crosswalk. Department uses the CRA organisation mapping where available and the OSCAR group otherwise.
+Use `service_comparison.csv` to compare OSCAR total expenditure on services (TES) with CRA programmes. Group by department and spending_function, or spending_function and spending_type. The signed difference is OSCAR less CRA. A blank source amount means no matching record. Only difference_gbp treats missing amounts as zero. confirmed_gbp is an alternative subtotal within oscar_gbp. Programme lists show source labels and do not define a one-to-one crosswalk. Department uses the CRA organisation mapping where available and the OSCAR group otherwise.
 
-Use `service_economics.csv` for department by economic category, with organisation, function and spending type available for filtering. Amounts come from OSCAR alone because CRA has no corresponding economic category; department labels reuse the CRA organisation mapping where available and the OSCAR group otherwise, matching `service_comparison`. Aggregate both exports to their common dimensions before joining to prevent multiplication of amounts. These tables cover overlapping spending and must never be added together.
+Use `service_economics.csv` for departmental spending by economic category. Filter by organisation, function or spending type. Only OSCAR provides economic categories. Both exports use the same department mapping.
+
+Aggregate both exports to their shared dimensions before joining them. Adding the two reports together would double count spending.

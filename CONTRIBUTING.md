@@ -1,18 +1,49 @@
 # Contributing
 
-For a data issue, include the financial year, publication edition, source table, cell or series code, expected amount, observed amount and a small query that reproduces it. Explain whether the figure is on a cash, accrual or budget basis. Leave private information out of public reports.
+## Report an incorrect figure
 
-For a code change, branch from main and run these checks from the repository root with [uv](https://docs.astral.sh/uv/).
+[Open an issue](https://github.com/Light2Dark/uk-public-finances/issues/new) with a link to the view, the amount you saw and what you expected. A link to the source table or a short query helps us reproduce the difference. Leave private information out of public reports.
+
+## Work on the website
+
+Follow the [local setup instructions](README.md#run-locally). From `web/`, run the same checks as CI.
+
+```sh
+pnpm run check
+pnpm test
+pnpm build
+```
+
+The [web guide](web/README.md) covers the diagram, source files and spending snapshots.
+
+## Work on the data pipeline
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/). From the repository root, run the checks that don't need downloaded workbooks.
 
 ```sh
 uv sync --locked
 uv run ruff check
 uv run ruff format --check
 uv run pyrefly check
-uv run pytest
+uv run pytest -m "not data"
+```
+
+For changes to sources or calculations, also run the integration tests and rebuild the reports. The first run needs network access.
+
+```sh
+uv run finances fetch
+uv run pytest -m data
 uv run finances run
 ```
 
-Review the generated quality report. In the pull request, describe which totals moved and why. Include a test for changed accounting behaviour. Preserve published controls independently of reconstructions. Keep assumptions in separate scenarios.
+Review `data/uk/2025-26/quality.md`. Keep published totals independent of the calculations they check. Keep hypothetical scenarios separate from the baseline.
 
-For new sources, record the publisher, licence, edition, units, URL and hash. Review headers, scope, totals and signs before changing parser assumptions. Follow the [methodology](docs/methodology.md) and [data terms](DATA-LICENSE.md). Keep cached workbooks and generated data under `data/`, `web/src/workbook-data/` and `web/public/source-data/` out of commits; the tracked snapshots in `web/src/spending/` are intentionally committed.
+### Add or update a source
+
+Record the publisher, licence, edition, units, URL and checksum in the [source registry](sources/2025-26.toml) and update the [attribution](DATA-LICENSE.md). Follow the [edition checks](docs/methodology.md#reproduction-and-changes) before changing a parser.
+
+## Submit a pull request
+
+Branch from `main`. Explain what changed and how you checked it. If totals moved, say which ones and why. Include a test for any change in accounting behaviour.
+
+Commit updated [spending snapshots](web/README.md#refresh-spending-snapshots) when their inputs change. Leave generated reports and caches in `data/`, `web/src/workbook-data/` and `web/public/source-data/` out of commits.

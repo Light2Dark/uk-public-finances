@@ -538,7 +538,7 @@ export default function Methodology() {
           <a href="https://github.com/Light2Dark/uk-public-finances/blob/HEAD/docs/methodology.md">
             Technical methodology ↗
           </a>
-          <a href="https://github.com/Light2Dark/uk-public-finances/blob/HEAD/docs/uk-research.md">
+          <a href="https://github.com/Light2Dark/uk-public-finances/blob/HEAD/docs/research.md">
             Investigation notes ↗
           </a>
         </p>
