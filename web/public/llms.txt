@@ -23,7 +23,7 @@
 
 - [ONS Public Sector Finances, Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110) — receipts, spending, borrowing and debt. Match the sector boundary and release before comparing totals.
 - [Treasury Country and Regional Analysis](https://www.gov.uk/government/statistics/country-and-regional-analysis-2026) — where spending is attributed. Count each programme segment once. Include non-identifiable spending in UK totals.
-- [Treasury OSCAR](https://www.gov.uk/government/publications/oscar-annual-release-november-2026) — departmental outturn. Check budget mappings, transfers and non-budget entries before summing.
+- [Treasury OSCAR](https://www.gov.uk/government/publications/oscar-annual-release-november-2026) — departmental outturn. Check [budget mappings](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/mappings/departments.csv), transfers and non-budget entries before summing.
 - [Treasury Public Expenditure Statistical Analyses](https://www.gov.uk/government/statistics/public-expenditure-statistical-analyses-2026) and [November Public Spending Statistics](https://www.gov.uk/government/statistics/public-spending-statistics-release-november-2026) — budget controls and adjustments. Check for revisions between releases.
 - [HMRC receipts](https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk) — cash collections can differ from accrued tax revenue. Exclude overlapping detail when summing tax rows.
 - [DWP benefit expenditure](https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026) — Autumn 2026 Table 1a. Check which benefits DWP covers and exclude subtotal rows when adding components.
@@ -32,17 +32,17 @@
 
 ## Accounting limits
 
-- Within a consistent scope, receipts plus net borrowing equals spending. Receipts inferred from this identity cannot independently confirm it. Debt is a balance at a date. Borrowing is a flow over a period.
-- Consolidation removes internal transfers. Use a consolidated total or its components once. Departmental, functional and regional views overlap. Adding them together double counts spending.
-- Preserve negative offsets and distinguish missing values from zero. Each independently rounded £m observation can contribute up to £500,000 of rounding error.
-- The intelligence reconstruction uses published aggregates. Agreement with those same controls provides no independent evidence.
+- Within a consistent scope, receipts plus net borrowing equals spending. [Receipts inferred from this identity](https://github.com/Light2Dark/uk-public-finances/blob/main/docs/methodology.md#choose-a-question-before-adding-amounts) cannot independently confirm it. Debt is a balance at a date. Borrowing is a flow over a period.
+- [Consolidation](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sql/transformations/accounts.sql) removes internal transfers. Use a consolidated total or its components once. Departmental, functional and regional views overlap. Adding them together double counts spending.
+- Preserve negative offsets and distinguish missing values from zero. Each independently rounded £m observation can contribute up to £500,000 of [rounding error](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sql/validation/accounting.sql).
+- The [intelligence reconstruction](https://github.com/Light2Dark/uk-public-finances/blob/main/docs/uk-research.md#where-the-reconciliation-stands) uses published aggregates. Agreement with those same controls provides no independent evidence.
 
 ## Choices to challenge
 
-- **Release date.** We pin editions so readers can reproduce a result after a publisher revises it. First check the pinned edition. Then repeat the calculation with the latest comparable release to measure the revision.
+- **Release date.** We [pin editions](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sources/2025-26.toml) so readers can reproduce a result after a publisher revises it. First check the [archived ONS edition](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sources/archive/ons-2026-11.xlsx) for ONS claims. Then repeat the calculation with the latest comparable release to measure the revision.
 - **Sector boundary.** For a whole public sector claim, consolidation prevents a grant from counting once when paid to a council and again when the council spends it. For a question about who funded a service, trace the grant separately. State which internal flows disappear on consolidation.
-- **Classification.** We use Treasury functions to group spending by purpose across departments. For a question about budget responsibility, regroup by department. Identify spending inside the function but outside the department and vice versa. A difference between these totals alone does not establish an error.
-- **Defence reconstruction.** We add separately reported operations costs to test how much of the gap between OSCAR and Treasury controls they explain. Compare the mapped records with and without those costs. Check for overlap before accepting the adjustment. A closer match does not establish why the gap arose.
+- **Classification.** We use [Treasury functions](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sql/transformations/detail.sql) to group spending by purpose across departments. For a question about budget responsibility, regroup by department. Identify spending inside the function but outside the department and vice versa. A difference between these totals alone does not establish an error.
+- **Defence reconstruction.** We add [separately reported operations costs](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/mappings/mod_operations_2025_26.csv) to test how much of the gap between OSCAR and Treasury controls they explain. [Compare the mapped records](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sql/reconciliation/supplements.sql) with and without those costs. Check for overlap before accepting the adjustment. A closer match does not establish why the gap arose.
 
 ## Reporting findings
 
@@ -54,4 +54,10 @@ Lead with what you could verify and what remains unresolved. Separate facts from
 - **Data revision** — a later release changes the same measure for the same period.
 - **Coverage gap** — records needed to answer the question are missing or outside the source's scope.
 
-For each finding, cite the source location and show the site's value, the comparison value and the signed difference (comparison minus site). Change one assumption at a time where possible. Rank findings by absolute impact in pounds and report changes in shares in percentage points. If the impact cannot be estimated, say what evidence is missing. Keep unexplained differences open until the evidence supports a classification.
+For each finding, cite the source location and show the site's value, the comparison value and the signed difference (comparison minus site). Change one assumption at a time where possible. Rank findings by absolute impact in pounds and report changes in shares in percentage points. If the impact cannot be estimated, say what evidence is missing. Keep [unexplained differences](https://github.com/Light2Dark/uk-public-finances/blob/main/docs/uk-research.md#where-the-reconciliation-stands) open until the evidence supports a classification.
+
+## Further reading
+
+- [ONS Public sector finances quality and methodology information](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/methodologies/publicsectorfinancesandgovernmentdeficitanddebtunderthemaastrichttreatyqmi) — how ONS compiles the accounts and revises estimates.
+- [HM Treasury Consolidated budgeting guidance 2025–26](https://www.gov.uk/government/publications/consolidated-budgeting-guidance-2025-to-2026/consolidated-budgeting-guidance-2025-26) — which departmental budget rules apply to a transaction.
+- [UN Classification of the Functions of Government (COFOG)](https://unstats.un.org/unsd/econstats/classifications/family/detail/4) — how spending is classified by purpose across government.
