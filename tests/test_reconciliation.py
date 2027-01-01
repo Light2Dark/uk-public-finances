@@ -55,6 +55,13 @@ def test_confirmation_is_a_separate_scenario(
         select residual_gbp, confirmed_residual_gbp from bridge
         where department='Welsh Government' and budget='Resource Departmental AME'
     """).fetchall() == [(504756000, -227000)]
+    assert results.sql("""
+        select count(*) from bridge where confirmation_check='unavailable'
+    """).fetchall() == [(9,)]
+    assert results.sql("""
+        select count(*) from bridge
+        where confirmation_check='unchanged' and confirmed_gbp is null
+    """).fetchall() == [(0,)]
 
 
 def test_operations_reconcile_without_changing_oscar(

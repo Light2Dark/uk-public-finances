@@ -23,7 +23,7 @@ Each of the five Scottish DEL allocation entries has an equal and opposite depar
 | Resource | 312.375 | 7.991 | 320.366 |
 | Capital | 71.045 | 167.188 | 238.233 |
 
-[Scotland Reserve table 19](https://www.gov.scot/publications/fiscal-framework-outturn-report-2026/pages/10/) reports provisional additions of £312.0m resource, £42.1m capital and £4.0m financial transactions. Comparing additions with DEL leaves £0.375m and £24.945m respectively. This does not establish a common accounting boundary. No reserve amount is deducted. The next evidence needed is a breakdown of Treasury's combined controls against Scottish expenditure before the allocation offsets, including any revisions after the in-year returns.
+[Scotland Reserve table 19](https://www.gov.scot/publications/fiscal-framework-outturn-report-2026/pages/10/) reports provisional additions of £312.0m resource, £42.1m capital and £4.0m financial transactions. Comparing resource DEL with resource additions leaves £0.375m; comparing capital DEL with the combined £46.1m capital and financial-transactions additions leaves £24.945m. This does not establish a common accounting boundary. No reserve amount is deducted. The next evidence needed is a breakdown of Treasury's combined controls against Scottish expenditure before the allocation offsets, including any revisions after the in-year returns.
 
 ## Moving from budgets to public spending
 
@@ -78,10 +78,10 @@ This is a diagnostic comparison, not a balancing entry. Use the mapped departmen
 | Current grants abroad | NMDZ − NMDL | 8.307 | b F17 | −1.0 | 7.331 | −0.024 |
 | Other current grants | NMFC | 18.167 | b F21 | 5.1 | 23.300 | −0.033 |
 | Subsidies | NMCD | 14.839 | b F27 | 16.5 | 31.076 | +0.263 |
-| GDFCF + inventories | MS5Z | 75.463 | c F33 | 0.4 | 78.425 | −2.562 |
+| GDFCF + inventories | MS5Z | 75.912 | c F33 | 0.4 | 78.425 | −2.113 |
 | Capital grants to and from the private sector | ANNI − ANNN | 27.277 | c F37 | 8.8 | 35.159 | +0.918 |
 
-The seven ONS groups total £963.907bn of £1,249.185bn. On unrounded inputs the sum of absolute group differences falls from £100.720bn to £4.127bn (net −£1.767bn). Including non-budget rows as in the earlier ESA comparison gives £5.421bn absolute after adjustments. The mapped scope is appropriate for testing a budget bridge. Neither variant includes an allocation of missing defence and intelligence budgets. Interest, transfers within the public sector and other lines outside these groups remain separate. Table 8 rounds to £0.1bn, so residuals below £50m can arise from rounding alone.
+The seven ONS groups total £963.907bn of £1,249.185bn. On unrounded inputs the sum of absolute group differences falls from £100.271bn to £3.678bn (net −£1.318bn). Including non-budget rows as in the earlier ESA comparison gives £4.972bn absolute after adjustments. The mapped scope is appropriate for testing a budget bridge. Neither variant includes an allocation of missing defence and intelligence budgets. Interest, transfers within the public sector and other lines outside these groups remain separate. Table 8 rounds to £0.1bn, so residuals below £50m can arise from rounding alone.
 
 Table 8(b) F7 includes VAT refunds (£15.7bn), capital consumption (£38.2bn), Network Rail (£1.0bn) and other adjustments (£11.6bn). It does not split the adjustment across staff costs, purchases, output and depreciation by function. F27 includes £10.9bn for Renewable Obligation Certificates. Table 8(c) F37 includes £8.1bn of student loan adjustments. F33 addresses fixed capital formation alone. Inventories are included in the OSCAR comparator because MS5Z covers gross formation. Table 8(a) and the first part of 8(c) also replace or remove budget items. Do not add all Table 8 rows to ESA-filtered records, apply the parent and its components twice, or allocate the remaining gaps proportionately.
 
@@ -106,11 +106,11 @@ Mapped OSCAR budgets include 212 submitted records netting £488.188m alongside 
 
 [ONS Appendix A, September edition](https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110/current/previous/v145/publicsectorfinancessummarytablesappendixafinal.xlsx) was published on 21 October 2026. PSA6L H63 matches Treasury A.1a F30 at £1,365.598bn. In the November edition published on 22 December the same year totals £1,362.997bn. Subtracting the earlier PSA6L row 63 from the later one gives central government −£883m (B), local government −£1,143m (C), public corporations −£846m (E), funded pension schemes +£271m (F) and Bank of England £0 (G). These explain the entire −£2,601m change by sector. They do not identify which programmes changed.
 
-For the seven central government groups, holding OSCAR and Table 8 constant, the sum of absolute differences falls from £4,127.317m to £3,385.317m when using September. The signed sum (ONS less adjusted budgets) rises from £1,767.109m to £2,649.109m. The largest change is private capital grants, from −£917.572m to −£57.572m. Matching the national total does not prove a common cut-off for each line. These seven groups overlap with the public sector accounts and their differences must never be added to the release change.
+For the seven central government groups, holding OSCAR and Table 8 constant, the sum of absolute differences falls from £3,678.066m to £2,936.066m when using September. The signed sum (ONS less adjusted budgets) rises from £1,317.858m to £2,199.858m. The largest change is private capital grants, from −£917.572m to −£57.572m. Matching the national total does not prove a common cut-off for each line. These seven groups overlap with the public sector accounts and their differences must never be added to the release change.
 
-### Capital formation
+### Capital formation (historical mixed-budget calculation)
 
-The December [ONS public sector finances time series](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinances) split MS5Z exactly in every quarter. Sum unadjusted current prices in £m for 2025 Q2 through 2026 Q1.
+The December [ONS public sector finances time series](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinances) split MS5Z exactly in every quarter. Sum unadjusted current prices in £m for 2025 Q2 through 2026 Q1. The table below includes resource disposal entries and is superseded by the corrected capital-only calculation in [the next section](#revised-capital-comparison-and-coverage-sensitivity).
 
 | Component | Q2 | Q3 | Q4 | Q1 | ONS | Mapped OSCAR | Table 8(c) | ONS less adjusted OSCAR |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

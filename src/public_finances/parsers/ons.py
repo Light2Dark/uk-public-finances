@@ -36,7 +36,8 @@ LINES = [
 
 
 def extract(source: Path, target: Path, *, edition: Source | None = None) -> None:
-    (edition or registry()["ons"]).verify(source.read_bytes())
+    selected = edition or registry()["ons"]
+    selected.verify(source.read_bytes(), archive=selected.archive_sha256 is not None)
     with warnings.catch_warnings():
         # ONS defines a print range on an unrelated sheet that openpyxl cannot render.
         warnings.filterwarnings(

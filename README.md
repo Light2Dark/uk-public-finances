@@ -30,7 +30,7 @@ From `web/`, run `pnpm run check` for formatting, type-aware linting and TypeScr
 
 ## Build the datasets
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root. The project pins Python 3.15. The first run downloads sixteen government source files and verifies their hashes. The November ONS workbook is included because the live download changes.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root. The project pins Python 3.15. The first run downloads fifteen government source files and reads the tracked November ONS archive, verifying all hashes. The November ONS workbook is included because the live download changes.
 
 ```sh
 uv sync --locked

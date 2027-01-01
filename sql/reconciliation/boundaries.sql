@@ -25,7 +25,7 @@ with provisions as (
            sum(amount_gbp) filter (psat_long_name in
                ('CURRENT EXPENDITURE ON GOODS AND SERVICES','GROSS DOMESTIC FIXED CAPITAL FORMATION'))::bigint as selected_gbp
     from classified join oscar using(source_row)
-    where segment_l4_code='X075A523' group by budget
+    where department='Scottish Government' and segment_l4_code='X075A523' group by budget
 )
 select budget,combined_gap_gbp,provision_gbp,selected_gbp,
        combined_gap_gbp-selected_gbp as hypothetical_gap_gbp

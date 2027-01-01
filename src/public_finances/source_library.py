@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from openpyxl import load_workbook
 
-from public_finances.sources import fetch, registry
+from public_finances.sources import MANUAL_SOURCES, fetch, registry
 
 RAW = Path("data/raw")
 PUBLIC = Path("web/public/source-data")
@@ -106,12 +106,8 @@ def export() -> None:
         (directory / "0.bin").write_bytes(gzip.compress(data))
         (directory / path.name).write_bytes(path.read_bytes())
         library[key] = {
-            "date": {
-                "capital": "2026-12-22",
-                "mod": "2026-07-15",
-                "reserve": "2026-09-29",
-            }[key],
-            "release": "2026",
+            "date": MANUAL_SOURCES[key]["publication_date"],
+            "release": MANUAL_SOURCES[key]["release"],
             "url": f"/source-data/{digest}/{path.name}",
             "sha256": digest,
             "sheets": ["Extract"],

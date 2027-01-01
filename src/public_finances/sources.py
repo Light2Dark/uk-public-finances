@@ -9,6 +9,12 @@ from urllib.request import urlopen
 
 REGISTRY = Path("sources/2025-26.toml")
 
+MANUAL_SOURCES = {
+    "capital": {"release": "2026-12", "publication_date": "2026-12-22"},
+    "mod": {"release": "2026-07", "publication_date": "2026-07-15"},
+    "reserve": {"release": "2026-09", "publication_date": "2026-09-29"},
+}
+
 
 @dataclass(frozen=True)
 class Source:
@@ -27,11 +33,11 @@ class Source:
         ):
             raise ValueError(f"Invalid source: {self.url}")
 
-    def verify(self, content: bytes) -> None:
-        if hashlib.sha256(content).hexdigest() not in (
-            self.sha256,
-            self.archive_sha256,
-        ):
+    def verify(self, content: bytes, *, archive: bool = False) -> None:
+        expected = (
+            self.archive_sha256 if archive and self.archive_sha256 else self.sha256
+        )
+        if hashlib.sha256(content).hexdigest() != expected:
             raise ValueError(f"Checksum mismatch for {self.url}")
 
 
@@ -55,6 +61,7 @@ def fetch(raw: Path) -> None:
             content = Path(source.archive).read_bytes()
             if hashlib.sha256(content).hexdigest() != digest:
                 raise ValueError(f"Archive checksum mismatch for {name}")
+            source.verify(content, archive=True)
         elif cached.exists():
             content = cached.read_bytes()
         elif path.exists():
@@ -62,15 +69,19 @@ def fetch(raw: Path) -> None:
         else:
             with urlopen(source.url, timeout=60) as response:
                 content = response.read()
-        source.verify(content)
-        if path.exists():
-            source.verify(path.read_bytes())
+        if source.archive:
+            if not path.exists() or path.read_bytes() != content:
+                path.write_bytes(content)
         else:
-            path.write_bytes(content)
+            source.verify(content)
+            if path.exists():
+                source.verify(path.read_bytes())
+            else:
+                path.write_bytes(content)
         if not cached.exists():
             cached.write_bytes(content)
         else:
-            source.verify(cached.read_bytes())
+            source.verify(cached.read_bytes(), archive=bool(source.archive))
         manifest[name] = {
             **asdict(source),
             "bytes": path.stat().st_size,

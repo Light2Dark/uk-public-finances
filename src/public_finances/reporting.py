@@ -6,13 +6,17 @@ import duckdb
 
 from public_finances.catalog import DATASETS
 from public_finances.models import YEAR
-from public_finances.sources import registry
+from public_finances.sources import MANUAL_SOURCES, registry
 
 
 def publish(db: duckdb.DuckDBPyConnection, stage: Path) -> None:
     sources = registry()
     releases = {key: value.release for key, value in sources.items()}
-    releases.update(mod="2026-07", reserve="2026")
+    releases.update({key: value["release"] for key, value in MANUAL_SOURCES.items()})
+    publication_dates = {key: value.publication_date for key, value in sources.items()}
+    publication_dates.update(
+        {key: value["publication_date"] for key, value in MANUAL_SOURCES.items()}
+    )
     catalog = []
     for dataset in DATASETS:
         table = db.table(dataset.name)
@@ -26,8 +30,7 @@ def publish(db: duckdb.DuckDBPyConnection, stage: Path) -> None:
                 "currency": "GBP",
                 "releases": {key: releases[key] for key in dataset.sources},
                 "publication_dates": {
-                    key: sources[key].publication_date if key in sources else None
-                    for key in dataset.sources
+                    key: publication_dates[key] for key in dataset.sources
                 },
                 "columns": dict(zip(table.columns, map(str, table.types), strict=True)),
             }

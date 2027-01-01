@@ -33,8 +33,8 @@ having sum(combined_gbp) filter(department<>'Total for all departments')
        is distinct from max(combined_gbp) filter(department='Total for all departments');
 
 select error('DWP benefits exceed rounding tolerance')
-from benefits having countif(is_total)<>1 or count(amount_gbp)<>count(*)
-    or abs(sum(if(is_total,-1,1)*amount_gbp))>count(*)/2;
+from benefits having countif(is_total)<>1 or countif(is_total and amount_gbp is null)<>0
+    or abs(sum(if(is_total,-1,1)*amount_gbp))>count(amount_gbp)/2;
 
 select error('HMRC cash receipts exceed rounding tolerance')
 from tax_cash having countif(level='total')<>1 or count(amount_gbp) filter(level='tax')<>35
@@ -42,6 +42,8 @@ from tax_cash having countif(level='total')<>1 or count(amount_gbp) filter(level
 
 select error('CRA controls missing or inconsistent')
 from cra_controls having count(amount_gbp)<>5 or count(distinct source_cell)<>5
+    or sum(amount_gbp) filter(source_cell in ('A.1a!F26','A.1a!F27'))
+       is distinct from max(amount_gbp) filter(source_cell='A.1a!F28')
     or sum(amount_gbp) filter(source_cell in ('A.1a!F28','A.1a!F29'))
        is distinct from max(amount_gbp) filter(source_cell='A.1a!F30');
 

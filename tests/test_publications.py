@@ -23,9 +23,10 @@ def test_cash_and_benefit_controls(results: duckdb.DuckDBPyConnection) -> None:
         from tax_cash
     """).fetchall() == [(937800000000, 937797000000)]
     assert results.sql("""
-        select sum(amount_gbp) filter(not is_total), max(amount_gbp) filter(is_total)
+        select sum(amount_gbp) filter(not is_total), max(amount_gbp) filter(is_total),
+               count(*), count(amount_gbp), count(*) filter(where amount_gbp is null)
         from benefits
-    """).fetchall() == [(310599768747, 310599768749)]
+    """).fetchall() == [(310599768747, 310599768749, 63, 58, 5)]
 
 
 def test_financing_components(results: duckdb.DuckDBPyConnection) -> None:

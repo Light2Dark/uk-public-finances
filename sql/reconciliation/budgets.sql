@@ -53,8 +53,8 @@ select *, case
     when abs(residual_gbp)>tolerance_gbp then 'unresolved'
     when july_status='unresolved' then 'matches after revision'
     else 'matches' end as november_status,
-    case when submitted_gbp is null then 'unchanged'
-         when confirmed_gbp is null or november_gbp is null then 'unavailable'
+    case when confirmed_gbp is null or november_gbp is null then 'unavailable'
+         when submitted_gbp is null then 'unchanged'
          when abs(confirmed_residual_gbp)<=tolerance_gbp then 'confirmed matches'
          else 'confirmed differs' end as confirmation_check
 from comparison order by abs(residual_gbp) desc nulls last, department, budget;

@@ -89,7 +89,7 @@ export function evidence(route: Route): Evidence {
     if (residual) {
       result.links.push({
         label: tes ? "Service components" : "All service records",
-        url: tes ? sheetLink("tes", "Table_10!F17") : recordLink(route),
+        url: tes ? sheetLink("tes", "Table_10!F7") : recordLink(route),
       });
     }
     return result;
