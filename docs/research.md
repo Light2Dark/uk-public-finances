@@ -2,6 +2,13 @@
 
 The goal is to trace receipts and spending to the most detailed published lines while keeping totals reproducible. The pipeline keeps national accounts, spending by function and departmental budgets separate.
 
+The reconstructed departmental budgets exceed the November Treasury totals by **£1.030187 billion net** after supplements. Differences in opposite directions partly cancel. The table below separates the four budgets.
+
+- [Department boundaries](#department-boundaries-and-unallocated-provision) and [programme coverage](#programme-coverage-and-stopping-point)
+- [Spending classifications](#connecting-function-and-economic-category) and [explorer checks](#explorer-accuracy-checks)
+- [Publication revisions](#release-comparisons-for-202526) and the [current capital calculation](#revised-capital-comparison-and-coverage-sensitivity)
+- [Service comparisons](#service-comparison-results) and [five-year adjustments](#five-year-service-adjustments)
+
 ## Where the reconciliation stands
 
 Run `uv run finances run` and open `data/uk/2025-26/supplemented.csv`. A positive residual means reconstructed spending exceeds the November Treasury figure.
@@ -110,7 +117,7 @@ For the seven central government groups, holding OSCAR and Table 8 constant, the
 
 ### Capital formation (historical mixed-budget calculation)
 
-The December [ONS public sector finances time series](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinances) split MS5Z exactly in every quarter. Sum unadjusted current prices in £m for 2025 Q2 through 2026 Q1. The table below includes resource disposal entries and is superseded by the corrected capital-only calculation in [the next section](#revised-capital-comparison-and-coverage-sensitivity).
+The December [ONS public sector finances time series](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinances) split MS5Z exactly in every quarter. Sum unadjusted current prices in £m for 2025 Q2 through 2026 Q1. The table below includes resource disposal entries and is superseded by the corrected capital-only calculation in [the revised comparison](#revised-capital-comparison-and-coverage-sensitivity).
 
 | Component | Q2 | Q3 | Q4 | Q1 | ONS | Mapped OSCAR | Table 8(c) | ONS less adjusted OSCAR |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
