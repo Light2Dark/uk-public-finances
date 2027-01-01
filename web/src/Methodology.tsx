@@ -12,7 +12,7 @@ function seriesLink(flow: "control" | "borrowing" | "spending", series: string) 
   return sourceUrl(cell);
 }
 
-export function Methodology() {
+export default function Methodology() {
   const borrowing = total - receipts;
   const share = receipts / total;
   return (

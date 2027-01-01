@@ -33,6 +33,20 @@ export default defineConfig({
     },
   },
   plugins: [react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "vendor-react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: "vendor", test: /node_modules[\\/]/ },
+            { name: "data-workbook-index", test: /workbook-data[\\/]index\.json$/ },
+            { name: "data-spending-services", test: /spending[\\/]services\.txt/ },
+          ],
+        },
+      },
+    },
+  },
   define: {
     __ONS_CSV__: JSON.stringify(
       readFileSync(new URL("../ons_2025_26.csv", import.meta.url), "utf8"),

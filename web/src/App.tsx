@@ -14,7 +14,6 @@ import { Dropdown } from "./Dropdown";
 import { Flow } from "./flow/Flow";
 import { Inspector } from "./Inspector";
 import { LogoMark } from "./Logo";
-import { Methodology } from "./Methodology";
 import { readLocation, resolveView } from "./navigation";
 import { AccountSearch } from "./search/AccountSearch";
 import { Statement } from "./Statement";
@@ -43,6 +42,7 @@ function ThemeToggle() {
 
 const Sources = lazy(() => import("./Sources"));
 const Workbook = lazy(() => import("./Workbook"));
+const Methodology = lazy(() => import("./Methodology"));
 export function App() {
   const [hash, setHash] = useState(location.hash);
   const [explorerHash, setExplorerHash] = useState(hash);
@@ -127,7 +127,11 @@ export function App() {
           <Workbook hash={hash} />
         </Suspense>
       )}
-      {methodology && <Methodology />}
+      {methodology && (
+        <Suspense fallback={<p>Loading methodology…</p>}>
+          <Methodology />
+        </Suspense>
+      )}
       <div hidden={!exploring}>
         <Explorer key={scope + by} model={model} params={params} classification={by} />
       </div>
