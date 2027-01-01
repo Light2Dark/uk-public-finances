@@ -7,6 +7,7 @@ import { dataset } from "./library";
 import { searchWorkbook, type Figure } from "./search/workbook";
 import { resolveSource, sourceUrl, workbookUrl } from "./source";
 import { publishedOn } from "./spending/editions";
+import { PanelNotice, TableLoading } from "./Status";
 import { DownloadLink, SheetTabs, SourceViewer, TableFrame, searchField } from "./Viewer";
 import metadata from "./workbook-data/metadata.json";
 import { displayNumber, type Sheet, loaders, sheets } from "./worksheet";
@@ -76,13 +77,15 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
   }, [worksheet, cell]);
   if (failed || !loaders[`./workbook-data/${sheet}.json`]) {
     return (
-      <p>
-        Unable to open this worksheet. <a href={workbookUrl}>Return to Master</a>
-      </p>
+      <PanelNotice tone="error" title="Unable to open this worksheet.">
+        <a className="text-teal-800 underline-offset-4 hover:underline" href={workbookUrl}>
+          Return to Master
+        </a>
+      </PanelNotice>
     );
   }
   if (!worksheet) {
-    return <p>Loading worksheet…</p>;
+    return <TableLoading label="Loading worksheet…" />;
   }
   const data = worksheet.rows;
   const columns = Array.from({ length: Math.max(...data.map((row) => row.length)) }, (_, i) =>
@@ -319,12 +322,11 @@ export default function Workbook({ hash }: { hash: string }) {
     >
       <TableFrame>
         {!route ? (
-          <p role="alert" className="p-4">
-            Unknown workbook or worksheet reference.{" "}
-            <a className="text-teal-800 underline" href={workbookUrl}>
+          <PanelNotice tone="error" title="Unknown workbook or worksheet reference.">
+            <a className="text-teal-800 underline-offset-4 hover:underline" href={workbookUrl}>
               Return to Master
             </a>
-          </p>
+          </PanelNotice>
         ) : sheet === master ? (
           <div className="min-h-0 flex-1 overflow-auto">
             <Master accounts={accounts} />

@@ -5,8 +5,16 @@ import { columnName } from "./columns";
 import { craSheet } from "./evidence";
 import { datasets, sheetLink, type dataset } from "./library";
 import { craDimensions } from "./schema";
-import { filterRows, sourceKind, type Grid } from "./sourceRows";
+import {
+  filterRows,
+  loadRecordSets,
+  needsRecordSets,
+  sourceKind,
+  type Grid,
+  type RecordSets,
+} from "./sourceRows";
 import { publishedOn } from "./spending/editions";
+import { PanelNotice, TableLoading } from "./Status";
 import { DownloadLink, SheetTabs, SourceViewer, TableFrame, searchField } from "./Viewer";
 
 type Source = ReturnType<typeof dataset>;
@@ -77,6 +85,7 @@ function TableView({
   params,
   columns,
   query,
+  recordSets,
 }: {
   data: Grid;
   source: Source;
@@ -84,6 +93,7 @@ function TableView({
   params: URLSearchParams;
   columns: string[];
   query: string;
+  recordSets?: RecordSets | undefined;
 }) {
   const cell = params.get("cell")?.toUpperCase() ?? "";
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -92,8 +102,8 @@ function TableView({
   const { isCra, records } = sourceKind(source.id, sheet);
   const filters = isCra ? [...craDimensions].filter(([key]) => params.has(key)) : [];
   const rows = useMemo(() => {
-    return filterRows(data, params, source.id, sheet, query);
-  }, [data, params, source.id, sheet, query]);
+    return filterRows(data, params, source.id, sheet, query, recordSets);
+  }, [data, params, source.id, sheet, query, recordSets]);
   const cellParams = new URLSearchParams(params);
   cellParams.set("sheet", sheet);
   cellParams.delete("cell");
@@ -258,6 +268,66 @@ function TableView({
     </>
   );
 }
+function FilteredTableView({
+  data,
+  source,
+  sheet,
+  params,
+  columns,
+  query,
+}: {
+  data: Grid;
+  source: Source;
+  sheet: string;
+  params: URLSearchParams;
+  columns: string[];
+  query: string;
+}) {
+  const [recordSets, setRecordSets] = useState<RecordSets>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void loadRecordSets().then(
+      (sets) => {
+        if (active) {
+          setRecordSets(sets);
+        }
+      },
+      () => {
+        if (active) {
+          setFailed(true);
+        }
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (failed) {
+    return (
+      <PanelNotice tone="error" title="Filtered records could not load.">
+        <a className={link} href={sheetLink(source.id, sheet)}>
+          Show all rows
+        </a>
+      </PanelNotice>
+    );
+  }
+  if (!recordSets) {
+    return <TableLoading label="Loading filtered records…" />;
+  }
+  return (
+    <TableView
+      key={params.toString() + ":" + query}
+      data={data}
+      source={source}
+      sheet={sheet}
+      params={params}
+      columns={columns}
+      query={query}
+      recordSets={recordSets}
+    />
+  );
+}
 function SourceDetail({
   source,
   index,
@@ -272,6 +342,12 @@ function SourceDetail({
   const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState(params.get("search") ?? "");
   const query = useDeferredValue(search.trim().toLowerCase());
+  const needsRecords = needsRecordSets(source.id, params);
+  useEffect(() => {
+    if (needsRecords) {
+      void loadRecordSets().catch(() => {});
+    }
+  }, [needsRecords]);
   useEffect(() => {
     if (index < 0) {
       return;
@@ -342,16 +418,24 @@ function SourceDetail({
     >
       <TableFrame>
         {index < 0 ? (
-          <p className="p-4">Worksheet unavailable.</p>
+          <PanelNotice title="Worksheet unavailable." />
         ) : failed ? (
-          <p role="alert" className="p-4">
-            This worksheet could not load.{" "}
+          <PanelNotice tone="error" title="This worksheet could not load.">
             <a className={link} href={source.download}>
               Download the file
             </a>
-          </p>
+          </PanelNotice>
         ) : !data ? (
-          <output className="p-4">Loading worksheet…</output>
+          <TableLoading label="Loading worksheet…" />
+        ) : needsRecords ? (
+          <FilteredTableView
+            data={data}
+            source={source}
+            sheet={sheet}
+            params={params}
+            columns={columns}
+            query={query}
+          />
         ) : (
           <TableView
             key={params.toString() + ":" + query}

@@ -14,9 +14,12 @@ import { Dropdown } from "./Dropdown";
 import { Flow } from "./flow/Flow";
 import { Inspector } from "./Inspector";
 import { GitHubMark, LogoMark } from "./Logo";
+import Methodology from "./Methodology";
 import { readLocation, resolveView, selectionParams } from "./navigation";
 import { AccountSearch } from "./search/AccountSearch";
+import Sources from "./Sources";
 import { Statement } from "./Statement";
+import { TableLoading } from "./Status";
 
 function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
@@ -40,9 +43,7 @@ function ThemeToggle() {
   );
 }
 
-const Sources = lazy(() => import("./Sources"));
 const Workbook = lazy(() => import("./Workbook"));
-const Methodology = lazy(() => import("./Methodology"));
 export function App() {
   const [hash, setHash] = useState(location.hash);
   const [explorerHash, setExplorerHash] = useState(hash);
@@ -127,21 +128,19 @@ export function App() {
           </a>
         </div>
       </header>
-      {sources && (
-        <Suspense fallback={<p>Loading sources…</p>}>
-          <Sources hash={hash} />
-        </Suspense>
-      )}
+      {sources && <Sources hash={hash} />}
       {workbook && (
-        <Suspense fallback={<p>Loading workbook…</p>}>
+        <Suspense
+          fallback={
+            <div className="mt-5 flex h-[calc(100dvh-8rem)] min-h-96 flex-col border border-slate-200">
+              <TableLoading label="Loading workbook…" />
+            </div>
+          }
+        >
           <Workbook hash={hash} />
         </Suspense>
       )}
-      {methodology && (
-        <Suspense fallback={<p>Loading the guide…</p>}>
-          <Methodology />
-        </Suspense>
-      )}
+      {methodology && <Methodology />}
       <div hidden={!exploring}>
         <Explorer key={scope + by} model={model} params={params} classification={by} />
       </div>

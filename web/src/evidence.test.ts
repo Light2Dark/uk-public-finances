@@ -7,7 +7,7 @@ import { diagram, classifications, scopes } from "./diagram";
 import { craSheet, evidence, recordLink } from "./evidence";
 import { dataset, type Dataset } from "./library";
 import { craAmountColumn, oscarAmountColumn } from "./schema";
-import { filterRows, type Grid } from "./sourceRows";
+import { filterRows, loadRecordSets, type Grid } from "./sourceRows";
 import bridge from "./spending/bridge.json";
 import { comparisonBase } from "./spending/capital";
 import history from "./spending/service-history.json";
@@ -48,8 +48,9 @@ test("linked service rows reproduce deep and regional selections", () => {
     }
   }
 });
-test("all seven OSCAR comparisons reproduce the linked records with either exclusion", () => {
+test("all seven OSCAR comparisons reproduce the linked records with either exclusion", async () => {
   const data = load("oscar");
+  const recordSets = await loadRecordSets();
   for (const row of bridge) {
     for (const welsh of [true, false]) {
       for (const scottish of [true, false]) {
@@ -60,7 +61,7 @@ test("all seven OSCAR comparisons reproduce the linked records with either exclu
         if (scottish) {
           params.set("scottish", "1");
         }
-        const records = filterRows(data, params, "oscar", "");
+        const records = filterRows(data, params, "oscar", "", "", recordSets);
         expect(records.reduce((sum, r) => sum + Number(r.row[oscarAmountColumn]) * 1000, 0)).toBe(
           comparisonBase(row, { welsh, scottish }),
         );
@@ -102,9 +103,12 @@ test("historical CRA and OSCAR links recover both sides of each comparison", () 
   }
 });
 
-test("unknown record selections never fall back to the full workbook", () => {
+test("unknown record selections never fall back to the full workbook", async () => {
   const sample = [["AMOUNT"], [200]];
-  expect(filterRows(sample, new URLSearchParams("group=missing"), "oscar", "")).toEqual([]);
+  const recordSets = await loadRecordSets();
+  expect(
+    filterRows(sample, new URLSearchParams("group=missing"), "oscar", "", "", recordSets),
+  ).toEqual([]);
   expect(filterRows(sample, new URLSearchParams("org=ESC066"), "oscar", "")).toEqual([]);
 });
 
