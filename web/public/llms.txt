@@ -1,6 +1,6 @@
 # UK Public Finances
 
-> An independent explorer of UK government receipts, borrowing and spending for 1 April 2025 to 31 March 2026. Treat each figure as a claim to check. The accounts cannot trace an individual tax payment to a particular service.
+> An independent explorer of UK government receipts, borrowing and spending for 1 April 2025 to 31 March 2026. Treat each figure as a claim to check.
 
 ## How to check a claim
 
