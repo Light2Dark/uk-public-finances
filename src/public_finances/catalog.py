@@ -43,7 +43,7 @@ DATASETS = (
         E.OBSERVED,
         ("ons",),
     ),
-    Dataset("benefits", 58, F.BENEFITS, "benefit outturn", "DWP", E.OBSERVED, ("dwp",)),
+    Dataset("benefits", 63, F.BENEFITS, "benefit outturn", "DWP", E.OBSERVED, ("dwp",)),
     Dataset("tax_cash", 45, F.CASH, "cash", "HMRC", E.OBSERVED, ("hmrc",)),
     Dataset(
         "regional_spending",

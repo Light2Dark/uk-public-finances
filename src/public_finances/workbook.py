@@ -15,7 +15,7 @@ def export(target: Path) -> None:
     if not ons.archive or not ons.bulletin:
         raise ValueError("Missing ONS archive or bulletin")
     source = Path(ons.archive)
-    ons.verify(source.read_bytes())
+    ons.verify(source.read_bytes(), archive=True)
     target.mkdir(exist_ok=True, parents=True)
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", message="Print area cannot be set")

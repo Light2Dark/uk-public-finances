@@ -17,9 +17,9 @@ def import_benefits(db: duckdb.DuckDBPyConnection, raw: Path) -> None:
     )
     for index, row in enumerate(rows[4:], 5):
         label = str(row[1]).strip()
-        if label.lower().startswith("of which") or row[80] is None:
+        if label.lower().startswith("of which"):
             continue
-        amount = round(Decimal(str(row[80])) * 1000000)
+        amount = None if row[80] is None else round(Decimal(str(row[80])) * 1000000)
         db.execute(
             "insert into benefits values (?,?,?,?)",
             [label, f"Table 1a!CC{index}", amount, index == 80],

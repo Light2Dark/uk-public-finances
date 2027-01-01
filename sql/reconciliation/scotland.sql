@@ -24,14 +24,23 @@ where exists (select 1 from scotland_offsets
                  or split_part(del_budget,' ',1) <> split_part(ame_budget,' ',1))
    or (select sum(del_gbp) from scotland_offsets) is distinct from
       (select sum(amount_gbp) from classified
-       where department='Scottish Government' and budget like '% DEL');
+       where department='Scottish Government' and budget like '% DEL')
+   or exists (
+       select 1 from classified join oscar using(source_row)
+       where department='Scottish Government'
+         and chart_of_accounts_l5_long_name in (select account from scotland_offsets)
+         and coalesce(segment_l4_code,'') not between 'X075A401' and 'X075A406'
+   );
 
 -- Scottish Fiscal Framework Outturn Report 2026, table 19, additions only.
--- These are provisional comparisons and never enter the spending totals.
+-- Financial transactions sit inside Capital DEL, so the capital comparison includes them.
 create table scotland as
 with reserve(del_budget, additions_gbp) as (
-    select case when "Table 19 provisional additions"='Resource' then 'Resource DEL'
-                else 'Capital DEL' end, sum(GBP)::bigint
+    select case "Table 19 provisional additions"
+               when 'Resource' then 'Resource DEL'
+               when 'Capital' then 'Capital DEL'
+               when 'Financial transactions' then 'Capital DEL'
+           end, sum(GBP)::bigint
     from read_csv('mappings/scotland_reserve.csv', header=true) group by 1
 ), offsets as (
     select del_budget, ame_budget, sum(ame_gbp)::bigint as ame_offset_gbp
@@ -48,3 +57,10 @@ from offsets o join reserve using (del_budget)
 join bridge d on d.department='Scottish Government' and d.budget=o.del_budget
 join bridge a on a.department=d.department and a.budget=o.ame_budget
 order by o.del_budget;
+
+select error('Unknown or incomplete Scottish reserve categories')
+where (select count(*) from read_csv('mappings/scotland_reserve.csv', header=true)) <> 3
+   or exists (
+       select 1 from read_csv('mappings/scotland_reserve.csv', header=true)
+       where "Table 19 provisional additions" not in ('Resource','Capital','Financial transactions')
+   );
