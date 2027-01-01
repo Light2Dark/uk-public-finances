@@ -86,6 +86,8 @@ jobs:
         with:
           name: web-dist
           path: web/dist
+      - run: pnpm install --frozen-lockfile
+        working-directory: web
       - uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
