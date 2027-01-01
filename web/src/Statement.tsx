@@ -12,13 +12,13 @@ export function Statement({ model }: { model: Diagram }) {
     { name: "Receipts", roots: left.filter((item) => item !== borrowing), amount: receipts },
     { name: "Expenditure", roots: right, amount: total },
   ];
-  const groups = routes.filter(({ item }) => item.children.length).map(({ item }) => item);
+  const groups = routes.filter(({ item }) => item.children.length).map(({ item }) => item.id);
   const download = useMemo(
     () => "data:text/csv;charset=utf-8," + encodeURIComponent(statementCsv(model)),
     [model],
   );
 
-  const [expanded, setExpanded] = useState(new Set<Item>());
+  const [expanded, setExpanded] = useState(new Set<string>());
   const [unit, setUnit] = useState(1e6);
   const format = new Intl.NumberFormat("en-GB", {
     maximumFractionDigits: 3,
@@ -30,10 +30,10 @@ export function Statement({ model }: { model: Diagram }) {
   }
   function toggle(item: Item) {
     const next = new Set(expanded);
-    if (next.has(item)) {
-      next.delete(item);
+    if (next.has(item.id)) {
+      next.delete(item.id);
     } else {
-      next.add(item);
+      next.add(item.id);
     }
     setExpanded(next);
   }
@@ -62,7 +62,7 @@ export function Statement({ model }: { model: Diagram }) {
   }
   function rows(items: readonly Item[], depth = 0): React.ReactNode {
     return items.map((item) => {
-      const open = expanded.has(item);
+      const open = item.children.length > 0 && expanded.has(item.id);
       const indent = { paddingLeft: depth + "em" };
       return (
         <Fragment key={item.id}>
@@ -109,7 +109,7 @@ export function Statement({ model }: { model: Diagram }) {
       );
     });
   }
-  const allOpen = expanded.size === groups.length;
+  const allOpen = groups.every((id) => expanded.has(id));
   return (
     <section aria-labelledby="statement" className="mt-16 border-t border-slate-200 pt-10 pb-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">

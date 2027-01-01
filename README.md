@@ -8,9 +8,9 @@ This independent project compares published figures with reconstructions. It kee
 
 ## Run the interactive explorer
 
-The Sankey opens on public sector spending by function. Switch to geography, department, sector, economic category or current and capital expenditure. Central and local government use ONS economic accounts. Search, the inspector and statement download follow the selected view. Choose **Break down & compare** in the inspector for regional and programme comparisons. Switch to service or budget costs to explore OSCAR economic categories. Only matching functions carry between sources. Methodology includes the reconciliation table.
+The Sankey opens on public sector spending by function. Switch to geography, department, sector, economic category or current and capital expenditure. Central and local government use ONS economic accounts. Search, the inspector and statement download follow the selected view. Methodology includes the reconciliation table.
 
-After rebuilding the datasets, run `uv run python -m public_finances.explorer`, `uv run python -m public_finances.service_history` and `(cd web && pnpm exec vp fmt src/spending/*.json)` to refresh them. Each snapshot stores dimension dictionaries, then rows of dimension indices followed by the workbook row and signed pounds. Zero records are omitted. The compact flows and geography snapshots group regional records before export and store the first contributing row. See [classification research](docs/uk-research.md#connecting-function-and-economic-category) for coverage and limits on the seven-group comparison.
+After rebuilding the datasets, run `uv run python -m public_finances.explorer`, `uv run python -m public_finances.service_history` and `(cd web && pnpm exec vp fmt src/spending/*.json)` to refresh them. Each snapshot stores dimension dictionaries, then rows of dimension indices followed by the workbook row and signed pounds. Zero records are omitted. The Sankey uses the regional records for contextual grouping. See [classification research](docs/uk-research.md#connecting-function-and-economic-category) for coverage and limits on the seven-group comparison.
 
 The React app in `web/` uses the tracked `ons_2025_26.csv` at build time. The dev and build commands use uv to export the archived ONS workbook into lazy-loaded worksheet files. Use uv, Node.js 26 and pnpm 12.
 
@@ -20,7 +20,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Select a branch to expand the central government accounts or search by name or ONS series. Ribbon ends share a scale with a minimum visible width. Splits fit the net parent width, so use signed values for exact comparisons. Restart the dev server after changing the CSV.
+Select a branch to expand it, choose **Focus** to isolate it, or use **Fit to screen** to see the full tree. Use **View by** for the whole diagram and **Breakdown by** in the inspector to regroup a single Treasury service branch. Follow the breadcrumbs to return to an ancestor. **Copy link** preserves the scope, classification, selection, expanded branches and focus for this data release. Zoom stays local. Ribbon ends share a scale with a minimum visible width. Splits fit the net parent width, so use signed values for exact comparisons. Restart the dev server after changing the CSV.
 
 Edit [the account catalogue](web/src/catalogue.ts) to change the diagram hierarchy, card titles or descriptions. The two trees follow the diagram order. Use `line(series, name, description)` for a CSV row, keeping any leading minus sign in the series code. Use `group(name, description, children)` for a subtotal with at least one child. Values, source cells and searchable ONS labels come from the CSV. The tests check that every central government series appears exactly once.
 

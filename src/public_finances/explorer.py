@@ -195,26 +195,6 @@ def export() -> None:
             raise ValueError("Unexpected Table 10 controls")
         (TARGET / "economic.json").write_text(json.dumps(economic, indent=2) + "\n")
         snapshot(db, "services", CRA)
-        snapshot(
-            db,
-            "geography",
-            """
-            select country as Country, replace(region, 'and The Humber', 'and the Humber') as Region, cofog_function as "Function",
-                min(source_row) as source_row, sum(amount_gbp) as amount_gbp
-            from regional where amount_gbp != 0 group by all
-        """,
-        )
-        snapshot(
-            db,
-            "flows",
-            """
-            select cofog_function as "Function", subfunction as Subfunction,
-                department as Department, programme as Programme,
-                spending_type as "Spending type", min(source_row) as source_row,
-                sum(amount_gbp) as amount_gbp
-            from regional where amount_gbp != 0 group by all
-        """,
-        )
         snapshot(db, "budgets", OSCAR + " where treatment='mapped'")
         snapshot(
             db,

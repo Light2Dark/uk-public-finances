@@ -39,7 +39,7 @@ function extent(branches: Branch[]) {
 export function layout(
   open: ReadonlySet<string>,
   progress?: ReadonlyMap<string, number>,
-  model = { left, right, total },
+  model: { left: readonly Item[]; right: readonly Item[]; total: number } = { left, right, total },
 ) {
   const positions: Position[] = [];
   function measure(items: readonly Item[]): Branch[] {
@@ -68,7 +68,7 @@ export function layout(
   }
   const incoming = measure(model.left);
   const outgoing = measure(model.right);
-  const center = margin + first + extent(incoming) + hub / 2;
+  const center = (incoming.length ? margin + first + extent(incoming) : 16) + hub / 2;
   const height = Math.max(480, sumHeight(incoming), sumHeight(outgoing)) + 24;
   function place(
     branches: Branch[],
@@ -101,5 +101,10 @@ export function layout(
   }
   place(incoming, center - hub / 2, height / 2, -1, 280, first, 1);
   place(outgoing, center + hub / 2, height / 2, 1, 280, first, 1);
-  return { positions, center, height, width: center + hub / 2 + first + margin + extent(outgoing) };
+  return {
+    positions,
+    center,
+    height,
+    width: center + hub / 2 + (outgoing.length ? first + margin + extent(outgoing) : 16),
+  };
 }

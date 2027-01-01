@@ -26,8 +26,6 @@ def test_browser_snapshots_match_rebuilt_sources(
     explorer.export()
     for name in (
         "services.txt",
-        "flows.txt",
-        "geography.txt",
         "transactions.txt",
         "budgets.txt",
         "bridge.json",

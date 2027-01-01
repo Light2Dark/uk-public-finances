@@ -1,10 +1,9 @@
-import { buildRoutes, left, right, rows, sum, type Item } from "./accounts";
+import { buildRoutes, left, right, rows, sum, type Item, type Route } from "./accounts";
 import controls from "./spending/controls.json";
 import economic from "./spending/economic.json";
 import { comparisonDates, editions, historicalSectors, publishedOn } from "./spending/editions";
-import raw from "./spending/flows.txt?raw";
-import geo from "./spending/geography.txt?raw";
-import { decode } from "./spending/model";
+import { decode, resolveFilters } from "./spending/model";
+import raw from "./spending/services.txt?raw";
 
 export const scopes = ["Public sector", "Central government", "Local government"] as const;
 export const classifications = [
@@ -216,7 +215,7 @@ function programme(item: Item, label: string): Item {
     ? { ...item, name: programmeTitle(label), programmeCode: code, sourceLabel: label }
     : item;
 }
-function tree(dimensions: string[], data = services) {
+function branches(dimensions: string[], data = services, prefix = "cra") {
   const fields = dimensions.map((name) => data.fields.indexOf(name));
   function branch(records: number[][], depth: number, parent: string): Item[] {
     const axis = fields[depth];
@@ -277,7 +276,10 @@ function tree(dimensions: string[], data = services) {
       })
       .sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
   }
-  return reconcile(branch(data.rows, 0, "cra"), controls["A.1a!F29"], cra + " · A.1a");
+  return branch(data.rows, 0, prefix);
+}
+function tree(dimensions: string[], data = services) {
+  return reconcile(branches(dimensions, data), controls["A.1a!F29"], cra + " · A.1a");
 }
 function spendingBy(by: Classification) {
   switch (by) {
@@ -286,7 +288,7 @@ function spendingBy(by: Classification) {
     case "Function":
       return tree(["Function", "Subfunction", "Department", "Programme"]);
     case "Geography":
-      return tree(["Country", "Region", "Function"], decode(geo));
+      return tree(["Country", "Region", "Function"]);
     case "Department":
       return tree(["Department", "Function", "Programme"]);
     case "Current / capital":
@@ -346,3 +348,51 @@ export function diagram(scope: Scope, by: Classification) {
   };
 }
 export type Diagram = ReturnType<typeof diagram>;
+
+export const axes = [
+  "Function",
+  "Subfunction",
+  "Department",
+  "Organisation",
+  "Country",
+  "Region",
+  "Spending type",
+  "Programme",
+] as const;
+function matchingRows(route: Route) {
+  const filters = [...route.ancestors, route.item].flatMap((item) =>
+    item.dimension ? [item.dimension] : [],
+  );
+  const selections = resolveFilters(services, filters);
+  return services.rows.filter((row) => selections.every(({ field, code }) => row[field] === code));
+}
+
+export function groupOptions(route: Route) {
+  if (!route.item.dimension) {
+    return [];
+  }
+  const rows = matchingRows(route);
+  return axes.filter((axis) => {
+    const index = services.fields.indexOf(axis);
+    return rows.some((row) => row[index] !== rows[0]?.[index]);
+  });
+}
+
+export function regroup(route: Route, field: string) {
+  if (!route.item.dimension || !axes.some((axis) => axis === field)) {
+    return;
+  }
+  if (route.item.children[0]?.dimension?.field === field) {
+    return route.item;
+  }
+  const rows = matchingRows(route);
+  const index = services.fields.indexOf(field);
+  if ([...route.ancestors, route.item].some((n) => n.dimension?.field === field)) {
+    return;
+  }
+  const children = branches([field], { ...services, rows }, route.item.id + "~" + index);
+  if (!children.length || sum(children) !== route.item.value) {
+    return;
+  }
+  return { ...route.item, children };
+}

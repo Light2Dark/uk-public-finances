@@ -15,6 +15,7 @@ import { Flow } from "./flow/Flow";
 import { Inspector } from "./Inspector";
 import { LogoMark } from "./Logo";
 import { Methodology } from "./Methodology";
+import { readLocation, resolveView } from "./navigation";
 import { AccountSearch } from "./search/AccountSearch";
 import { workbookUrl } from "./source";
 import { Statement } from "./Statement";
@@ -41,11 +42,11 @@ function ThemeToggle() {
   );
 }
 
-const BreakdownFlow = lazy(() => import("./spending/BreakdownFlow"));
 const Workbook = lazy(() => import("./Workbook"));
 export function App() {
   const [hash, setHash] = useState(location.hash);
-  const [scope, setScope] = useState<Scope>(hash === "#/" ? "Central government" : "Public sector");
+  const [explorerHash, setExplorerHash] = useState(hash);
+  const { scope, by, params } = useMemo(() => readLocation(explorerHash), [explorerHash]);
   const workbook = hash.startsWith("#/workbook/");
   const methodology = hash === "#/methodology";
 
@@ -56,8 +57,8 @@ export function App() {
       if (exploring) {
         scroll.current = window.scrollY;
       }
-      if (location.hash === "#/") {
-        setScope("Central government");
+      if (!location.hash.startsWith("#/workbook/") && location.hash !== "#/methodology") {
+        setExplorerHash(location.hash);
       }
       setHash(location.hash);
     }
@@ -67,7 +68,7 @@ export function App() {
   useLayoutEffect(() => {
     window.scrollTo(0, exploring ? scroll.current : 0);
   }, [exploring, methodology]);
-  const [by, setBy] = useState<Classification>("Function");
+
   const model = useMemo(() => diagram(scope, by), [scope, by]);
   return (
     <main className="mx-auto px-4 md:px-8 lg:px-12 xl:px-20">
@@ -80,7 +81,11 @@ export function App() {
         </div>
         <nav className="flex flex-wrap gap-5 text-sm font-medium">
           <a
-            href="#/spending"
+            href={
+              explorerHash.startsWith("#/spending") || explorerHash === "#/"
+                ? explorerHash
+                : "#/spending"
+            }
             aria-current={exploring ? "page" : undefined}
             className="underline-offset-8 aria-[current=page]:text-teal-700 aria-[current=page]:underline"
           >
@@ -113,7 +118,7 @@ export function App() {
       )}
       {methodology && <Methodology />}
       <div hidden={!exploring}>
-        <Explorer key={scope + by} model={model} setScope={setScope} setBy={setBy} />
+        <Explorer key={scope + by} model={model} params={params} classification={by} />
       </div>
       <footer className="mt-6 border-t border-slate-200 py-6 text-sm leading-relaxed text-slate-500">
         <p>
@@ -172,7 +177,7 @@ function Choice<T extends Scope | Classification>({
       >
         <Select.Trigger
           id={id}
-          className="h-9 justify-between rounded-md border border-slate-300 bg-white px-3 shadow-xs outline-none focus-visible:border-teal-600 focus-visible:ring-3 focus-visible:ring-teal-600/15 data-[state=open]:border-teal-600"
+          className="h-8 justify-between rounded-md border border-slate-300 bg-white px-3 shadow-xs outline-none focus-visible:border-teal-600 focus-visible:ring-3 focus-visible:ring-teal-600/15 data-[state=open]:border-teal-600"
         >
           <span className="grid text-left">
             {options.map((x) => (
@@ -235,49 +240,102 @@ function Choice<T extends Scope | Classification>({
 
 function Explorer({
   model,
-  setScope,
-  setBy,
+  params,
+  classification,
 }: {
   model: Diagram;
-  setScope: (scope: Scope) => void;
-  setBy: (by: Classification) => void;
+  params: URLSearchParams;
+  classification: Classification;
 }) {
-  const { routes } = model;
-  const initialRoute = routes.find(
-    (r) => r.item === model.right[model.scope === "Central government" ? 1 : 0],
-  );
-  if (!initialRoute) {
-    throw Error("No expenditure");
-  }
-
-  const [detail, setDetail] = useState(false);
-  const [route, setRoute] = useState(initialRoute);
-  const [open, setOpen] = useState(new Set<string>());
+  const {
+    routes,
+    route,
+    focus,
+    open,
+    diagram: visible,
+  } = useMemo(() => resolveView(model, params), [model, params]);
   const [version, setVersion] = useState(0);
+  const [copied, setCopied] = useState<URLSearchParams>();
 
-  function select(item: Item, toggle = false) {
-    setDetail(false);
+  function navigate(next: URLSearchParams) {
+    location.hash = "/spending?" + next.toString();
+  }
+  function change(scope: Scope, by: Classification) {
+    navigate(new URLSearchParams({ scope, by }));
+  }
+  function select(item: Item, toggle = false, focusBranch = false, axis?: string) {
     const nextRoute = routes.find((r) => r.item === item);
     if (!nextRoute) {
-      throw Error(item.id);
+      return;
     }
-    const next = new Set(open);
-    for (const ancestor of nextRoute.ancestors) {
-      next.add(ancestor.id);
-    }
+    const next = new URLSearchParams(params);
+    next.set("scope", model.scope);
+    next.set("by", classification);
+    next.set("node", item.id);
+    const expanded = new Set(open);
     if (toggle && item.children.length) {
-      if (next.has(item.id)) {
-        for (const p of routes) {
-          if (p.item === item || p.ancestors.includes(item)) {
-            next.delete(p.item.id);
+      if (expanded.has(item.id)) {
+        for (const r of routes) {
+          if (r.item === item || r.ancestors.includes(item)) {
+            expanded.delete(r.item.id);
           }
         }
       } else {
-        next.add(item.id);
+        expanded.add(item.id);
       }
     }
-    setOpen(next);
-    setRoute(nextRoute);
+    if (axis) {
+      const descendants = new Set(
+        routes.filter((r) => r.ancestors.includes(item)).map((r) => r.item.id),
+      );
+      const fields = params.getAll("axis");
+      next.delete("axis");
+      next.delete("branch");
+      params.getAll("branch").forEach((id, i) => {
+        const field = fields[i];
+        if (field && id !== item.id && !descendants.has(id)) {
+          next.append("branch", id);
+          next.append("axis", field);
+        }
+      });
+      const original = model.routes.find((r) => r.item.id === item.id)?.item;
+      if (original?.children[0]?.dimension?.field !== axis) {
+        next.append("branch", item.id);
+        next.append("axis", axis);
+      }
+      for (const id of descendants) {
+        expanded.delete(id);
+      }
+      expanded.add(item.id);
+    }
+    if (focusBranch) {
+      next.set("focus", item.id);
+      expanded.add(item.id);
+    } else if (focus && item !== focus && !nextRoute.ancestors.includes(focus)) {
+      next.delete("focus");
+    }
+    next.delete("open");
+    for (const id of expanded) {
+      next.append("open", id);
+    }
+    navigate(next);
+  }
+  function overview() {
+    if (!focus) {
+      change(model.scope, classification);
+      return;
+    }
+    const next = new URLSearchParams(params);
+    next.delete("focus");
+    navigate(next);
+  }
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      setCopied(params);
+    } catch {
+      window.prompt("Copy this link", location.href);
+    }
   }
   return (
     <>
@@ -286,53 +344,71 @@ function Explorer({
           <h1 className="text-3xl font-semibold tracking-tight">{model.scope} flows</h1>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
-          <Choice label="Scope" options={scopes} value={model.scope} choose={setScope} />
+          <Choice
+            label="Scope"
+            options={scopes}
+            value={model.scope}
+            choose={(scope) => change(scope, classification)}
+          />
           {model.scope === "Public sector" && (
             <Choice
-              label="Spending by"
+              label="View by"
               options={classifications}
               value={model.by}
-              choose={setBy}
+              choose={(by) => change(model.scope, by)}
               note="Sector uses ONS figures. Other views reconcile Treasury spending to the £2.601bn lower ONS total."
             />
           )}
-          <AccountSearch routes={routes} key={version} select={select} />
+          <AccountSearch routes={routes} key={version} select={(item) => select(item)} />
         </div>
       </div>
-      <div className={detail ? "min-w-0" : "grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]"}>
-        <div hidden={!detail} className="min-w-0">
-          {detail && (
-            <Suspense fallback={<p>Loading breakdown…</p>}>
-              <BreakdownFlow route={route} back={() => setDetail(false)} />
-            </Suspense>
-          )}
-        </div>
-        <div hidden={detail} className="min-w-0">
+      <div className="mb-3 flex items-center justify-between gap-3 border-b border-slate-200 pb-2 text-sm">
+        <nav aria-label="Selected flow" className="flex flex-wrap items-center gap-1">
+          <button className="text-teal-700" onClick={overview}>
+            {focus ? "Exit focus" : "Overview"}
+          </button>
+          {[...route.ancestors, route.item].map((n) => (
+            <span className="inline-flex items-center gap-1" key={n.id}>
+              /{" "}
+              {n === route.item ? (
+                <strong>{n.name}</strong>
+              ) : (
+                <button className="text-teal-700" onClick={() => select(n)}>
+                  {n.name}
+                </button>
+              )}
+            </span>
+          ))}
+        </nav>
+        <button className="shrink-0" onClick={() => void copyLink()}>
+          {copied === params ? "Link copied" : "Copy link"}
+        </button>
+      </div>
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
           <Flow
-            model={model}
-            key={version}
+            model={visible}
+            key={version + ":" + (focus?.id ?? "")}
+            focus={focus}
             route={route}
             open={open}
             choose={(n) => select(n, true)}
             reset={() => {
-              setOpen(new Set());
-              setRoute(initialRoute);
+              change(model.scope, classification);
               setVersion(version + 1);
             }}
           />
         </div>
-        {!detail && (
-          <Inspector
-            model={model}
-            route={route}
-            select={(n) => select(n)}
-            explore={() => setDetail(true)}
-          />
-        )}
+        <Inspector
+          model={visible}
+          original={model.routes.find((r) => r.item.id === route.item.id)?.item}
+          route={route}
+          select={(n) => select(n)}
+          focus={focus === route.item ? undefined : () => select(route.item, false, true)}
+          group={(axis) => select(route.item, false, false, axis)}
+        />
       </div>
-      <div hidden={detail}>
-        <Statement model={model} />
-      </div>
+      <Statement model={visible} />
     </>
   );
 }

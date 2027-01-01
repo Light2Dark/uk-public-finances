@@ -8,13 +8,14 @@ import { useExpansion } from "./useExpansion";
 import { usePinchZoom, type ZoomAnchor } from "./usePinchZoom";
 type Props = {
   model: Diagram;
+  focus?: Item | undefined;
   open: ReadonlySet<string>;
   route: Route;
   choose: (item: Item) => void;
   reset: () => void;
 };
 
-export function Flow({ model, open, route, choose, reset }: Props) {
+export function Flow({ model, focus, open, route, choose, reset }: Props) {
   const { total, receipts } = model;
   const view = useRef<HTMLDivElement>(null);
   const [manualZoom, setZoom] = useState<number>();
@@ -35,7 +36,7 @@ export function Flow({ model, open, route, choose, reset }: Props) {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  const zoom = manualZoom ?? Math.max(0.75, Math.min(available / 908, space / 504));
+  const funding = focus && model.left.includes(route.ancestors[0] ?? route.item);
   const [hover, setHover] = useState("");
   const drag = useRef<{
     x: number;
@@ -46,9 +47,26 @@ export function Flow({ model, open, route, choose, reset }: Props) {
   } | null>(null);
   const progress = useExpansion(open);
   const { positions, center, height, width } = useMemo(
-    () => layout(open, progress, model),
-    [open, progress, model],
+    () =>
+      layout(
+        open,
+        progress,
+        focus
+          ? {
+              left: funding ? focus.children : [],
+              right: funding ? [] : focus.children,
+              total: Math.max(
+                1,
+                ...focus.children.map((n) => Math.abs(n.value)),
+                Math.abs(focus.value),
+              ),
+            }
+          : model,
+      ),
+    [open, progress, model, focus, funding],
   );
+  const fit = Math.max(0.001, Math.min((available - 4) / width, (space - 4) / height, 2));
+  const zoom = manualZoom === 0 ? fit : (manualZoom ?? Math.max(0.75, fit));
   const selected = route.item;
   const anchor = useRef<ZoomAnchor | null>(null);
   // Recenter before the pinch effect consumes the pending anchor.
@@ -61,21 +79,33 @@ export function Flow({ model, open, route, choose, reset }: Props) {
       return;
     }
     const pos = positions.find((p) => p.item === selected);
+    if (!pos && focus === selected) {
+      el.scrollLeft = funding ? el.scrollWidth : 0;
+      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+      return;
+    }
     if (!pos) {
       return;
     }
-    const focus = pos.x + pos.direction * (90 + (pos.expanded * column) / 2);
-    el.scrollLeft = (progress.size ? focus : center) * zoom - el.clientWidth / 2;
+    const targetX = pos.x + pos.direction * (90 + (pos.expanded * column) / 2);
+    el.scrollLeft = (progress.size ? targetX : center) * zoom - el.clientWidth / 2;
     const mid = height / 2;
     const target = progress.size
       ? pos.y
       : Math.max(pos.y - space / (2 * zoom) + 34, Math.min(mid, pos.y + space / (2 * zoom) - 34));
     el.scrollTop = target * zoom - el.clientHeight / 2;
-  }, [selected, zoom, positions, center, height, progress, available, space]);
+  }, [selected, zoom, positions, center, height, progress, available, space, focus, funding]);
   usePinchZoom(view, anchor, zoom, setZoom);
   return (
     <div className="relative min-w-0">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center pb-2 text-xs font-medium">
+        <button
+          className="justify-self-start"
+          aria-pressed={manualZoom === 0}
+          onClick={() => setZoom(0)}
+        >
+          Fit to screen
+        </button>
         <div className="col-start-2 flex items-center gap-1">
           <button
             aria-label="Zoom out"
@@ -130,7 +160,7 @@ export function Flow({ model, open, route, choose, reset }: Props) {
           width={width * zoom}
           height={height * zoom}
           viewBox={`0 0 ${width} ${height}`}
-          aria-label={model.scope + " funding and spending"}
+          aria-label={focus ? focus.name + " breakdown" : model.scope + " funding and spending"}
         >
           {positions.map(
             ({ item, lines, x, y, direction, width, ribbon, expanded, visibility }) => {
@@ -224,12 +254,28 @@ export function Flow({ model, open, route, choose, reset }: Props) {
           )}
           <g transform={`translate(${center},${height / 2})`}>
             <rect x="-70" y="-140" width="140" height="280" fill="#354762" />
-            {[
-              ["Receipts", receipts],
-              ["Net borrowing", total - receipts],
-              ["Expenditure", total],
-            ].map(([label, value], i) => (
-              <text key={label} textAnchor="middle" y={i * 77 - 84} fill="white" fontSize="13">
+            {focus && (
+              <foreignObject x="-65" y="-125" width="130" height="110">
+                <div className="flex h-full items-end justify-center text-center text-sm leading-tight font-semibold text-white">
+                  {focus.name}
+                </div>
+              </foreignObject>
+            )}
+            {(focus
+              ? [["", focus.value]]
+              : [
+                  ["Receipts", receipts],
+                  ["Net borrowing", total - receipts],
+                  ["Expenditure", total],
+                ]
+            ).map(([label, value], i) => (
+              <text
+                key={label}
+                textAnchor="middle"
+                y={focus ? -8 : i * 77 - 84}
+                fill="white"
+                fontSize="13"
+              >
                 {label}
                 <tspan x="0" dy="25" fontSize="17" fontWeight="600">
                   {money(Number(value))}
