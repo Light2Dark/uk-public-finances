@@ -36,3 +36,22 @@
 - Consolidation removes internal transfers. Use a consolidated total or its components once. Departmental, functional and regional views overlap. Adding them together double counts spending.
 - Preserve negative offsets and distinguish missing values from zero. Each independently rounded £m observation can contribute up to £500,000 of rounding error.
 - The intelligence reconstruction uses published aggregates. Agreement with those same controls provides no independent evidence.
+
+## Choices to challenge
+
+- **Release date.** We pin editions so readers can reproduce a result after a publisher revises it. First check the pinned edition. Then repeat the calculation with the latest comparable release to measure the revision.
+- **Sector boundary.** For a whole public sector claim, consolidation prevents a grant from counting once when paid to a council and again when the council spends it. For a question about who funded a service, trace the grant separately. State which internal flows disappear on consolidation.
+- **Classification.** We use Treasury functions to group spending by purpose across departments. For a question about budget responsibility, regroup by department. Identify spending inside the function but outside the department and vice versa. A difference between these totals alone does not establish an error.
+- **Defence reconstruction.** We add separately reported operations costs to test how much of the gap between OSCAR and Treasury controls they explain. Compare the mapped records with and without those costs. Check for overlap before accepting the adjustment. A closer match does not establish why the gap arose.
+
+## Reporting findings
+
+Lead with what you could verify and what remains unresolved. Separate facts from judgements. Classify each finding by the evidence available.
+
+- **Numerical error** — transcription, arithmetic or unit conversion disagrees with the cited edition.
+- **Accounting error** — the calculation violates its stated scope or counts a flow twice.
+- **Methodological disagreement** — a different definition or assumption may better answer the question. Explain the trade-off.
+- **Data revision** — a later release changes the same measure for the same period.
+- **Coverage gap** — records needed to answer the question are missing or outside the source's scope.
+
+For each finding, cite the source location and show the site's value, the comparison value and the signed difference (comparison minus site). Change one assumption at a time where possible. Rank findings by absolute impact in pounds and report changes in shares in percentage points. If the impact cannot be estimated, say what evidence is missing. Keep unexplained differences open until the evidence supports a classification.
