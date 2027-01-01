@@ -6,18 +6,20 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
+from public_finances import paths
+from public_finances.models import YEAR
 from public_finances.sources import registry
 
-YEARS = ("2021-22", "2022-23", "2023-24", "2024-25", "2025-26")
+YEARS = ("2021-22", "2022-23", "2023-24", "2024-25", YEAR)
 GROUPS = {"HOF034": "SUB030101", "ESC066": "SUB040300"}
 VISA = {
     "2021-22": {"ESA-P131"},
     "2022-23": set(),
     "2023-24": {"ESA-D59", "ESA-D61R"},
     "2024-25": {"ESA-D59", "ESA-D61R"},
-    "2025-26": {"ESA-D29"},
+    YEAR: {"ESA-D29"},
 }
-TARGET = Path("web/src/spending/service-history.json")
+TARGET = paths.WEB_SPENDING / "service-history.json"
 
 
 @dataclass
@@ -37,12 +39,12 @@ class Comparison:
     entries: list[Entry] = field(default_factory=list)
 
 
-def build() -> None:
+def build(target: Path = TARGET) -> None:
     sources = registry()
     records: dict[tuple[str, str], Comparison] = {}
     for year in YEARS:
-        key = "oscar" if year == YEARS[-1] else f"oscar_{year}"
-        path = Path(f"data/raw/{key}.xlsx")
+        key = "oscar" if year == YEAR else f"oscar_{year}"
+        path = paths.RAW / f"{key}.xlsx"
         sources[key].verify(path.read_bytes())
         for org in GROUPS:
             records[year, org] = Comparison(year, org, sources[key].url)
@@ -74,11 +76,11 @@ def build() -> None:
                 and not current
                 and segment == "X034A149"
                 and esa in VISA[year]
-                and (year != "2025-26" or index == 29204)
+                and (year != YEAR or index == 29204)
             ):
                 item.entries.append(Entry(index, esa, amount))
         book.close()
-    path = Path("data/raw/cra.xlsx")
+    path = paths.RAW / "cra.xlsx"
     sources["cra"].verify(path.read_bytes())
     book = load_workbook(path, read_only=True, data_only=True)
     regional = iter(book["CRA 2026 database"].values)
@@ -91,7 +93,7 @@ def build() -> None:
             for year, value in zip(YEARS, row[14:19], strict=True):
                 records[year, org].cra += int(str(value or 0)) * 1000
     book.close()
-    TARGET.write_text(
+    target.write_text(
         json.dumps([asdict(r) for r in records.values()], indent=2) + "\n"
     )
 

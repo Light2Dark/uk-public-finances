@@ -10,11 +10,13 @@ from zipfile import ZipFile
 
 from openpyxl import load_workbook
 
+from public_finances import paths
 from public_finances.sources import MANUAL_SOURCES, fetch, registry
 
-RAW = Path("data/raw")
-PUBLIC = Path("web/public/source-data")
-INDEX = Path("web/src/workbook-data/library.json")
+RAW = paths.RAW
+PUBLIC = paths.WEB_SOURCE_DATA
+INDEX = paths.WEB_WORKBOOK_DATA / "library.json"
+MANIFEST_VERSION = 1
 
 
 def ods(path: Path):
@@ -57,6 +59,34 @@ def worksheets(path: Path):
         book.close()
 
 
+def load_manifest(directory: Path, manifest: Path) -> list[str] | None:
+    if not manifest.is_file():
+        return None
+    try:
+        payload = json.loads(manifest.read_text())
+    except ValueError:
+        return None
+    if (
+        not isinstance(payload, dict)
+        or payload.get("version") != MANIFEST_VERSION
+        or not isinstance(payload.get("sheets"), list)
+    ):
+        return None
+    sheets = payload["sheets"]
+    if not all(isinstance(name, str) for name in sheets):
+        return None
+    if any(not (directory / f"{index}.bin").is_file() for index in range(len(sheets))):
+        return None
+    return sheets
+
+
+def write_manifest(directory: Path, manifest: Path, sheets: list[str]) -> None:
+    manifest.write_text(json.dumps({"version": MANIFEST_VERSION, "sheets": sheets}))
+    for file in directory.glob("*.bin"):
+        if not file.stem.isdigit() or int(file.stem) >= len(sheets):
+            file.unlink()
+
+
 def export() -> None:
     fetch(RAW)
     PUBLIC.mkdir(parents=True, exist_ok=True)
@@ -68,10 +98,8 @@ def export() -> None:
         directory = PUBLIC / digest
         directory.mkdir(exist_ok=True)
         manifest = directory / "sheets.json"
-        cached = json.loads(manifest.read_text()) if manifest.exists() else None
-        if cached is None or any(
-            not (directory / f"{i}.bin").is_file() for i in range(len(cached))
-        ):
+        names = load_manifest(directory, manifest)
+        if names is None:
             names = []
             if key != "ons":
                 for name, rows in worksheets(path):
@@ -84,20 +112,20 @@ def export() -> None:
                         gzip.compress(data, compresslevel=3)
                     )
                     names.append(name)
-            manifest.write_text(json.dumps(names))
+            write_manifest(directory, manifest, names)
         library[key] = {
             "date": source.publication_date,
             "release": source.release,
             "url": source.url,
             "sha256": digest,
-            "sheets": json.loads(manifest.read_text()),
+            "sheets": names,
         }
     for key, name in [
         ("capital", "ons_capital_2025_26"),
         ("mod", "mod_operations_2025_26"),
         ("reserve", "scotland_reserve"),
     ]:
-        path = Path(f"mappings/{name}.csv")
+        path = paths.MAPPINGS / f"{name}.csv"
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         directory = PUBLIC / digest
         directory.mkdir(exist_ok=True)

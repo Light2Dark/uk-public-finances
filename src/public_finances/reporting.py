@@ -4,6 +4,7 @@ from pathlib import Path
 
 import duckdb
 
+from public_finances import paths
 from public_finances.catalog import DATASETS
 from public_finances.models import YEAR
 from public_finances.sources import MANUAL_SOURCES, registry
@@ -80,7 +81,7 @@ def write_quality(db: duckdb.DuckDBPyConnection, stage: Path) -> None:
         ]
     )
     for name, gap in db.sql(
-        (Path("sql/validation/quality.sql")).read_text()
+        (paths.SQL / "validation/quality.sql").read_text()
     ).fetchall():
         lines.append(f"- {name} {gap:+,}")
     lines.extend(["", "## Coverage exceptions", ""])

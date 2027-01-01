@@ -1,0 +1,20 @@
+{
+  "cra": {
+    "dimensions": {
+      "Department": 0,
+      "Organisation": 1,
+      "Programme": 3,
+      "Function": 4,
+      "Subfunction": 7,
+      "Spending type": 9,
+      "Region": 12,
+      "Country": 13
+    },
+    "segment": 2,
+    "spendingType": 9,
+    "amount": 18
+  },
+  "oscar": {
+    "amount": 89
+  }
+}

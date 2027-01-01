@@ -35,6 +35,7 @@ def test_browser_snapshots_match_rebuilt_sources(
         "controls.json",
         "economic.json",
         "editions.json",
+        "schema.json",
     ):
         assert json.loads((tmp_path / name).read_text()) == json.loads(
             (tracked / name).read_text()

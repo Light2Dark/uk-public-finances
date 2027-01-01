@@ -6,6 +6,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
+from public_finances import paths
 from public_finances.sources import Source, registry
 
 # Exclude nested "of which" figures and use gross investment alongside current costs including depreciation.
@@ -73,4 +74,4 @@ def extract(source: Path, target: Path, *, edition: Source | None = None) -> Non
 
 
 if __name__ == "__main__":
-    extract(Path("data/raw/ons.xlsx"), Path("ons_2025_26.csv"))
+    extract(paths.RAW / "ons.xlsx", paths.ONS_SNAPSHOT)
