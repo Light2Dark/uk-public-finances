@@ -40,6 +40,11 @@ export function Inspector({
   const parent = ancestors.at(-1);
   const available = groupOptions(route);
   const groupedBy = item.children[0]?.dimension?.field;
+  const geographic = [
+    groupedBy,
+    item.dimension?.field,
+    ...ancestors.map((node) => node.dimension?.field),
+  ].some((field) => field === "Country" || field === "Region");
   const originalAxis = original?.children[0]?.dimension?.field;
   const options = Array.from(
     new Set([
@@ -66,9 +71,21 @@ export function Inspector({
           "Spending"
         )}
         {focus && item.children.length > 0 && (
-          <button className="shrink-0" onClick={focus} aria-label="Focus on branch">
+          <button
+            className="group relative shrink-0 px-2 font-medium text-teal-800 hover:bg-transparent hover:text-teal-950"
+            onClick={focus}
+            aria-label="Focus on branch"
+            aria-describedby="focus-tip"
+          >
             <Scan aria-hidden />
-            Focus
+            <span className="leading-none">Focus</span>
+            <span
+              id="focus-tip"
+              role="tooltip"
+              className="pointer-events-none invisible absolute right-0 bottom-full z-10 mb-2 w-max rounded-md bg-slate-900 px-2.5 py-1.5 text-xs font-normal text-white group-hover:visible group-focus-visible:visible"
+            >
+              Show only this branch in the diagram
+            </span>
           </button>
         )}
       </div>
@@ -92,7 +109,13 @@ export function Inspector({
           </span>
         )}
       </div>
-      <p className="leading-relaxed text-slate-600">{item.description}</p>
+      {item.description && <p className="leading-relaxed text-slate-600">{item.description}</p>}
+      {geographic && (
+        <p className="mt-2 leading-relaxed text-slate-600">
+          <strong className="font-medium">Estimated regional shares.</strong> Treasury and
+          departments estimate some allocations based on who benefits from the spending.
+        </p>
+      )}
       <dl className="my-5 grid grid-cols-[1fr_auto] gap-2 border-y border-slate-200 py-4">
         {parent && parent.value > 0 && (
           <>
@@ -157,8 +180,15 @@ export function Inspector({
         </>
       )}
       <h3 className="mt-5">Source</h3>
-      {item.programmeCode && <p className="font-mono text-xs">{item.programmeCode}</p>}
-      <p>{item.source ?? "ONS Appendix A · Published " + published}</p>
+      {item.dimension ? (
+        <p>
+          HM Treasury · {publishedOn(editions.cra)}
+          <br />
+          Country and Regional Analysis
+        </p>
+      ) : (
+        <p>{item.source ?? "ONS Appendix A · Published " + published}</p>
+      )}
       {item.revision && (
         <div className="mt-2 grid gap-2 tabular-nums">
           <a
@@ -179,7 +209,7 @@ export function Inspector({
       )}
       {!item.revision && (
         <div className="mt-2 grid gap-1">
-          {proof.method !== "Published" && !item.inputs && (
+          {proof.provenance === "Calculated" && !item.inputs && !item.dimension && (
             <p className="text-slate-500">{proof.method}</p>
           )}
           {proof.links.map((link) => (
@@ -192,6 +222,17 @@ export function Inspector({
               {item.cell ? " · " + item.id : ""}
             </a>
           ))}
+          {item.dimension && (
+            <details key={item.id} className="mt-1 text-slate-600">
+              <summary className="cursor-pointer text-teal-800">How this is calculated</summary>
+              {item.programmeCode && (
+                <p className="mt-2">
+                  Programme code: <code>{item.programmeCode}</code>
+                </p>
+              )}
+              <p className="mt-2">{proof.method}</p>
+            </details>
+          )}
         </div>
       )}
     </aside>

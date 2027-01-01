@@ -1,119 +1,539 @@
-import { money, receipts, rows, total } from "./accounts";
-import { published, sourceUrl, workbookUrl } from "./source";
-import { Bridge } from "./spending/Bridge";
-import { ServiceHistory } from "./spending/ServiceHistory";
-import metadata from "./workbook-data/metadata.json";
+import { useRef, useState } from "react";
 
-function seriesLink(flow: "control" | "borrowing" | "spending", series: string) {
-  const cell = rows.find((row) => row.flow === flow && row.series === series)?.source_cell;
-  if (!cell) {
-    throw new Error("Missing source for " + series);
-  }
-  return sourceUrl(cell);
+import { money } from "./accounts";
+import explorerDark from "./assets/explorer-dark.png";
+import explorerLight from "./assets/explorer-light.png";
+import { CalculationVideo } from "./CalculationVideo";
+import { diagram } from "./diagram";
+import { craSheet, recordLink } from "./evidence";
+import { sheetLink } from "./library";
+import { sourceUrl } from "./source";
+import { Bridge } from "./spending/Bridge";
+import bridge from "./spending/bridge.json";
+import controls from "./spending/controls.json";
+import { editions, publishedOn } from "./spending/editions";
+import { reconcile } from "./spending/model";
+import { ServiceHistory } from "./spending/ServiceHistory";
+import localAccounts from "./workbook-data/PSA6H_3.json";
+
+const local = diagram("Local government", "Economic category");
+const localRow = localAccounts.rows.findIndex((row) => row[0] === "Apr 2025 to Mar 2026");
+const [, revenue, expenditure, , , borrowing] = localAccounts.rows[localRow] ?? [];
+if (
+  typeof revenue !== "number" ||
+  typeof expenditure !== "number" ||
+  typeof borrowing !== "number" ||
+  expenditure - revenue !== borrowing ||
+  borrowing * 1e6 !== local.borrowing.value
+) {
+  throw Error("Local government accounts do not reconcile");
+}
+const gross = { revenue, expenditure, borrowing };
+const localBillions = (amountInMillions: number) =>
+  "£" + (amountInMillions / 1000).toFixed(3) + "bn";
+
+const model = diagram("Public sector", "Function");
+const pension = model.routes.find((r) => r.item.programmeCode === "S032A044");
+const revision = model.routes.find((r) => r.item.id === "revision")?.item;
+const goods = bridge.find((row) => row.label === "Goods and services");
+if (!pension || !revision || !goods) {
+  throw Error("Missing guide examples");
+}
+const goodsGap = reconcile(goods.base, goods.adjustment, goods.earlier);
+const millions = (amount: number) =>
+  "£" + (amount / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 3 }) + "m";
+const example = pension;
+const change = revision;
+const earlier = model.total - change.value;
+const explorer =
+  "#/spending?" + new URLSearchParams({ scope: model.scope, by: model.by, node: example.item.id });
+const lenses = [
+  ["Function", "Education", "The service the spending supports"],
+  ["Department", "Department for Education", "The department responsible for the funding"],
+  ["Economic category", "Staff costs", "The type of cost incurred"],
+  ["Geography", "London", "Where the spending is attributed"],
+  ["Spending type", "Current spending", "Day-to-day spending rather than investment"],
+] as const;
+
+function Salary() {
+  const [selected, setSelected] = useState(0);
+  const [, value, description] = lenses[selected] ?? lenses[0];
+  return (
+    <figure className="my-6 rounded-xl bg-slate-50 p-5 sm:p-7">
+      <figcaption className="mb-4 text-sm font-medium">
+        Classify the same salary payment in different ways
+      </figcaption>
+      <div className="grid gap-4 md:grid-cols-[13rem_3rem_minmax(0,1fr)] md:items-stretch md:gap-x-0">
+        <div className="self-start rounded-xl border border-slate-200 bg-white p-4 md:self-center">
+          <p className="text-xs font-semibold tracking-widest text-slate-500 uppercase">
+            One payment
+          </p>
+          <strong className="mt-1 block font-brand text-lg text-spending">Teacher’s salary</strong>
+          <p className="text-sm text-slate-600">A school in London</p>
+        </div>
+        <svg
+          className="hidden h-full w-full md:block"
+          viewBox="0 0 48 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {lenses.map(([name], i) => (
+            <path
+              key={name}
+              d={`M 0 50 C 24 50 24 ${10 + i * 20} 48 ${10 + i * 20}`}
+              fill="none"
+              strokeWidth="2"
+              vectorEffect="non-scaling-stroke"
+              className={selected === i ? "stroke-teal-600" : "stroke-slate-300"}
+            />
+          ))}
+        </svg>
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="divide-y divide-slate-200 md:grid md:h-80 md:grid-rows-5">
+            {lenses.map(([name, option], i) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={selected === i}
+                onClick={() => setSelected(i)}
+                className="flex min-h-16 w-full flex-col justify-center px-4 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-600 aria-pressed:bg-teal-50"
+              >
+                <span className="text-xs text-slate-500">{name}</span>
+                <span className="text-sm font-semibold aria-pressed:text-teal-800">{option}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div aria-live="polite" className="mt-4 border-t border-slate-200 pt-4 text-sm">
+        <p className="text-slate-600">
+          <strong className="font-medium text-slate-800">{value}</strong> — {description}
+        </p>
+      </div>
+    </figure>
+  );
 }
 
+const steps = [
+  [
+    "Collect",
+    <>
+      We download and archive the exact edition of each source workbook, recording its SHA-256
+      checksum so later changes can be detected.
+    </>,
+  ],
+  [
+    "Standardise",
+    <>
+      Treasury records amounts in thousands of pounds. For the South East,{" "}
+      <a href={sheetLink("cra", craSheet + "!S10956")}>cell S10956</a> shows 21,248,579, which
+      corresponds to £21,248,579,000.
+    </>,
+  ],
+  [
+    "Classify",
+    <>
+      Programme code S032A044 identifies the State Pension. Its regional entries are grouped under
+      old age within social protection.
+    </>,
+  ],
+  [
+    "Reconcile",
+    <>
+      We add the <a href={recordLink(example)}>contributing records</a> once each. They total{" "}
+      {money(example.item.value)} for this programme; deductions are kept negative.
+    </>,
+  ],
+  [
+    "Verify",
+    <>
+      We check the spending totals against Treasury’s published tables. Any difference that remains
+      is shown separately.
+    </>,
+  ],
+  [
+    "Publish",
+    <>
+      The <a href={explorer}>State Pension branch</a> links to the records behind the figure so the
+      calculation can be reproduced.
+    </>,
+  ],
+] as const;
+
 export default function Methodology() {
-  const borrowing = total - receipts;
-  const share = receipts / total;
+  const reconciliation = useRef<HTMLDetailsElement>(null);
+  function showReconciliation() {
+    const panel = reconciliation.current;
+    if (!panel) {
+      return;
+    }
+    panel.open = true;
+    panel.querySelector("summary")?.focus({ preventScroll: true });
+    panel.scrollIntoView();
+  }
   return (
-    <article className="methodology mx-auto my-10 max-w-[68ch] leading-7">
-      <h1 className="mb-4 text-3xl font-semibold tracking-tight">Methodology</h1>
-      <p>
-        The public sector view excludes public sector banks. It combines central and local receipts
-        with implied receipts for public corporations, funded pension schemes and the Bank of
-        England. For these three sectors we subtract borrowing from expenditure.
-      </p>
-      <p>
-        Function, geography, department and current or capital spending use{" "}
-        <a href="#/sources/cra">Treasury CRA</a>. Economic categories use{" "}
-        <a href="#/sources/tes?sheet=Table_10">November Table 10</a>. Each has its own accounting
-        adjustments. Both reach £1,365.598bn before the £2.601bn difference to the later ONS total.
-        The sector view uses ONS directly.
-      </p>
-      <p>
-        Local government contributes £85.742bn after consolidation. The{" "}
-        <a href={sourceUrl("PSA6H_3!C63")}>separate local account</a> shows £264.980bn of
-        expenditure against £249.007bn of revenue. Both presentations give £15.973bn of net
-        borrowing. Central government includes grants to councils but excludes councils’ own
-        spending.
-      </p>
-
-      <h2>How did central government fund spending?</h2>
-      <p>
-        To the nearest pound, for every £100 spent, receipts covered £{Math.round(share * 100)} and
-        borrowing covered the remaining £{100 - Math.round(share * 100)}.
-      </p>
-      <figure className="my-6 rounded-xl bg-slate-50 p-4 text-sm sm:p-6">
-        <div className="flex justify-between gap-2 font-medium">
-          <a href={seriesLink("control", "ANBV")} className="text-funding">
-            Receipts <strong className="block text-base sm:text-xl">{money(receipts)}</strong>
+    <article className="methodology mx-auto my-12 max-w-3xl leading-7 sm:my-16">
+      <section>
+        <h2>What is this?</h2>
+        <p>
+          This website serves as a collation of information and statistics taken from official
+          sources to understand the United Kingdom’s public finances better. It is a non-partisan
+          website.
+        </p>
+        <p>
+          My name is{" "}
+          <a
+            href="https://www.linkedin.com/in/shahmir-varqha"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Shahmir Varqha
           </a>
-          <a href={seriesLink("borrowing", "-NMFJ")} className="text-right text-borrowing">
-            Borrowing <strong className="block text-base sm:text-xl">{money(borrowing)}</strong>
+          . I am a software engineer interested in economics and finance. I built this website with
+          AI assistance to gather, research and visualize the data.
+        </p>
+      </section>
+      <section>
+        <h2>What are the sources of data?</h2>
+        <p>
+          The <a href="#/sources/ons">Office for National Statistics</a> provides headline receipts,
+          spending and borrowing. <a href="#/sources/cra">HM Treasury</a> provides spending by
+          function, department, geography and economic category, and departments report
+          programme-level records through <a href="#/sources/oscar">OSCAR</a>, Treasury’s system for
+          collecting departmental budgets and spending. <a href="#/sources/hmrc">HMRC</a> and{" "}
+          <a href="#/sources/dwp">DWP</a> tables are used to cross-check specific totals.
+        </p>
+        <p>
+          <a href="#/sources">Browse all sources</a> to inspect each dataset, download the editions
+          used or open the original publications.
+        </p>
+      </section>
+      <section>
+        <h2>Data calculation</h2>
+        <p>
+          We will use the 2025–26 State Pension figure as an illustrative example, starting from one
+          regional entry in Treasury’s Country and Regional Analysis.
+        </p>
+        <CalculationVideo />
+        <ol className="my-6">
+          {steps.map(([name, body], i) => (
+            <li
+              key={name}
+              className="relative flex gap-4 pb-5 not-last:before:absolute not-last:before:top-7 not-last:before:bottom-0 not-last:before:left-3.5 not-last:before:border-l not-last:before:border-teal-600 last:pb-0"
+            >
+              <span className="size-7 shrink-0 rounded-full bg-teal-50 text-center text-sm leading-7 font-semibold text-teal-800">
+                {i + 1}
+              </span>
+              <div>
+                <strong className="block">{name}</strong>
+                {body}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section>
+        <h2>Why are there different scopes and different groupings</h2>
+        <p>
+          The Explorer can show spending for the public sector, central government or local
+          government. Each scope covers a different set of organisations and treats transfers
+          between them differently, so the same activity can appear in more than one scope.
+        </p>
+        <figure className="my-6">
+          <img
+            src={explorerLight}
+            alt="Annotated Explorer screenshot with arrows pointing to the Scope, View by and Breakdown by controls."
+            className="theme-light-image w-full rounded-xl border border-slate-200"
+          />
+          <img
+            src={explorerDark}
+            alt="Annotated Explorer screenshot with arrows pointing to the Scope, View by and Breakdown by controls."
+            className="theme-dark-image w-full rounded-xl border border-slate-200"
+          />
+        </figure>
+        <p>
+          <strong>View by</strong> chooses the grouping used across the whole diagram. Groupings
+          describe the same transaction from different angles. A teacher’s salary at a school in
+          London, for example, is counted as education (function), funded through the Department for
+          Education (department), recorded as staff costs (economic category), attributed to London
+          (geography) and treated as current spending (spending type).
+        </p>
+        <Salary />
+        <p>
+          The published tables do not allow an individual payslip to be traced; the example is
+          illustrative.
+        </p>
+        <p>
+          <strong>Breakdown by</strong> changes the grouping of the selected branch. It is offered
+          only when the underlying records support it.
+        </p>
+      </section>
+      <section>
+        <h2>Why the same £100 can appear as £200</h2>
+        <p>
+          Suppose central government gives a council £100, and the council pays that £100 to a local
+          contractor.
+        </p>
+        <div className="my-6 rounded-xl bg-slate-50 p-5 sm:p-7">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm tabular-nums">
+              <caption className="sr-only">
+                How the separate and combined accounts record the grant and the payment
+              </caption>
+              <thead>
+                <tr className="text-xs text-slate-500">
+                  <th className="pr-3 pb-2 text-left font-medium" scope="col">
+                    Transaction
+                  </th>
+                  <th className="px-3 pb-2 text-right font-medium" scope="col">
+                    Central government
+                  </th>
+                  <th className="px-3 pb-2 text-right font-medium" scope="col">
+                    Council
+                  </th>
+                  <th className="px-3 pb-2 text-right font-medium" scope="col">
+                    Added together
+                  </th>
+                  <th className="pb-2 pl-3 text-right font-medium" scope="col">
+                    Public sector
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t border-slate-200">
+                  <th className="py-2 pr-3 text-left font-normal" scope="row">
+                    Grant to council
+                  </th>
+                  <td className="px-3 py-2 text-right whitespace-nowrap">£100</td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap text-slate-400">—</td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap">£100</td>
+                  <td className="py-2 pl-3 text-right whitespace-nowrap text-slate-500">
+                    cancelled
+                  </td>
+                </tr>
+                <tr className="border-t border-slate-200">
+                  <th className="py-2 pr-3 text-left font-normal" scope="row">
+                    Payment to contractor
+                  </th>
+                  <td className="px-3 py-2 text-right whitespace-nowrap text-slate-400">—</td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap">£100</td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap">£100</td>
+                  <td className="py-2 pl-3 text-right whitespace-nowrap">£100</td>
+                </tr>
+                <tr className="border-t-2 border-slate-300 font-semibold">
+                  <th className="py-2 pr-3 text-left" scope="row">
+                    Total spending
+                  </th>
+                  <td className="px-3 py-2 text-right">£100</td>
+                  <td className="px-3 py-2 text-right">£100</td>
+                  <td className="px-3 py-2 text-right">£200</td>
+                  <td className="py-2 pl-3 text-right">£100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p>
+          Central government’s accounts record the grant as spending. The council’s accounts record
+          the same £100 as spending on the contractor. Each account is correct for its own
+          organisation, but adding them counts the £100 twice: £200.
+        </p>
+        <p>
+          Combining the accounts removes money passed between public bodies, because it stays inside
+          the public sector. The grant is cancelled and only the payment that leaves the public
+          sector remains. Accountants call this <strong>consolidation</strong>.
+        </p>
+        <p>
+          This is why the Explorer offers three scopes. Central government covers national
+          departments and agencies, local government covers councils, and the public sector covers
+          both plus public corporations and other public bodies, with transfers between them
+          cancelled out. Our figures follow the{" "}
+          <a
+            href="https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/methodologies/publicsectorfinancesandgovernmentdeficitanddebtunderthemaastrichttreatyqmi"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ONS headline definition
           </a>
-        </div>
-        <div aria-hidden="true" className="mt-3 flex h-6 overflow-hidden rounded bg-flow-borrowing">
-          <div className="bg-funding" style={{ width: share * 100 + "%" }} />
-        </div>
-        <div aria-hidden="true" className="my-3 h-6 rounded bg-spending" />
-        <a
-          href={seriesLink("control", "DU3N")}
-          className="flex flex-wrap justify-between gap-2 font-medium text-spending"
+          , which excludes public sector banks because their balance sheets would distort debt and
+          borrowing. The last one, NatWest, was{" "}
+          <a
+            href="https://www.ons.gov.uk/news/statementsandletters/classificationreviewofthenatwestgroupplcanditssubsidiaries"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            reclassified to the private sector
+          </a>{" "}
+          in June 2024.
+        </p>
+      </section>
+      <section>
+        <h2>Why did total managed expenditure change by {money(-change.value)}?</h2>
+        <p>
+          Official publications report different totals for headline spending in the financial year
+          ending March 2026. The ONS updated its estimate after Treasury published its regional
+          analysis.
+        </p>
+        <ol className="my-6 divide-y divide-slate-200 border-y border-slate-200 text-sm tabular-nums">
+          {(
+            [
+              [
+                editions.ons_september,
+                "ONS September edition",
+                earlier,
+                sheetLink("ons_september", "PSA6L!H63"),
+              ],
+              [
+                editions.cra,
+                "Treasury regional analysis",
+                controls["A.1a!F30"],
+                sheetLink("regions", "A.1a!F30"),
+              ],
+              [editions.ons, "ONS November edition", model.total, sourceUrl("PSA6L!H63")],
+            ] as const
+          ).map(([edition, label, value, url]) => (
+            <li className="flex flex-wrap items-baseline gap-x-4 py-3" key={label}>
+              <time dateTime={edition.date} className="w-28 text-slate-500">
+                {publishedOn(edition)}
+              </time>
+              <a href={url}>{label}</a>
+              <strong className="ml-auto">{money(value)}</strong>
+            </li>
+          ))}
+        </ol>
+        <p>
+          The Explorer uses the later ONS total for headline spending, but its detailed breakdown
+          comes from Treasury and still sums to the earlier estimate. Rather than guessing which
+          services changed, we keep the published detail and show the {money(-change.value)} gap
+          under{" "}
+          <a href="#/spending?node=revision&open=revision">
+            <strong>Reconciliation → Release difference</strong>
+          </a>
+          . This tells us how the estimate moved as more information arrived, not that a service was
+          cut.
+        </p>
+        <details>
+          <summary>See how the revision splits by sector</summary>
+          <p className="mt-3 text-sm text-slate-600">
+            They show which parts of the public sector account for the revised estimate, not which
+            individual programmes changed.
+          </p>
+          <div className="mt-3 text-sm tabular-nums">
+            {change.children.map((item) => (
+              <div key={item.id} className="flex justify-between gap-3 py-1">
+                <span>{item.name}</span>
+                <strong>
+                  {item.value > 0 ? "+" : ""}
+                  {money(item.value)}
+                </strong>
+              </div>
+            ))}
+            <div className="mt-1 flex justify-between gap-3 pt-1 font-semibold">
+              <span>Total</span>
+              <strong className="border-t border-slate-200 pt-1">{money(change.value)}</strong>
+            </div>
+          </div>
+        </details>
+      </section>
+      <section>
+        <h2>Where is there uncertainty?</h2>
+        <h3 className="mb-1 font-semibold">Estimated regional spending</h3>
+        <p>Treasury sometimes estimates how much each region benefits from a shared service.</p>
+        <p>
+          Imagine a London hospital spends £100m. If London residents receive 80% of the benefit and
+          South East residents receive the rest, Treasury might allocate £80m to London and £20m to
+          the South East. The split is an estimate even when the total is known.
+        </p>
+        <p>
+          <a href="#/spending?by=Geography">Explore spending by geography →</a>
+        </p>
+        <h3 className="mt-7 mb-1 font-semibold">Unresolved differences</h3>
+        <p>Sometimes two sources still disagree after we account for known differences.</p>
+        <p>
+          For 2025–26, the ONS reported <strong>{millions(goodsGap)} more</strong> in central
+          government spending on goods and services than departmental accounts showed after Treasury
+          adjustments. We haven’t been able to explain that gap.
+        </p>
+        <button
+          type="button"
+          className="mt-2 -ml-1.5 text-teal-800 underline decoration-current/40 underline-offset-4"
+          onClick={showReconciliation}
         >
-          Total spending <strong className="text-base sm:text-xl">{money(total)}</strong>
-        </a>
-        <figcaption className="mt-4 text-slate-600">
-          Receipts + net borrowing = total spending. Select a figure to see its workbook cell.
-        </figcaption>
-      </figure>
-
-      <h2>How do the figures add up?</h2>
-      <p>
-        We add each entry once and keep its sign. For example,
-        <a href={seriesLink("spending", "-MF6Q")}> public service pension contributions</a> reduce
-        the cost of paying benefits. Each group already includes its deductions.
-      </p>
-      <p>
-        We check receipts and spending against the published totals and verify that borrowing covers
-        the difference. The checks use whole pounds before display formatting.
-      </p>
-
-      <Bridge />
-      <ServiceHistory />
-      <p>
-        Read the signed figures for exact amounts. The diagram gives small flows a minimum visible
-        width and fits each split to its net parent. Deductions can make the positive components
-        larger than the parent. A connection through the centre does not earmark a tax for a
-        particular service.
-      </p>
-      <h2>Where do the figures come from?</h2>
-      <p>
-        <a href="#/sources">Browse all sources</a> for publication dates, original files and the
-        records used here.
-      </p>
-      <p>
-        The Office for National Statistics (ONS) published the{" "}
-        <a href={workbookUrl}>source workbook</a> on {published} with its{" "}
-        <a href={metadata.bulletin}>Public sector finances bulletin</a>. Later releases may revise
-        these figures.
-      </p>
-
-      <h2>How can I reproduce the figures?</h2>
-      <p>
-        Follow the{" "}
-        <a href="https://github.com/Light2Dark/uk-public-finances#build-the-datasets">
-          repository setup instructions
-        </a>{" "}
-        and run{" "}
-        <code className="rounded bg-slate-100 px-1.5 py-1 text-sm whitespace-nowrap">
-          uv run finances run
-        </code>
-        . The{" "}
-        <a href="https://github.com/Light2Dark/uk-public-finances/blob/HEAD/docs/methodology.md">
-          technical methodology
-        </a>{" "}
-        explains source versions, rounding and checks across datasets.
-      </p>
+          See the reconciliation for {publishedOn(editions.ons_september)} ↓
+        </button>
+      </section>
+      <section>
+        <h2>Check our work</h2>
+        <p>
+          Open <a href={explorer}>State Pension in the Explorer</a>. Under <strong>Source</strong>,
+          choose <strong>View contributing records</strong>. Compare the sum above the rows with the
+          figure in the diagram. The diagram rounds the amount for display.
+        </p>
+        <p>
+          You can also <a href="#/sources">browse all sources</a>, download the files or follow the{" "}
+          <a href="https://github.com/Light2Dark/uk-public-finances#build-the-datasets">
+            instructions for rebuilding the data
+          </a>
+          .
+        </p>
+      </section>
+      <section>
+        <h2>Technical reference</h2>
+        <details>
+          <summary>Accounting definitions</summary>
+          <p>
+            The ONS <a href={sourceUrl("PSA6H_3!C" + (localRow + 1))}>local government account</a>{" "}
+            shows {localBillions(gross.expenditure)} in spending and {localBillions(gross.revenue)}{" "}
+            in revenue. After transfers between public bodies are removed,{" "}
+            <a href="#/spending?scope=Local+government">
+              local government spending in the Explorer
+            </a>{" "}
+            is {localBillions(local.total / 1e6)}. Net borrowing stays at{" "}
+            {localBillions(gross.borrowing)} in both accounts.
+          </p>
+          <p>
+            For public corporations, funded pension schemes and the Bank of England, we subtract net
+            borrowing from expenditure to work out receipts. We check that receipts plus borrowing
+            equal expenditure before rounding to display the figures.
+          </p>
+        </details>
+        <details>
+          <summary>How spending is classified</summary>
+          <p>
+            The function, department, geography and current or capital views use the same{" "}
+            <a href="#/sources/cra">Treasury service records</a>. The economic category view uses{" "}
+            <a href={sheetLink("tes", "Table_10")}>Table 10</a>. The two sources can give different
+            totals for services.
+          </p>
+          <p>
+            We show any difference between the sum of the records and the published total as a
+            residual. We then apply Treasury’s accounting adjustments once to reach total managed
+            expenditure.
+          </p>
+          <p>
+            Small flows have a minimum width in the diagram. Use the signed amounts to compare them,
+            including deductions such as{" "}
+            <a href={sourceUrl("PSA6E_2!F63")}>pension contributions</a>. The diagram does not trace
+            individual taxes to specific services.
+          </p>
+        </details>
+        <details ref={reconciliation}>
+          <summary>Central government reconciliation</summary>
+          <Bridge />
+        </details>
+        <details>
+          <summary>Historical comparisons</summary>
+          <ServiceHistory />
+        </details>
+        <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <a href="https://github.com/Light2Dark/uk-public-finances/blob/HEAD/docs/methodology.md">
+            Technical methodology ↗
+          </a>
+          <a href="https://github.com/Light2Dark/uk-public-finances/blob/HEAD/docs/uk-research.md">
+            Investigation notes ↗
+          </a>
+        </p>
+      </section>
     </article>
   );
 }

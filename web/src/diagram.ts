@@ -16,7 +16,7 @@ export const classifications = [
 ] as const;
 export type Scope = (typeof scopes)[number];
 export type Classification = (typeof classifications)[number];
-const cra = "Treasury CRA · " + publishedOn(editions.cra);
+const cra = "HM Treasury · Country and Regional Analysis · " + publishedOn(editions.cra);
 const pss = "Treasury PSS · " + publishedOn(editions.tes) + " · Table 10";
 function line(
   id: string,
@@ -165,7 +165,7 @@ function reconcile(items: Item[], adjustment: number, source: string, dataset: "
         {
           ...line(
             "rounding",
-            "Published residual",
+            "Residual",
             residual,
             "Published services less the sum of displayed source records.",
             source,
@@ -270,8 +270,11 @@ function branches(dimensions: string[], data = services, prefix = "cra") {
           id,
           name,
           amount,
-          dimensions[depth] +
-            " · Treasury expenditure on services. Regional allocations include estimates.",
+          label === "TES_CUR"
+            ? "Day-to-day spending, such as paying staff, buying supplies and carrying out routine repairs."
+            : label === "TES_CAP"
+              ? "Investment in long-lasting assets, such as building schools, buying hospital equipment or upgrading roads."
+              : "",
           cra,
           branch(records, depth + 1, id),
         );

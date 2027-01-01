@@ -26,13 +26,17 @@ export function Bridge() {
   const absolute = bridge.reduce((total, row) => total + Math.abs(difference(row)), 0);
 
   return (
-    <section className="my-8">
-      <h2 className="text-xl font-semibold">Central government reconciliation</h2>
-      <p className="my-3 max-w-3xl text-sm">
-        This compares seven groups of mapped OSCAR budgets with ONS accounts. It does not cover all
-        spending or establish that the accounting boundaries match. The remaining amount is ONS less
-        OSCAR and the Treasury adjustment. Table 8 rounds to £100m. These adjustments cannot be
-        allocated to individual functions.
+    <div>
+      <p className="mb-3 text-sm">
+        We compare seven categories of departmental spending recorded in OSCAR with the ONS
+        accounts. They cover part of central government spending, and the two sources may include
+        different activities.
+      </p>
+      <p className="text-sm">
+        The unresolved difference is the ONS figure minus the OSCAR amount and Treasury’s Table 8
+        adjustment. Treasury rounds these adjustments to the nearest £100m. Rounding could explain a
+        small gap, but it cannot confirm a match. We cannot assign these adjustments to individual
+        functions.
       </p>
       <div className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm">
         <div className="flex items-center gap-2">
@@ -54,7 +58,7 @@ export function Bridge() {
       </div>
       <p className="text-sm">
         Both editions cover April 2025 to March 2026. The earlier edition matches Treasury’s
-        national spending total. Changing this comparison leaves the Sankey on the later edition.
+        national spending total. Changing this comparison leaves the Explorer on the later edition.
       </p>
       <label className="mt-4 flex items-center gap-2 text-sm font-medium">
         <input
@@ -85,7 +89,7 @@ export function Bridge() {
         <table className="w-full text-right text-sm tabular-nums">
           <thead>
             <tr>
-              {["Category / ONS series", "OSCAR", "Table 8", "ONS", "Remaining"].map((x) => (
+              {["Category / ONS series", "OSCAR", "Table 8", "ONS", "Unresolved"].map((x) => (
                 <th className="p-2 first:text-left" key={x}>
                   {x}
                 </th>
@@ -115,7 +119,7 @@ export function Bridge() {
                   </div>
                 </td>
                 {[base(r), r.adjustment, r[edition], difference(r)].map((v, i) => (
-                  <td key={i} className="p-2 whitespace-nowrap" title={exact(v)}>
+                  <td key={i} className="p-2 whitespace-nowrap last:font-semibold" title={exact(v)}>
                     {i === 0 ? (
                       <a
                         className="underline"
@@ -182,10 +186,11 @@ export function Bridge() {
           Capital formation · estimated coverage
         </summary>
         <p className="my-3">
-          This separate estimate uses the December ONS publication regardless of the ONS edition
-          selected above. It assumes all missing defence operations and intelligence capital
-          qualifies before replacing budget inventories and valuables. The published budgets do not
-          establish that split. This estimate leaves the table and Sankey unchanged.
+          This estimate always uses the ONS figures published on {publishedOn(editions.ons)}. It
+          assumes all missing capital spending on defence operations and intelligence qualifies as
+          capital formation, then replaces the budget figures for inventories and valuables. The
+          published budgets do not confirm that assumption. The estimate leaves the table and
+          Explorer unchanged.
         </p>
         <dl className="divide-y divide-slate-200 tabular-nums">
           {capitalSteps.map((step) => (
@@ -223,6 +228,6 @@ export function Bridge() {
       <a className="text-sm text-teal-700 underline" href={sheetLink("november", "Table_8_(b)")}>
         Treasury budget tables · {publishedOn(editions.november)}
       </a>
-    </section>
+    </div>
   );
 }

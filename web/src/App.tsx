@@ -13,7 +13,7 @@ import {
 import { Dropdown } from "./Dropdown";
 import { Flow } from "./flow/Flow";
 import { Inspector } from "./Inspector";
-import { LogoMark } from "./Logo";
+import { GitHubMark, LogoMark } from "./Logo";
 import { readLocation, resolveView } from "./navigation";
 import { AccountSearch } from "./search/AccountSearch";
 import { Statement } from "./Statement";
@@ -109,12 +109,22 @@ export function App() {
             aria-current={methodology ? "page" : undefined}
             className="underline-offset-8 aria-[current=page]:text-teal-700 aria-[current=page]:underline"
           >
-            Methodology
+            How it works
           </a>
         </nav>
         <div className="ml-auto flex items-center gap-3 text-sm">
           April 2025 – March 2026
           <ThemeToggle />
+          <a
+            href="https://github.com/Light2Dark/uk-public-finances"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="View source on GitHub"
+            title="View source on GitHub"
+            className="inline-flex rounded-md p-1.5 hover:bg-slate-100 hover:text-teal-800"
+          >
+            <GitHubMark className="h-4 w-4" />
+          </a>
         </div>
       </header>
       {sources && (
@@ -128,7 +138,7 @@ export function App() {
         </Suspense>
       )}
       {methodology && (
-        <Suspense fallback={<p>Loading methodology…</p>}>
+        <Suspense fallback={<p>Loading the guide…</p>}>
           <Methodology />
         </Suspense>
       )}

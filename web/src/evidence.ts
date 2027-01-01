@@ -22,18 +22,29 @@ export function recordLink(route: Route) {
   }
   return "#/sources/cra?" + query.toString();
 }
-type Evidence = { method: string; links: { label: string; url: string }[] };
+type Evidence = {
+  provenance: "Published" | "Calculated";
+  method: string;
+  links: { label: string; url: string }[];
+};
 export function evidence(route: Route): Evidence {
   const { item } = route;
-  const single = (method: string, label: string, url: string) => ({
+  const single = (
+    provenance: Evidence["provenance"],
+    label: string,
+    url: string,
+    method: string = provenance,
+  ) => ({
+    provenance,
     method,
     links: [{ label, url }],
   });
   if (item.dimension) {
     return single(
-      "Sum of signed 2025–26 records in column S, multiplied by £1,000.",
+      "Calculated",
       "View contributing records",
       recordLink(route),
+      "Sum of signed 2025–26 records in column S, multiplied by £1,000.",
     );
   }
   if (item.cell) {
@@ -41,12 +52,14 @@ export function evidence(route: Route): Evidence {
   }
   if (item.inputs) {
     return {
+      provenance: "Calculated",
       method: item.description,
       links: item.inputs.map((cell) => ({ label: cell, url: sheetLink("ons", cell) })),
     };
   }
   if (item.revision) {
     return {
+      provenance: "Calculated",
       method: "Later estimate less earlier estimate",
       links: [
         { label: "November", url: sheetLink("ons", item.revision.cell) },
@@ -68,9 +81,10 @@ export function evidence(route: Route): Evidence {
         ? "A.1a!F28"
         : "A.1a!F29";
     const result = single(
-      residual ? item.description : "Published adjustment",
+      residual ? "Calculated" : "Published",
       ref,
       sheetLink(tes ? "tes" : "regions", ref),
+      residual ? item.description : "Published adjustment",
     );
     if (residual) {
       result.links.push({
@@ -80,5 +94,5 @@ export function evidence(route: Route): Evidence {
     }
     return result;
   }
-  return { method: "Sum of the signed components above.", links: [] };
+  return { provenance: "Calculated", method: "Sum of the signed components above.", links: [] };
 }

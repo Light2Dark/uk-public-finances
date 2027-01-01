@@ -6,12 +6,14 @@ const millions = (value: number) =>
 
 export function ServiceHistory() {
   return (
-    <section className="my-8">
-      <h2 className="text-xl font-semibold">Comparing service spending across five years</h2>
-      <p className="my-3 text-sm">
-        Each gap is OSCAR current spending less Treasury’s regional figure for the same organisation
-        and subfunction. These estimates leave the published figures and Sankey unchanged. All
-        amounts are in £ millions.
+    <div>
+      <p className="mb-3 text-sm">
+        From 2021–22 to 2025–26, we compare current spending in OSCAR with Treasury’s regional
+        figures for the same organisation and subfunction. All amounts are in millions of pounds.
+      </p>
+      <p className="text-sm">
+        The gap is the OSCAR amount minus the regional figure. Adding the signed adjustment gives
+        the unresolved difference. These tests leave the Explorer totals unchanged.
       </p>
       {(["ESC066", "HOF034"] as const).map((org) => (
         <details key={org} className="my-3 rounded-lg border border-slate-300 p-4 text-sm">
@@ -29,7 +31,7 @@ export function ServiceHistory() {
             <table className="w-full text-right whitespace-nowrap tabular-nums">
               <thead>
                 <tr>
-                  {["Year", "OSCAR", "Regional", "Gap", "Adjustment", "Remaining"].map((title) => (
+                  {["Year", "OSCAR", "Regional", "Gap", "Adjustment", "Unresolved"].map((title) => (
                     <th className="p-1 first:text-left" key={title}>
                       {title}
                     </th>
@@ -47,7 +49,7 @@ export function ServiceHistory() {
                         <th className="p-1 text-left">{item.year}</th>
                         {[item.oscar, item.cra, gap, adjustment, gap + adjustment].map(
                           (value, i) => (
-                            <td className="p-1" key={i}>
+                            <td className="p-1 last:font-semibold" key={i}>
                               {millions(value)}
                             </td>
                           ),
@@ -107,6 +109,6 @@ export function ServiceHistory() {
           </details>
         </details>
       ))}
-    </section>
+    </div>
   );
 }

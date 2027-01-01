@@ -161,3 +161,34 @@ dd {
 .methodology a {
   @apply underline decoration-current/40 underline-offset-4 hover:decoration-current;
 }
+
+.methodology > section {
+  @apply mt-12;
+}
+.methodology > section:first-child {
+  @apply mt-0;
+}
+.methodology > section > h2 {
+  @apply mb-4 font-brand text-2xl sm:text-3xl;
+}
+.methodology > section > details {
+  @apply border-b border-slate-200 pb-4;
+}
+.methodology > section > details > summary {
+  @apply cursor-pointer pt-4 font-medium text-teal-800;
+}
+.methodology > section > details[open] > summary {
+  @apply mb-3;
+}
+.theme-light-image {
+  display: block;
+}
+.theme-dark-image {
+  display: none;
+}
+:root[data-theme="dark"] .theme-light-image {
+  display: none;
+}
+:root[data-theme="dark"] .theme-dark-image {
+  display: block;
+}

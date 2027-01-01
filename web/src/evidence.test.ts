@@ -112,3 +112,25 @@ test("Treasury links resolve to the published parent adjustments and individual 
     }
   }
 });
+test("the guide's Treasury cell contributes to the State Pension branch", () => {
+  const route = diagram("Public sector", "Function").routes.find(
+    (r) => r.item.programmeCode === "S032A044",
+  );
+  if (!route) {
+    throw Error("Missing State Pension");
+  }
+  const data = load("cra", craSheet);
+  const query = new URLSearchParams(recordLink(route).split("?")[1]);
+  const records = filterRows(data, query, "cra", craSheet);
+  expect(Number(data[10955]?.[18])).toBe(21248579);
+  expect(records.some(({ row }) => row === data[10955])).toBe(true);
+  expect(records.reduce((sum, { row }) => sum + Number(row[18]) * 1000, 0)).toBe(route.item.value);
+});
+
+test("reconciliation distinguishes published adjustments from calculated differences", () => {
+  const routes = diagram("Public sector", "Function").routes;
+  const provenance = new Map(routes.map((route) => [route.item.id, evidence(route).provenance]));
+  expect(provenance.get("adjustments")).toBe("Published");
+  expect(provenance.get("rounding")).toBe("Calculated");
+  expect(provenance.get("bridge")).toBe("Calculated");
+});
