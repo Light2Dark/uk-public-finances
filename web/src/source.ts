@@ -1,3 +1,4 @@
+import { parseCell } from "./columns";
 import metadata from "./workbook-data/metadata.json";
 
 export const workbookUrl = "#/workbook/ons-" + metadata.release;
@@ -18,7 +19,7 @@ export function resolveSource(hash: string, sheets: readonly string[]) {
   const [path, params] = hash.split("?");
   const sheet = sheets.find((name) => path === workbookUrl + "/" + encodeURIComponent(name));
   const cell = new URLSearchParams(params).get("cell")?.toUpperCase() ?? "A1";
-  if (!sheet || !/^[A-Z][1-9]\d*$/.test(cell)) {
+  if (!sheet || !parseCell(cell)) {
     return null;
   }
   return { sheet, cell };

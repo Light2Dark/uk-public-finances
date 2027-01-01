@@ -15,6 +15,10 @@ def test_manifest_cache_invalidates_wrong_version_and_missing_sheets(
     (tmp_path / "0.bin").write_bytes(b"sheet")
     manifest.write_text(json.dumps(["Legacy"]))
     assert load_manifest(tmp_path, manifest) is None
+    manifest.write_text(
+        json.dumps({"version": MANIFEST_VERSION + 1, "sheets": ["Legacy"]})
+    )
+    assert load_manifest(tmp_path, manifest) is None
 
     write_manifest(tmp_path, manifest, ["Current"])
     payload = json.loads(manifest.read_text())

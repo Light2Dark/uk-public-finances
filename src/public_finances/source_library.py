@@ -112,7 +112,7 @@ def export() -> None:
                         gzip.compress(data, compresslevel=3)
                     )
                     names.append(name)
-            write_manifest(directory, manifest, names)
+        write_manifest(directory, manifest, names)
         library[key] = {
             "date": source.publication_date,
             "release": source.release,

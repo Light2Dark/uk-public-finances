@@ -32,7 +32,8 @@ def build(raw: Path, output: Path) -> None:
         tempfile.TemporaryDirectory(dir=output.parent) as directory,
         duckdb.connect() as db,
     ):
-        db.execute(f"SET file_search_path = '{paths.ROOT.as_posix()}'")
+        root = paths.ROOT.as_posix().replace("'", "''")
+        db.execute(f"SET file_search_path = '{root}'")
         stage = Path(directory)
         snapshot = stage / "ons.csv"
         extract(raw / "ons.xlsx", snapshot)

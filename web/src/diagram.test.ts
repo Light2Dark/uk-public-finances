@@ -96,4 +96,6 @@ test("release difference traces each sector to both ONS editions", () => {
 test("programme labels retain acronyms and possessives", () => {
   expect(programmeTitle("S032A037-CARER'S ALLOWANCE")).toBe("Carer's Allowance");
   expect(programmeTitle("S007A001-SIA")).toBe("SIA");
+  expect(programmeTitle("S013A045-ACAS")).toBe("ACAS");
+  expect(programmeTitle("S905A001-UKAEA SUPERANNUATION FUNDS")).toBe("UKAEA Superannuation Funds");
 });
