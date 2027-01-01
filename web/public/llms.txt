@@ -1,0 +1,38 @@
+# UK Public Finances
+
+> An independent explorer of UK government receipts, borrowing and spending for 1 April 2025 to 31 March 2026. Treat each figure as a claim to check. The accounts cannot trace an individual tax payment to a particular service.
+
+## How to check a claim
+
+1. State the question, figure, period, sector and classification. Check whether the selected measure answers the question. Spending on education across government differs from spending by the Department for Education.
+2. Reproduce the figure from signed records. Show the calculation, filters and unit conversions. Identify which values were published, calculated, reconstructed or assumed.
+3. Check the original publication independently. Cite the publisher, edition, table and cell or programme code. A match between the site and its own extract establishes reproducibility only.
+4. Report the difference in pounds. Test whether revisions, coverage, accounting basis or rounding explain it. Flag any remaining discrepancy and say which evidence you could not access. Challenge the site's interpretation when the evidence warrants it.
+
+## Project evidence
+
+- [ONS extract (CSV)](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/ons_2025_26.csv) — match series and source_cell to amount_gbp. For example, trace public sector net borrowing excluding public sector banks to REC1!B64.
+- [Archived November 2026 Appendix A (XLSX)](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sources/archive/ons-2026-11.xlsx) — use this edition to reproduce the extract. The live ONS download changes.
+- [Source registry (TOML)](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sources/2025-26.toml) — edition details, download URLs and checksums.
+- [Methodology](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/methodology.md) — accounting identities, evidence categories and rounding tolerances.
+- [Dataset guide](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/datasets.md) — report selection, filters and worked queries.
+- [Research notes](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/uk-research.md) — mapping decisions and unresolved comparisons.
+- [Build instructions and source code](https://github.com/Light2Dark/uk-public-finances) — run `uv run finances run` from the repository root to regenerate reports and inspect `data/uk/2025-26/quality.md`.
+
+## Official sources by question
+
+- [ONS Public Sector Finances, Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110) — receipts, spending, borrowing and debt. Match the sector boundary and release before comparing totals.
+- [Treasury Country and Regional Analysis](https://www.gov.uk/government/statistics/country-and-regional-analysis-2026) — where spending is attributed. Count each programme segment once. Include non-identifiable spending in UK totals.
+- [Treasury OSCAR](https://www.gov.uk/government/publications/oscar-annual-release-november-2026) — departmental outturn. Check budget mappings, transfers and non-budget entries before summing.
+- [Treasury Public Expenditure Statistical Analyses](https://www.gov.uk/government/statistics/public-expenditure-statistical-analyses-2026) and [November Public Spending Statistics](https://www.gov.uk/government/statistics/public-spending-statistics-release-november-2026) — budget controls and adjustments. Check for revisions between releases.
+- [HMRC receipts](https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk) — cash collections can differ from accrued tax revenue. Exclude overlapping detail when summing tax rows.
+- [DWP benefit expenditure](https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026) — Autumn 2026 Table 1a. Check which benefits DWP covers and exclude subtotal rows when adding components.
+- [Defence annual accounts](https://assets.publishing.service.gov.uk/media/6a5740ec2f6185941a9a650a/Ministry_of_Defence_annual_report_and_accounts_2025_to_2026.pdf#page=147) — statements 1.1 and 1.2 supply operations costs for the Defence reconstruction.
+- [Scottish fiscal framework outturn](https://www.gov.scot/publications/fiscal-framework-outturn-report-2026/pages/10/) — Table 19 supplies provisional reserve additions for a hypothetical scenario. Keep these outside the baseline.
+
+## Accounting limits
+
+- Within a consistent scope, receipts plus net borrowing equals spending. Receipts inferred from this identity cannot independently confirm it. Debt is a balance at a date. Borrowing is a flow over a period.
+- Consolidation removes internal transfers. Use a consolidated total or its components once. Departmental, functional and regional views overlap. Adding them together double counts spending.
+- Preserve negative offsets and distinguish missing values from zero. Each independently rounded £m observation can contribute up to £500,000 of rounding error.
+- The intelligence reconstruction uses published aggregates. Agreement with those same controls provides no independent evidence.
