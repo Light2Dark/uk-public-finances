@@ -177,6 +177,9 @@ export default function Methodology() {
           sources to understand the United Kingdom’s public finances better. It is a non-partisan
           website.
         </p>
+      </section>
+      <section>
+        <h2>Who made this?</h2>
         <p>
           My name is{" "}
           <a
@@ -191,7 +194,7 @@ export default function Methodology() {
         </p>
       </section>
       <section>
-        <h2>What are the sources of data?</h2>
+        <h2>Where does the data come from?</h2>
         <p>
           The <a href="#/sources/ons">Office for National Statistics</a> provides headline receipts,
           spending and borrowing. <a href="#/sources/cra">HM Treasury</a> provides spending by
