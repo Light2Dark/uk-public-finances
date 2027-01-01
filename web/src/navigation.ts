@@ -3,9 +3,7 @@ import { classifications, scopes, regroup, type Diagram } from "./diagram";
 
 export function readLocation(hash: string) {
   const params = new URLSearchParams(hash.startsWith("#/spending?") ? hash.slice(11) : "");
-  const scope =
-    scopes.find((x) => x === params.get("scope")) ??
-    (hash === "#/" ? "Central government" : "Public sector");
+  const scope = scopes.find((x) => x === params.get("scope")) ?? "Public sector";
   const by = classifications.find((x) => x === params.get("by")) ?? "Function";
   return { scope, by, params };
 }

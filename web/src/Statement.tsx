@@ -36,6 +36,10 @@ export function Statement({ model }: { model: Diagram }) {
   });
   function amount(value: number) {
     const digits = format.format(Math.abs(value) / unit);
+    if (value !== 0 && Number(digits.replace(/,/g, "")) === 0) {
+      const smallest = unit === 1 ? "1" : "0.001";
+      return value < 0 ? ">−" + smallest : "<" + smallest;
+    }
     return value < 0 ? "(" + digits + ")" : digits;
   }
   function toggle(item: Item) {

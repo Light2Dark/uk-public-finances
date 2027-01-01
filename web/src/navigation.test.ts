@@ -4,6 +4,12 @@ import { sum } from "./accounts";
 import { diagram, regroup } from "./diagram";
 import { readLocation, resolveView } from "./navigation";
 
+test("default entry points open the public sector view", () => {
+  for (const hash of ["", "#/", "#/spending"]) {
+    expect(readLocation(hash).scope).toBe("Public sector");
+  }
+});
+
 test("shared locations restore a focused two-level breakdown with the same signed totals", () => {
   const model = diagram("Public sector", "Function");
   const health = model.routes.find((r) => r.item.name === "Health");

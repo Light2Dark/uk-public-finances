@@ -40,6 +40,7 @@ if (!pension || !revision || !goods) {
   throw Error("Missing guide examples");
 }
 const goodsGap = reconcile(goods.base, goods.adjustment, goods.earlier);
+const goodsGapLater = reconcile(goods.base, goods.adjustment, goods.control);
 const millions = (amount: number) =>
   "£" + (amount / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 3 }) + "m";
 const example = pension;
@@ -364,7 +365,12 @@ export default function Methodology() {
           >
             reclassified to the private sector
           </a>{" "}
-          in June 2024.
+          with effect from 1 June 2024 (announced in August 2024).
+        </p>
+        <p>
+          The Explorer uses the ONS net presentation for local government, so the central grant
+          appears there as negative local spending rather than as a matching receipt. The same grant
+          still cancels when central and local accounts are combined.
         </p>
       </section>
       <section>
@@ -402,10 +408,11 @@ export default function Methodology() {
           ))}
         </ol>
         <p>
-          The Explorer uses the later ONS total for headline spending, but its detailed breakdown
-          comes from Treasury and still sums to the earlier estimate. Rather than guessing which
-          services changed, we keep the published detail and show the {money(-change.value)} gap
-          under{" "}
+          The Explorer uses the later ONS total for headline spending. The Function, Economic
+          category, Geography, Department and Current / capital views use Treasury detail that still
+          sums to the earlier estimate; the Sector view uses the later ONS sector figures directly.
+          Rather than guessing which services changed, in the views that reconcile to Treasury we
+          keep the published detail and show the {money(-change.value)} gap under{" "}
           <a href="#/spending?node=revision&open=revision">
             <strong>Reconciliation → Release difference</strong>
           </a>
@@ -450,9 +457,11 @@ export default function Methodology() {
         <h3 className="mt-7 mb-1 font-semibold">Unresolved differences</h3>
         <p>Sometimes two sources still disagree after we account for known differences.</p>
         <p>
-          For 2025–26, the ONS reported <strong>{millions(goodsGap)} more</strong> in central
-          government spending on goods and services than departmental accounts showed after Treasury
-          adjustments. We haven’t been able to explain that gap.
+          For 2025–26, in its 21 October 2026 edition the ONS reported{" "}
+          <strong>{millions(goodsGap)} more</strong> in central government spending on goods and
+          services than departmental accounts showed after Treasury adjustments. Its 22 December
+          edition reduced that gap to {millions(goodsGapLater)}. We haven’t been able to explain the
+          remaining difference.
         </p>
         <button
           type="button"
