@@ -256,7 +256,7 @@ export function Flow({ model, focus, open, route, choose, reset }: Props) {
             <rect x="-70" y="-140" width="140" height="280" fill="#354762" />
             {focus && (
               <foreignObject x="-65" y="-125" width="130" height="110">
-                <div className="flex h-full items-end justify-center text-center text-sm leading-tight font-semibold text-white">
+                <div className="flex h-full items-end justify-center text-center text-sm leading-tight font-semibold text-[#fff]">
                   {focus.name}
                 </div>
               </foreignObject>
