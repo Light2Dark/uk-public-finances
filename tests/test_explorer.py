@@ -7,9 +7,8 @@ from openpyxl import load_workbook
 
 from public_finances import explorer
 
-pytestmark = pytest.mark.data
 
-
+@pytest.mark.data
 def test_browser_snapshots_match_rebuilt_sources(
     results: duckdb.DuckDBPyConnection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -42,6 +41,7 @@ def test_browser_snapshots_match_rebuilt_sources(
         ), name
 
 
+@pytest.mark.data
 def test_geographic_spending_against_chapter_a(
     results: duckdb.DuckDBPyConnection,
 ) -> None:
@@ -92,6 +92,7 @@ def test_treasury_adjustment_components() -> None:
         )
 
 
+@pytest.mark.data
 def test_service_comparison_keeps_unmatched_sources(
     results: duckdb.DuckDBPyConnection,
 ) -> None:
@@ -106,6 +107,7 @@ def test_service_comparison_keeps_unmatched_sources(
     """).fetchall() == [(36, 29, 0)]
 
 
+@pytest.mark.data
 def test_service_history(results: duckdb.DuckDBPyConnection) -> None:
     history = json.loads((explorer.TARGET / "service-history.json").read_text())
     residuals = {}

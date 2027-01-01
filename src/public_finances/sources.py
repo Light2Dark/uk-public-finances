@@ -61,9 +61,11 @@ def download(url: str) -> bytes:
             with urlopen(request, timeout=60) as response:
                 return response.read()
         except HTTPError as error:
-            if attempt == ATTEMPTS - 1 or (error.code < 500 and error.code != 429):
+            if attempt == ATTEMPTS - 1 or (
+                error.code < 500 and error.code not in (408, 429)
+            ):
                 raise
-        except URLError:
+        except URLError, TimeoutError:
             if attempt == ATTEMPTS - 1:
                 raise
         time.sleep(2**attempt)
@@ -91,7 +93,7 @@ def fetch(raw: Path) -> None:
         else:
             try:
                 content = download(source.url)
-            except (HTTPError, URLError) as error:
+            except (HTTPError, URLError, TimeoutError) as error:
                 raise RuntimeError(
                     f"Failed to fetch source {name!r} from {source.url}: {error}"
                 ) from error
