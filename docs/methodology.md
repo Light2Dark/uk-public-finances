@@ -21,7 +21,8 @@ The [dataset guide](datasets.md) explains how to query each report. For tables t
 
 - **Observed** figures come directly from a publication.
 - **Derived** figures come from calculations. For example, sector receipts equal spending less borrowing.
-- **Reconstructed** figures combine records. Defence includes separately published operations. The three intelligence amounts use official aggregates, so they cannot independently verify those totals.
+- **Reconstructed** figures combine records. Defence includes separately published operations.
+- **Published aggregates** (`published_aggregate`) include the three intelligence amounts. They come directly from Treasury totals and cannot independently verify them.
 
 An unresolved difference describes the comparison. It can occur with any type of evidence. Hypothetical scenarios stay outside the baseline accounts.
 

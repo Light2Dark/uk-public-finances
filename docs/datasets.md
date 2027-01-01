@@ -7,7 +7,7 @@
 | Question | Report | How to use it |
 |---|---|---|
 | How much came in, and how much did government borrow? | [Central, local and sector accounts](#receipts-and-spending) | Choose one scope. The public sector total already includes central and local government. |
-| How closely do departments match Treasury totals? | [Reconciliation](#inspect-results), [bridge](#comparing-releases) and [supplemented](#supplemented-november-comparison) | Compare the same budget and publication edition. |
+| How closely do departments match Treasury totals? | [Reconciliation](#inspect-results), [bridge](#comparing-releases) and [supplemented](#supplemented-november-comparison) | Match the budget category. Use the bridge to separate July-to-November revisions from differences that remain in November. |
 | Where did spending go? | `programme_summary` → `programmes` → `regional_spending` | Filter by function and subfunction, then use segment_code for the underlying country and regional estimates. Include non-identifiable rows for UK totals. |
 | What did departments buy? | `programme_costs` | Departmental budget records (OSCAR) by segment, economic category and account. Include offsets. These codes have no assumed one-to-one link to CRA programmes. |
 | Which benefits were paid? | `benefits` | [DWP Table 1a](https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026), nominal outturn. Exclude is_total. A zero for Child Benefit reflects DWP coverage. Blank outturn rows remain present with null amounts. |

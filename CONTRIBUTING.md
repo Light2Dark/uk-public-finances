@@ -40,7 +40,7 @@ Review `data/uk/2025-26/quality.md`. Keep published totals independent of the ca
 
 ### Add or update a source
 
-Record the publisher, licence, edition, units, URL and checksum in the [source registry](sources/2025-26.toml) and update the [attribution](DATA-LICENSE.md). Follow the [edition checks](docs/methodology.md#reproduction-and-changes) before changing a parser.
+Enter `release`, `publication_date`, `url` and `sha256` in the [source registry](sources/2025-26.toml). Document the publisher and licence in [data attribution](DATA-LICENSE.md) and the units in the [dataset guide](docs/datasets.md). Follow the [edition checks](docs/methodology.md#reproduction-and-changes) before changing a parser.
 
 ## Submit a pull request
 

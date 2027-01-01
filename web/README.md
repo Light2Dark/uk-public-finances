@@ -25,7 +25,7 @@ uv run python -m public_finances.service_history
 (cd web && pnpm exec vp fmt src/spending/*.json)
 ```
 
-Review and commit the updated [snapshots](src/spending/). Each snapshot stores dimension dictionaries. Each row contains dimension indices, the workbook row and signed pounds. The exporter omits zero amounts.
+Review and commit the updated [snapshots](src/spending/). The files `services.txt`, `budgets.txt` and `transactions.txt` store dimension dictionaries and rows. Each row contains dimension indices, the workbook row and signed pounds. The exporter omits zero amounts.
 
 The diagram uses regional records to group spending. See the [classification research](../docs/research.md#connecting-function-and-economic-category) for limits on the seven-group comparison.
 

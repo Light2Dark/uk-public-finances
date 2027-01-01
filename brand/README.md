@@ -1,6 +1,6 @@
 # Brand
 
-The £ mark uses the explorer’s flow colours. Teal represents funding and amber represents spending.
+The £ mark uses the explorer’s flow colours. The explorer uses teal for funding, amber for borrowing and purple for spending.
 
 ## Files
 
@@ -14,7 +14,7 @@ The £ mark uses the explorer’s flow colours. Teal represents funding and ambe
 | `favicon.svg` | Navy tile used as the site favicon |
 | `png/` | Raster exports: mark (512, 1024), lockups (1600 wide), favicon (32), app icon (180) |
 
-The header pairs `logo-mark.svg` with Source Serif 4 SemiBold (600) from [the site assets](../web/src/assets/). The standalone SVGs use outlined text and need no installed fonts.
+The header pairs the inline [`LogoMark` component](../web/src/Logo.tsx) with Source Serif 4 SemiBold (600) from [the site assets](../web/src/assets/). The two horizontal lockups use outlined text and need no installed fonts.
 
 ## Palette
 
@@ -22,7 +22,7 @@ The header pairs `logo-mark.svg` with Source Serif 4 SemiBold (600) from [the si
 |---|---|---|
 | Ink | `#22364b` | Wordmark, monochrome mark, tile |
 | Teal | `#13928e` | Spine (funding) on light backgrounds |
-| Amber | `#cc8325` | Branching crossbar (spending) on light backgrounds |
+| Amber | `#cc8325` | Branching crossbar (borrowing) on light backgrounds |
 | Light teal | `#2bb5ae` | Spine on dark backgrounds |
 | Light amber | `#e5a44a` | Branching crossbar on dark backgrounds |
 | Paper | `#f8fafc` | Wordmark on dark backgrounds |
