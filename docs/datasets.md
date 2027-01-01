@@ -2,7 +2,7 @@
 
 ## Where to start for 2025–26
 
-Each report is available as CSV and Parquet in `data/uk/2025-26/`. Amounts are signed pounds. Choose one accounting view per question.
+Reports are available as Parquet in `data/uk/2025-26/`, with CSV exports for all except `oscar`, `classified`, `pesa` and `november`. Amounts are signed pounds. Choose one accounting view per question.
 
 | Question | Report | How to use it |
 |---|---|---|

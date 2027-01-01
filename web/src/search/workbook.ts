@@ -5,7 +5,7 @@ import { aliases, normalize } from "./search";
 const byCell = new Map(routes.map(({ item }) => [item.cell, item]));
 const pounds = new Intl.NumberFormat("en-GB");
 
-export const figures = rows.map((row) => {
+const figures = rows.map((row) => {
   const { source_cell: ref, series, label, flow, category } = row;
   if (!ref || !series || !label || !flow || !category || !row.amount_gbp) {
     throw new Error("Incomplete workbook record");

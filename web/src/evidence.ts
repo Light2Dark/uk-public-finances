@@ -22,7 +22,7 @@ export function recordLink(route: Route) {
   }
   return "#/sources/cra?" + query.toString();
 }
-export type Evidence = { method: string; links: { label: string; url: string }[] };
+type Evidence = { method: string; links: { label: string; url: string }[] };
 export function evidence(route: Route): Evidence {
   const { item } = route;
   const single = (method: string, label: string, url: string) => ({

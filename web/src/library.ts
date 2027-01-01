@@ -16,6 +16,11 @@ const cra = stats + "country-and-regional-analysis-2026";
 const pss = stats + "public-spending-statistics-release-november-2026";
 const treasury = "HM Treasury";
 const office = "Office for National Statistics";
+const archivedEntry = archive["../../sources/archive/" + metadata.archive];
+if (!archivedEntry) {
+  throw Error("Missing archived ONS workbook");
+}
+const archived: string = archivedEntry;
 function oscar(year: string): [string, string, string, string] {
   return [
     treasury,
@@ -114,7 +119,7 @@ export function dataset(id: Dataset) {
     publication,
     extract,
     year,
-    download: id === "ons" ? archive["../../sources/archive/" + metadata.archive] : record.url,
+    download: id === "ons" ? archived : record.url,
   };
 }
 export const datasets = Object.keys(catalogue)

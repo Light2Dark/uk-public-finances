@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { rows } from "../accounts";
-import { money } from "../accounts";
+import { money, rows } from "../accounts";
+import { Dropdown } from "../Dropdown";
 import { sheetLink } from "../library";
 import { workbookUrl } from "../source";
 import bridge from "./bridge.json";
@@ -35,19 +35,21 @@ export function Bridge() {
         allocated to individual functions.
       </p>
       <div className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <label>
+        <div className="flex items-center gap-2">
           ONS publication{" "}
-          <select
-            className="rounded border border-slate-300 bg-white p-2"
+          <Dropdown
+            ariaLabel="ONS publication"
             value={edition}
-            onChange={(e) => setEdition(e.target.value === "earlier" ? "earlier" : "control")}
-          >
-            <option value="earlier">
-              {publishedOn(editions.ons_september)} · Treasury baseline
-            </option>
-            <option value="control">{publishedOn(editions.ons)} · Later estimate</option>
-          </select>
-        </label>
+            onValueChange={(next) => setEdition(next === "earlier" ? "earlier" : "control")}
+            options={[
+              {
+                value: "earlier",
+                label: publishedOn(editions.ons_september) + " · Treasury baseline",
+              },
+              { value: "control", label: publishedOn(editions.ons) + " · Later estimate" },
+            ]}
+          />
+        </div>
         <a href={earlier ? sheetLink("ons_september") : workbookUrl}>Open ONS workbook</a>
       </div>
       <p className="text-sm">

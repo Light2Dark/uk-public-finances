@@ -84,9 +84,7 @@ export function ServiceHistory() {
                       "?org=" +
                       org +
                       "&sub=" +
-                      (org === "ESC066" ? "SUB040300" : "SUB030101") +
-                      "&year=" +
-                      item.year
+                      (org === "ESC066" ? "SUB040300" : "SUB030101")
                     }
                   >
                     Regional rows

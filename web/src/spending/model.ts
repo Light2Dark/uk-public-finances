@@ -1,9 +1,9 @@
-export interface Snapshot {
+interface Snapshot {
   fields: string[];
   labels: string[][];
   rows: number[][];
 }
-export type Selection = { field: number; code: number };
+type Selection = { field: number; code: number };
 export function decode(raw: string): Snapshot {
   const data: unknown = JSON.parse(raw);
   const strings = (v: unknown): v is string[] =>

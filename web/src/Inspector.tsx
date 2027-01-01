@@ -1,8 +1,8 @@
-import * as Select from "@radix-ui/react-select";
-import { ArrowLeft, Scan, Check, ChevronDown } from "lucide-react";
+import { ArrowLeft, Scan } from "lucide-react";
 
 import { money, type Route, type Item } from "./accounts";
 import { groupOptions, type Diagram } from "./diagram";
+import { Dropdown } from "./Dropdown";
 import { evidence } from "./evidence";
 import { sheetLink } from "./library";
 import { published, sourceUrl } from "./source";
@@ -106,43 +106,18 @@ export function Inspector({
       {options.length > 1 || (!groupedBy && available.length > 0) ? (
         <div className="mb-3 flex items-center justify-between gap-2 text-sm">
           <span>Breakdown by</span>
-          <Select.Root value={groupedBy ?? ""} onValueChange={group}>
-            <Select.Trigger
-              aria-label="Breakdown by"
-              className="h-8 min-w-0 justify-between rounded-md border border-slate-300 bg-white px-2 text-sm shadow-xs"
-            >
-              <Select.Value placeholder="Choose…" />
-              <Select.Icon asChild>
-                <ChevronDown />
-              </Select.Icon>
-            </Select.Trigger>
-            <Select.Portal>
-              <Select.Content
-                position="popper"
-                align="end"
-                sideOffset={5}
-                collisionPadding={12}
-                className="z-30 min-w-44 rounded-lg border border-slate-200 bg-white p-1 text-sm shadow-lg"
-              >
-                <Select.Viewport className="max-h-[var(--radix-select-content-available-height)]">
-                  {options.map((axis) => (
-                    <Select.Item
-                      key={axis}
-                      value={axis}
-                      className="relative cursor-pointer rounded py-1.5 pr-3 pl-8 outline-none data-highlighted:bg-teal-50 data-[state=checked]:text-teal-800"
-                    >
-                      <Select.ItemIndicator className="absolute top-2 left-2">
-                        <Check size={15} />
-                      </Select.ItemIndicator>
-                      <Select.ItemText>
-                        {axis === "Spending type" ? "Current / capital" : axis}
-                      </Select.ItemText>
-                    </Select.Item>
-                  ))}
-                </Select.Viewport>
-              </Select.Content>
-            </Select.Portal>
-          </Select.Root>
+          <Dropdown
+            ariaLabel="Breakdown by"
+            value={groupedBy ?? ""}
+            onValueChange={group}
+            placeholder="Choose…"
+            align="end"
+            contentClassName="min-w-44"
+            options={options.map((axis) => ({
+              value: axis,
+              label: axis === "Spending type" ? "Current / capital" : axis,
+            }))}
+          />
         </div>
       ) : (
         item.children.length > 0 && (

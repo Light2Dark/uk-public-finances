@@ -1,5 +1,4 @@
-import * as Select from "@radix-ui/react-select";
-import { Check, ChevronDown, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { lazy, useId, useMemo, Suspense, useLayoutEffect, useState, useRef } from "react";
 
 import type { Item } from "./accounts";
@@ -11,6 +10,7 @@ import {
   type Classification,
   type Diagram,
 } from "./diagram";
+import { Dropdown } from "./Dropdown";
 import { Flow } from "./flow/Flow";
 import { Inspector } from "./Inspector";
 import { LogoMark } from "./Logo";
@@ -124,9 +124,6 @@ export function App() {
       )}
       {workbook && (
         <Suspense fallback={<p>Loading workbook…</p>}>
-          <a className="mt-5 inline-block text-sm text-teal-700" href="#/sources">
-            ← All sources
-          </a>
           <Workbook hash={hash} />
         </Suspense>
       )}
@@ -180,7 +177,8 @@ function Choice<T extends Scope | Classification>({
   return (
     <div className="flex items-center justify-between gap-2 text-sm">
       <label htmlFor={id}>{label}</label>
-      <Select.Root
+      <Dropdown
+        id={id}
         value={value}
         onValueChange={(next) => {
           const option = options.find((x) => x === next);
@@ -188,66 +186,15 @@ function Choice<T extends Scope | Classification>({
             choose(option);
           }
         }}
-      >
-        <Select.Trigger
-          id={id}
-          className="h-8 justify-between rounded-md border border-slate-300 bg-white px-3 shadow-xs outline-none focus-visible:border-teal-600 focus-visible:ring-3 focus-visible:ring-teal-600/15 data-[state=open]:border-teal-600"
-        >
-          <span className="grid text-left">
-            {options.map((x) => (
-              <span
-                key={x}
-                aria-hidden
-                className="invisible col-start-1 row-start-1 whitespace-nowrap"
-              >
-                {x}
-              </span>
-            ))}
-            <span className="col-start-1 row-start-1">
-              <Select.Value />
-            </span>
-          </span>
-          <Select.Icon asChild>
-            <ChevronDown className="text-slate-500" />
-          </Select.Icon>
-        </Select.Trigger>
-        <Select.Portal>
-          <Select.Content
-            position="popper"
-            align="start"
-            sideOffset={6}
-            collisionPadding={12}
-            className="z-30 w-[min(26rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-slate-200 bg-white text-sm shadow-lg"
-          >
-            <Select.Viewport className="max-h-[var(--radix-select-content-available-height)] p-1">
-              {options.map((option, index) => (
-                <Select.Item
-                  key={option}
-                  value={option}
-                  textValue={option}
-                  aria-describedby={id + "-" + index}
-                  className="relative block cursor-pointer rounded-md py-1.5 pr-3 pl-9 outline-none select-none data-highlighted:bg-teal-50 data-[state=checked]:text-teal-800"
-                >
-                  <Select.ItemIndicator className="absolute top-2 left-3">
-                    <Check size={16} />
-                  </Select.ItemIndicator>
-                  <span className="font-medium">
-                    <Select.ItemText>{option}</Select.ItemText>
-                  </span>
-                  <span id={id + "-" + index} className="block text-xs leading-4 text-slate-500">
-                    {descriptions[option]}
-                  </span>
-                </Select.Item>
-              ))}
-              {note && (
-                <p className="mt-1 border-t border-slate-200 px-3 py-2 text-xs leading-4 text-slate-500">
-                  {note}
-                </p>
-              )}
-            </Select.Viewport>
-          </Select.Content>
-        </Select.Portal>
-      </Select.Root>
+        options={options.map((option) => ({
+          value: option,
+          label: option,
+          description: descriptions[option],
+        }))}
+        note={note}
+        matchLongest
+        contentClassName="w-[min(26rem,calc(100vw-1.5rem))]"
+      />
     </div>
   );
 }
@@ -269,7 +216,6 @@ function Explorer({
     diagram: visible,
   } = useMemo(() => resolveView(model, params), [model, params]);
   const [version, setVersion] = useState(0);
-  const [copied, setCopied] = useState<URLSearchParams>();
 
   function navigate(next: URLSearchParams) {
     location.hash = "/spending?" + next.toString();
@@ -343,14 +289,6 @@ function Explorer({
     next.delete("focus");
     navigate(next);
   }
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      setCopied(params);
-    } catch {
-      window.prompt("Copy this link", location.href);
-    }
-  }
   return (
     <>
       <div className="my-8 flex flex-wrap items-center justify-between gap-4">
@@ -376,7 +314,7 @@ function Explorer({
           <AccountSearch routes={routes} key={version} select={(item) => select(item)} />
         </div>
       </div>
-      <div className="mb-3 flex items-center justify-between gap-3 border-b border-slate-200 pb-2 text-sm">
+      <div className="mb-3 flex items-center gap-3 border-b border-slate-200 pb-2 text-sm">
         <nav aria-label="Selected flow" className="flex flex-wrap items-center gap-1">
           <button className="text-teal-700" onClick={overview}>
             {focus ? "Exit focus" : "Overview"}
@@ -394,9 +332,6 @@ function Explorer({
             </span>
           ))}
         </nav>
-        <button className="shrink-0" onClick={() => void copyLink()}>
-          {copied === params ? "Link copied" : "Copy link"}
-        </button>
       </div>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">

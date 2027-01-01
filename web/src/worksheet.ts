@@ -2,7 +2,7 @@ export type Sheet = {
   rows: (number | string | null)[][];
   formats: Record<string, string>;
 };
-export type Index = Record<string, Record<string, string>>;
+type Index = Record<string, Record<string, string>>;
 
 export const index =
   Object.values(

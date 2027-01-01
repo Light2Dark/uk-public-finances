@@ -1,10 +1,12 @@
-import { Download, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useMemo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { rows } from "./accounts";
 import { dataset } from "./library";
 import { searchWorkbook, type Figure } from "./search/workbook";
-import { published, resolveSource, sourceUrl, workbookUrl } from "./source";
+import { resolveSource, sourceUrl, workbookUrl } from "./source";
+import { publishedOn } from "./spending/editions";
+import { DownloadLink, SheetTabs, SourceViewer, TableFrame, searchField } from "./Viewer";
 import metadata from "./workbook-data/metadata.json";
 import { displayNumber, type Sheet, loaders, sheets } from "./worksheet";
 
@@ -185,14 +187,23 @@ export default function Workbook({ hash }: { hash: string }) {
       controls[position + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
     }
   }
-  const active = useRef<HTMLAnchorElement>(null);
-  useLayoutEffect(() => {
-    active.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [hash]);
   return (
-    <section className="flex h-[calc(100dvh-8rem)] min-h-96 flex-col">
-      <div className="flex flex-wrap items-center gap-4 py-5">
-        <h1 className="mr-auto text-2xl font-semibold tracking-tight">ONS · November 2026</h1>
+    <SourceViewer
+      title={ons.title}
+      publication={{
+        href: metadata.bulletin,
+        label: `${ons.publisher} · Published ${publishedOn(ons)}`,
+      }}
+      tabs={
+        <SheetTabs
+          active={sheet}
+          tabs={[master, ...sheets].map((name) => ({
+            name,
+            href: name === master ? workbookUrl : sourceUrl(name + "!A1"),
+          }))}
+        />
+      }
+      toolbar={
         <search
           className="relative"
           onBlur={(e) => {
@@ -201,14 +212,14 @@ export default function Workbook({ hash }: { hash: string }) {
             }
           }}
         >
-          <label className="flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm focus-within:border-teal-700">
+          <label className={searchField}>
             <Search />
             <input
               type="search"
               aria-label="Search workbook"
               placeholder="Account, series or sheet!cell"
               onFocus={() => setOpen(true)}
-              className="outline-none"
+              className="w-72 outline-none"
               value={input}
               onChange={(e) => {
                 setOpen(true);
@@ -297,16 +308,14 @@ export default function Workbook({ hash }: { hash: string }) {
             </div>
           )}
         </search>
-        <a
-          href={file}
-          download={metadata.archive}
-          className="flex items-center gap-2 text-sm text-teal-800"
-        >
-          <Download size={16} />
+      }
+      actions={
+        <DownloadLink href={file} filename={metadata.archive}>
           Download XLSX
-        </a>
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col border border-slate-200">
+        </DownloadLink>
+      }
+    >
+      <TableFrame>
         {!route ? (
           <p role="alert" className="p-4">
             Unknown workbook or worksheet reference.{" "}
@@ -315,38 +324,13 @@ export default function Workbook({ hash }: { hash: string }) {
             </a>
           </p>
         ) : sheet === master ? (
-          <div className="overflow-auto">
+          <div className="min-h-0 flex-1 overflow-auto">
             <Master accounts={accounts} />
           </div>
         ) : (
           <Worksheet key={sheet} sheet={sheet} cell={cell} />
         )}
-      </div>
-      <details className="text-xs text-slate-500">
-        <summary className="cursor-pointer">Archive verification</summary>
-        <p className="break-all">SHA-256 · {ons.sha256}</p>
-      </details>
-      <nav aria-label="Worksheets" className="flex overflow-x-auto bg-slate-50 text-sm">
-        {[master, ...sheets].map((name) => (
-          <a
-            key={name}
-            ref={sheet === name ? active : null}
-            aria-current={sheet === name ? "page" : undefined}
-            className="shrink-0 border-b-2 border-transparent px-4 py-3 hover:bg-slate-100 aria-[current=page]:border-teal-700 aria-[current=page]:bg-teal-50 aria-[current=page]:font-semibold aria-[current=page]:text-teal-900"
-            href={name === master ? workbookUrl : sourceUrl(name + "!A1")}
-          >
-            {name}
-          </a>
-        ))}
-      </nav>
-      <a
-        className="self-start pt-2 text-xs text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-teal-800"
-        href={metadata.bulletin}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        ONS Public Sector Finances · Published {published}
-      </a>
-    </section>
+      </TableFrame>
+    </SourceViewer>
   );
 }

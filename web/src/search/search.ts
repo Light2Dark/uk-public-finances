@@ -1,4 +1,4 @@
-import { routes } from "../accounts";
+import type { Route } from "../accounts";
 
 export const aliases: Record<string, string[]> = {
   CUDG: ["petrol", "diesel", "gasoline", "fuel tax"],
@@ -16,7 +16,7 @@ export function normalize(text: string) {
     .trim();
 }
 
-export function makeScore(entries: typeof routes) {
+export function makeScore(entries: readonly Route[]) {
   const index = new Map(
     entries.map(({ item }) => {
       return [
@@ -70,4 +70,3 @@ export function makeScore(entries: typeof routes) {
     return 0;
   };
 }
-export const accountScore = makeScore(routes);

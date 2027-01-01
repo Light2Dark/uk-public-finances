@@ -2,7 +2,7 @@
 
 # UK Public Finances
 
-Explore UK government receipts, borrowing and expenditure for **April 2025 to March 2026**. Build 25 datasets from official publications and trace figures back to source cells, programme codes and accounting records.
+Explore UK government receipts, borrowing and expenditure for **April 2025 to March 2026**. Build 27 datasets from official publications and trace figures back to source cells, programme codes and accounting records.
 
 This independent project compares published figures with reconstructions. It keeps unresolved differences visible. It cannot trace individual taxes to specific services.
 
@@ -22,7 +22,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Select a branch to expand it, choose **Focus** to isolate it, or use **Fit to screen** to see the full tree. Use **View by** for the whole diagram and **Breakdown by** in the inspector to regroup a single Treasury service branch. Follow the breadcrumbs to return to an ancestor. **Copy link** preserves the scope, classification, selection, expanded branches and focus for this data release. Zoom stays local. Ribbon ends share a scale with a minimum visible width. Splits fit the net parent width, so use signed values for exact comparisons. Restart the dev server after changing the CSV.
+Select a branch to expand it, choose **Focus** to isolate it, or use **Fit to screen** to see the full tree. Use **View by** for the whole diagram and **Breakdown by** in the inspector to regroup a single Treasury service branch. Follow the breadcrumbs to return to an ancestor. The URL preserves the scope, classification, selection, expanded branches and focus for this data release. Zoom stays local. Ribbon ends share a scale with a minimum visible width. Splits fit the net parent width, so use signed values for exact comparisons. Restart the dev server after changing the CSV.
 
 Edit [the account catalogue](web/src/catalogue.ts) to change the diagram hierarchy, card titles or descriptions. The two trees follow the diagram order. Use `line(series, name, description)` for a CSV row, keeping any leading minus sign in the series code. Use `group(name, description, children)` for a subtotal with at least one child. Values, source cells and searchable ONS labels come from the CSV. The tests check that every central government series appears exactly once.
 
@@ -30,14 +30,14 @@ From `web/`, run `pnpm run check` for formatting, type-aware linting and TypeScr
 
 ## Build the datasets
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root. The project pins Python 3.15. The first run downloads fifteen government workbooks and verifies their hashes. The November ONS workbook is included because the live download changes.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root. The project pins Python 3.15. The first run downloads sixteen government source files and verifies their hashes. The November ONS workbook is included because the live download changes.
 
 ```sh
 uv sync --locked
 uv run finances run
 ```
 
-Open `data/uk/2025-26/quality.md` for reconciliation results and `catalog.json` in the same directory for source editions, units and column types. All 25 tables are available in Parquet and 21 also have CSV exports.
+Open `data/uk/2025-26/quality.md` for reconciliation results and `catalog.json` in the same directory for source editions, units and column types. All 27 tables are available in Parquet and 23 also have CSV exports.
 
 ## Explore the results
 

@@ -82,14 +82,6 @@ export function buildRoutes(items: readonly Item[], ancestors: readonly Item[] =
 
 export const routes = buildRoutes([...left, ...right]);
 
-export function routeFor(item: Item): Route {
-  const route = routes.find((route) => route.item === item);
-  if (!route) {
-    throw new Error("Unknown account " + item.id);
-  }
-  return route;
-}
-
 export const money = (n: number) =>
   n === 0
     ? "£0"

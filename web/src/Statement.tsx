@@ -1,11 +1,13 @@
-import { ChevronDown, ChevronRight, Download } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
 
 import { type Item } from "./accounts";
 import type { Diagram } from "./diagram";
+import { Dropdown } from "./Dropdown";
 import { evidence } from "./evidence";
 import { sourceUrl } from "./source";
 import { statementCsv, statementName } from "./statementCsv";
+import { DownloadLink } from "./Viewer";
 
 export function Statement({ model }: { model: Diagram }) {
   const { left, right, routes, total, receipts, borrowing } = model;
@@ -135,34 +137,25 @@ export function Statement({ model }: { model: Diagram }) {
           Financial statement
         </h2>
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <div className="relative">
-            <select
-              className="cursor-pointer appearance-none rounded-md border border-slate-300 bg-white py-1.5 pr-9 pl-3 focus-visible:outline-teal-700"
-              aria-label="Statement units"
-              value={unit}
-              onChange={(event) => setUnit(Number(event.target.value))}
-            >
-              <option value={1}>Pounds</option>
-              <option value={1e6}>£ million</option>
-              <option value={1e9}>£ billion</option>
-            </select>
-            <ChevronDown
-              aria-hidden
-              size={16}
-              className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-slate-600"
-            />
-          </div>
+          <Dropdown
+            ariaLabel="Statement units"
+            value={String(unit)}
+            onValueChange={(next) => setUnit(Number(next))}
+            options={[
+              { value: "1", label: "Pounds" },
+              { value: "1000000", label: "£ million" },
+              { value: "1000000000", label: "£ billion" },
+            ]}
+          />
           <button onClick={() => setExpanded(new Set(allOpen ? [] : groups))}>
             {allOpen ? "Collapse all" : "Expand all"}
           </button>
-          <a
+          <DownloadLink
             href={download}
-            download={model.scope + "-" + model.by.replace("/", "-") + "-2025-26.csv"}
-            className="inline-flex items-center gap-1.5 text-teal-800 hover:underline"
+            filename={model.scope + "-" + model.by.replace("/", "-") + "-2025-26.csv"}
           >
-            <Download size={16} />
             Download CSV
-          </a>
+          </DownloadLink>
         </div>
       </div>
       <div className="md:mx-8 xl:mx-20">

@@ -1,26 +1,14 @@
-import { Download, ExternalLink, Search } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { craSheet, dimensions } from "./evidence";
 import { datasets, sheetLink, type dataset } from "./library";
-import { filterRows, type Grid } from "./sourceRows";
+import { filterRows, sourceKind, type Grid } from "./sourceRows";
 import { publishedOn } from "./spending/editions";
+import { DownloadLink, SheetTabs, SourceViewer, TableFrame, searchField } from "./Viewer";
 
 type Source = ReturnType<typeof dataset>;
 const link = "text-teal-800 hover:underline underline-offset-4";
-function Links({ source: s }: { source: Source }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-      <a className={link + " inline-flex items-center gap-1"} href={s.download} download>
-        <Download size={14} />
-        {s.extract ? "Download extract" : s.id === "ons" ? "Download archive" : "Download original"}
-      </a>
-      <a className={link + " inline-flex items-center gap-1"} href={s.publication}>
-        Open publication <ExternalLink size={13} />
-      </a>
-    </div>
-  );
-}
 function Catalogue() {
   const [query, setQuery] = useState("");
   const matches = datasets.filter((s) =>
@@ -47,31 +35,27 @@ function Catalogue() {
       </div>
       {!matches.length && <p className="mt-8">No matching sources.</p>}
       {[...new Set(matches.map((s) => s.publisher))].map((publisher) => (
-        <section key={publisher} className="mt-9">
-          <h2 className="border-b border-slate-300 pb-2 text-lg font-semibold">{publisher}</h2>
+        <section key={publisher} className="mt-8 border-t border-slate-200 pt-6 first:border-t-0">
+          <h2 className="text-lg font-semibold">{publisher}</h2>
           {matches
             .filter((s) => s.publisher === publisher)
             .map((s) => (
-              <div
-                key={s.id}
-                className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 py-5"
-              >
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                 <div>
                   <a href={sheetLink(s.id)} className="font-semibold hover:underline">
                     {s.title}
                   </a>
-                  <p className="my-1 text-sm text-slate-600">{s.description}</p>
-                  <p className="text-xs text-slate-500">
-                    {s.year} · Published {publishedOn(s)}
-                    {s.extract ? " · Selected records" : ""}
+                  <p className="my-1 text-sm text-slate-600">
+                    {s.description}{" "}
+                    <span className="text-xs text-slate-500">
+                      · Published {publishedOn(s)}
+                      {s.extract ? " · Selected records" : ""}
+                    </span>
                   </p>
                 </div>
-                <div className="flex flex-col gap-2 sm:items-end">
-                  <a href={sheetLink(s.id)} className={link + " text-sm font-medium"}>
-                    View data →
-                  </a>
-                  <Links source={s} />
-                </div>
+                <a href={sheetLink(s.id)} className={link + " text-sm font-medium"}>
+                  View data →
+                </a>
               </div>
             ))}
         </section>
@@ -84,90 +68,108 @@ function column(index: number): string {
     (index >= 26 ? column(Math.floor(index / 26) - 1) : "") + String.fromCharCode(65 + (index % 26))
   );
 }
-const pageSize = 50;
-function Table({
+const rowHeight = 32;
+const overscan = 8;
+const initialRows = 60;
+const columnWidth = 184;
+const rowNumberWidth = 52;
+function TableView({
   data,
   source,
   sheet,
   params,
+  columns,
+  query,
 }: {
   data: Grid;
   source: Source;
   sheet: string;
   params: URLSearchParams;
+  columns: string[];
+  query: string;
 }) {
-  const [search, setSearch] = useState(params.get("search") ?? "");
-  const [field, setField] = useState(() => Number(params.get("column") ?? -1));
-  const query = useDeferredValue(search.trim().toLowerCase());
   const cell = params.get("cell")?.toUpperCase() ?? "";
+  const scrollRef = useRef<HTMLDivElement>(null);
   const target = useRef<HTMLAnchorElement>(null);
-  const isCra = source.id === "cra" && sheet === craSheet;
-  const oscar = source.id.startsWith("oscar");
-  const records = isCra || oscar;
+  const frame = useRef(0);
+  const { isCra, records } = sourceKind(source.id, sheet);
   const filters = isCra ? [...dimensions].filter(([key]) => params.has(key)) : [];
-  const columns = useMemo(
-    () =>
-      Array.from({ length: data.reduce((n, row) => Math.max(n, row.length), 0) }, (_, i) =>
-        column(i),
-      ),
-    [data],
-  );
   const rows = useMemo(() => {
-    return filterRows(data, params, source.id, sheet, query, field);
-  }, [data, params, source.id, sheet, query, field]);
+    return filterRows(data, params, source.id, sheet, query);
+  }, [data, params, source.id, sheet, query]);
   const cellParams = new URLSearchParams(params);
   cellParams.set("sheet", sheet);
   cellParams.delete("cell");
   cellParams.delete("search");
-  cellParams.delete("column");
   if (query) {
     cellParams.set("search", query);
-    if (field >= 0) {
-      cellParams.set("column", String(field));
-    }
   }
   const cellPrefix = sheetLink(source.id) + "?" + cellParams.toString() + "&cell=";
   const rowNumber = Number(cell.replace(/^[A-Z]+/, ""));
-  const [page, setPage] = useState(() =>
-    Math.max(0, Math.floor(rows.findIndex((r) => r.n === rowNumber) / pageSize)),
-  );
-  const active = Math.min(page, Math.max(0, Math.ceil(rows.length / pageSize) - 1));
-  const start = active * pageSize;
-  const visible = rows.slice(start, start + pageSize);
+  const targetIndex = useMemo(() => rows.findIndex((r) => r.n === rowNumber), [rows, rowNumber]);
+  const initialStart = targetIndex >= 0 ? Math.max(0, targetIndex - 20) : 0;
+  const [range, setRange] = useState(() => ({
+    start: initialStart,
+    end: Math.min(rows.length, initialStart + initialRows),
+  }));
+  useLayoutEffect(() => {
+    if (targetIndex < 0 || !scrollRef.current) {
+      return;
+    }
+    scrollRef.current.scrollTop = Math.max(0, (targetIndex - 4) * rowHeight);
+  }, [targetIndex]);
   useEffect(() => {
-    target.current?.scrollIntoView({ block: "center", inline: "center" });
-  }, [cell, active]);
-  const amountIndex = isCra
-    ? params.has("year")
-      ? (data[0]?.indexOf(params.get("year") ?? "") ?? -1)
-      : 18
-    : oscar
-      ? (data[0]?.indexOf("AMOUNT") ?? -1)
-      : -1;
-  const total =
-    amountIndex < 0 ? null : rows.reduce((n, r) => n + Number(r.row[amountIndex] ?? 0) * 1000, 0);
+    if (cell) {
+      target.current?.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+  }, [cell]);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  function syncRange() {
+    const scroller = scrollRef.current;
+    if (!scroller) {
+      return;
+    }
+    const start = Math.max(0, Math.floor(scroller.scrollTop / rowHeight) - overscan);
+    const count = Math.ceil(scroller.clientHeight / rowHeight) + overscan * 2;
+    const end = Math.min(rows.length, start + count);
+    setRange((previous) =>
+      previous.start === start && previous.end === end ? previous : { start, end },
+    );
+  }
+  function onScroll() {
+    if (frame.current) {
+      return;
+    }
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      syncRange();
+    });
+  }
+  const start = Math.min(range.start, Math.max(0, rows.length - 1));
+  const end = Math.min(range.end, rows.length);
+  const visible = rows.slice(start, end);
+  const topHeight = start * rowHeight;
+  const bottomHeight = Math.max(0, (rows.length - end) * rowHeight);
+  const tableWidth = rowNumberWidth + columns.length * columnWidth;
   const missingTarget =
     Boolean(cell) &&
     (!columns.includes(cell.replace(/\d+$/, "")) || !rows.some((r) => r.n === rowNumber));
   return (
     <>
       {missingTarget && (
-        <p role="alert" className="my-3 text-sm">
+        <p role="alert" className="border-b border-slate-200 px-3 py-2 text-sm">
           Cell {cell} is unavailable in the current selection.
         </p>
       )}
-      {(params.has("org") || params.has("group")) && (
-        <p className="my-3 text-sm">
-          Filtered records · {params.get("org") ?? params.get("group")}{" "}
-          {params.has("welsh") ? " · Welsh submissions excluded" : ""}
-          {params.has("scottish") ? " · Scottish capital provision excluded" : ""}{" "}
-          <a className={link} href={sheetLink(source.id, sheet)}>
-            Clear filters
-          </a>
-        </p>
-      )}
-      {filters.length > 0 && (
-        <div className="my-3 flex flex-wrap gap-2 text-sm">
+      {(params.has("org") || params.has("group") || filters.length > 0) && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 text-sm">
+          {(params.has("org") || params.has("group")) && (
+            <span>
+              Filtered records · {params.get("org") ?? params.get("group")}{" "}
+              {params.has("welsh") ? "· Welsh submissions excluded" : ""}
+              {params.has("scottish") ? "· Scottish capital provision excluded" : ""}
+            </span>
+          )}
           {filters.map(([key]) => (
             <span key={key} className="rounded bg-teal-50 px-2 py-1 text-teal-800">
               {key} · {params.get(key)}
@@ -178,90 +180,40 @@ function Table({
           </a>
         </div>
       )}
-      <div className="my-4 flex flex-wrap items-center gap-3 text-sm">
-        <select
-          aria-label="Search column"
-          className="max-w-60 rounded border border-slate-300 bg-white p-2"
-          value={field}
-          onChange={(e) => {
-            setField(Number(e.target.value));
-            setPage(0);
-          }}
-        >
-          <option value={-1}>All columns</option>
-          {columns.map((name, i) => (
-            <option key={name} value={i}>
-              {name}
-              {records ? " · " + String(data[0]?.[i] ?? "") : ""}
-            </option>
-          ))}
-        </select>
-        <input
-          aria-label="Filter rows"
-          type="search"
-          className="rounded border border-slate-300 px-3 py-2"
-          placeholder="Filter rows"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(0);
-          }}
-        />
-        <span className="ml-auto tabular-nums">
-          {rows.length.toLocaleString("en-GB")} rows
-          {total !== null && Number.isFinite(total) && (
-            <>
-              {" "}
-              · {(isCra && params.get("year")) || source.year} sum{" "}
-              <strong>£{total.toLocaleString("en-GB")}</strong> · cells in £ thousands
-            </>
-          )}
-        </span>
-      </div>
-      {oscar && (
-        <p className="text-xs text-slate-500">
-          The sum includes signed offsets. OSCAR rows can overlap across budgets and services and
-          should not be used as a national spending total.
-        </p>
-      )}
-      <div className="flex items-center justify-between py-2 text-sm">
-        <span>
-          {rows.length ? start + 1 : 0}–{start + visible.length} of {rows.length}
-        </span>
-        <div>
-          <button
-            disabled={!active}
-            className="disabled:opacity-40"
-            onClick={() => setPage(active - 1)}
-          >
-            ← Previous
-          </button>
-          <button
-            disabled={start + pageSize >= rows.length}
-            className="disabled:opacity-40"
-            onClick={() => setPage(active + 1)}
-          >
-            Next →
-          </button>
-        </div>
-      </div>
-      <div className="max-h-[65vh] overflow-auto rounded-lg border border-slate-200">
-        <table className="ledger">
+      <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto">
+        <table className="ledger table-fixed" style={{ width: tableWidth, minWidth: "100%" }}>
+          <colgroup>
+            <col style={{ width: rowNumberWidth }} />
+            {columns.map((name) => (
+              <col key={name} style={{ width: columnWidth }} />
+            ))}
+          </colgroup>
           <thead>
             <tr>
-              <th className="left-0 z-20!">Row</th>
+              <th className="left-0 z-20! overflow-hidden whitespace-nowrap">Row</th>
               {columns.map((name, i) => (
-                <th key={name} className={i === amountIndex ? "bg-teal-50!" : ""}>
+                <th key={name} className="overflow-hidden whitespace-nowrap">
                   {name}
-                  {records && <div className="max-w-64 text-xs">{data[0]?.[i]}</div>}
+                  {records && (
+                    <div className="truncate text-xs" title={String(data[0]?.[i] ?? "")}>
+                      {data[0]?.[i]}
+                    </div>
+                  )}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
+            {topHeight > 0 && (
+              <tr aria-hidden style={{ height: topHeight, pointerEvents: "none" }}>
+                <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
+                  {"\u00a0"}
+                </td>
+              </tr>
+            )}
             {visible.map(({ row, n }) => (
-              <tr key={n}>
-                <th className="sticky left-0">{n}</th>
+              <tr key={n} style={{ height: rowHeight }}>
+                <th className="sticky left-0 overflow-hidden whitespace-nowrap">{n}</th>
                 {columns.map((name, i) => {
                   const ref = name + n;
                   const value = row[i];
@@ -269,14 +221,17 @@ function Table({
                   return (
                     <td
                       key={name}
-                      className={selected ? "bg-teal-100 ring-2 ring-teal-700 ring-inset" : ""}
+                      className={
+                        "overflow-hidden whitespace-nowrap" +
+                        (selected ? " bg-teal-100 ring-2 ring-teal-700 ring-inset" : "")
+                      }
                     >
                       {(value !== null && value !== undefined) || selected ? (
                         <a
                           ref={selected ? target : null}
                           href={cellPrefix + ref}
-                          className="block w-max max-w-80 hover:underline"
-                          title={ref}
+                          className="block truncate hover:underline"
+                          title={value === null || value === undefined ? ref : String(value)}
                         >
                           {String(value ?? "—")}
                         </a>
@@ -286,13 +241,27 @@ function Table({
                 })}
               </tr>
             ))}
+            {bottomHeight > 0 && (
+              <tr aria-hidden style={{ height: bottomHeight, pointerEvents: "none" }}>
+                <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
+                  {"\u00a0"}
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
+      </div>
+      <div className="border-t border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-600">
+        <div className="flex items-center justify-end">
+          <span className="tabular-nums">
+            {rows.length.toLocaleString("en-GB")} {rows.length === 1 ? "row" : "rows"}
+          </span>
+        </div>
       </div>
     </>
   );
 }
-function Data({
+function SourceDetail({
   source,
   index,
   params,
@@ -301,10 +270,15 @@ function Data({
   index: number;
   params: URLSearchParams;
 }) {
+  const sheet = source.sheets[index] ?? "";
   const [data, setData] = useState<Grid>();
   const [failed, setFailed] = useState(false);
-  const sheet = source.sheets[index] ?? "";
+  const [search, setSearch] = useState(params.get("search") ?? "");
+  const query = useDeferredValue(search.trim().toLowerCase());
   useEffect(() => {
+    if (index < 0) {
+      return;
+    }
     const controller = new AbortController();
     async function load() {
       const response = await fetch("/source-data/" + source.sha256 + "/" + index + ".bin", {
@@ -328,20 +302,72 @@ function Data({
     });
     return () => controller.abort();
   }, [source, index]);
-  if (failed) {
-    return (
-      <p role="alert">
-        This worksheet could not load.{" "}
-        <a className={link} href={source.download}>
-          Download the file
-        </a>
-      </p>
-    );
-  }
-  return data ? (
-    <Table key={params.toString()} data={data} source={source} sheet={sheet} params={params} />
-  ) : (
-    <output>Loading worksheet…</output>
+  const columns = useMemo(
+    () =>
+      data
+        ? Array.from({ length: data.reduce((n, row) => Math.max(n, row.length), 0) }, (_, i) =>
+            column(i),
+          )
+        : [],
+    [data],
+  );
+  return (
+    <SourceViewer
+      title={source.title}
+      actions={
+        <DownloadLink href={source.download}>
+          {source.extract ? "Download extract" : "Download original"}
+        </DownloadLink>
+      }
+      toolbar={
+        <label className={searchField}>
+          <Search />
+          <input
+            aria-label="Filter rows"
+            type="search"
+            className="w-72 outline-none"
+            placeholder="Filter rows"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+      }
+      publication={{
+        href: source.publication,
+        label: `${source.publisher} · Published ${publishedOn(source)}`,
+      }}
+      tabs={
+        <SheetTabs
+          active={sheet}
+          tabs={source.sheets.map((name) => ({ name, href: sheetLink(source.id, name) }))}
+        />
+      }
+    >
+      <TableFrame>
+        {index < 0 ? (
+          <p className="p-4">Worksheet unavailable.</p>
+        ) : failed ? (
+          <p role="alert" className="p-4">
+            This worksheet could not load.{" "}
+            <a className={link} href={source.download}>
+              Download the file
+            </a>
+          </p>
+        ) : !data ? (
+          <output className="p-4">Loading worksheet…</output>
+        ) : (
+          <TableView
+            key={params.toString() + ":" + query}
+            data={data}
+            source={source}
+            sheet={sheet}
+            params={params}
+            columns={columns}
+            query={query}
+          />
+        )}
+      </TableFrame>
+    </SourceViewer>
   );
 }
 export default function Sources({ hash }: { hash: string }) {
@@ -354,40 +380,6 @@ export default function Sources({ hash }: { hash: string }) {
   const sheet = params.get("sheet") ?? (source.id === "cra" ? craSheet : (source.sheets[0] ?? ""));
   const index = source.sheets.findIndex((name) => name === sheet);
   return (
-    <article className="my-7">
-      <a className={link + " text-sm"} href="#/sources">
-        ← All sources
-      </a>
-      <h1 className="mt-4 text-2xl font-semibold">{source.title}</h1>
-      <p className="my-2 text-sm text-slate-600">
-        {source.publisher} · {source.year} · Published {publishedOn(source)}
-      </p>
-      <Links source={source} />
-      <details className="my-3 text-xs text-slate-500">
-        <summary className="cursor-pointer">File verification</summary>
-        <p className="break-all">SHA-256 · {source.sha256}</p>
-      </details>
-      <label className="text-sm">
-        Worksheet{" "}
-        <select
-          value={sheet}
-          onChange={(e) => {
-            location.hash = sheetLink(source.id, e.target.value);
-          }}
-          className="max-w-full rounded border border-slate-300 bg-white p-2"
-        >
-          {source.sheets.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
-      {index < 0 ? (
-        <p>Worksheet unavailable.</p>
-      ) : (
-        <Data key={source.id + ":" + index} source={source} index={index} params={params} />
-      )}
-    </article>
+    <SourceDetail key={source.id + ":" + index} source={source} index={index} params={params} />
   );
 }

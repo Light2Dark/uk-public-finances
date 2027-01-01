@@ -66,6 +66,19 @@ body {
 button {
   @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1.5 hover:bg-slate-100 hover:text-teal-800;
 }
+.select-trigger {
+  @apply inline-flex h-9 cursor-pointer items-center justify-between gap-3 rounded-md border border-slate-300 bg-white px-3 text-left text-sm whitespace-nowrap outline-none;
+}
+.select-trigger:hover {
+  background-color: var(--color-white);
+  color: inherit;
+}
+.select-trigger:focus-visible {
+  @apply border-teal-600 ring-3 ring-teal-600/15;
+}
+.select-trigger[data-state="open"] {
+  @apply border-teal-600;
+}
 button svg,
 label svg {
   width: 16px;

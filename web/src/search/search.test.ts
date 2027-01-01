@@ -1,7 +1,9 @@
 import { expect, test } from "vite-plus/test";
 
 import { routes } from "../accounts";
-import { accountScore } from "./search";
+import { makeScore } from "./search";
+
+const accountScore = makeScore(routes);
 
 function matches(query: string) {
   return routes

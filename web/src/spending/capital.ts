@@ -2,13 +2,13 @@ import { sheetLink } from "../library";
 import bridge from "./bridge.json";
 import capital from "./capital.json";
 
-const row = bridge.find((item) => item.series.includes("MS5Z"));
-if (!row) {
+const entry = bridge.find((item) => item.series.includes("MS5Z"));
+if (!entry) {
   throw Error("Missing ONS capital formation control");
 }
+const formation = entry;
 
-const formation = row;
-export type Exclusions = { welsh: boolean; scottish: boolean };
+type Exclusions = { welsh: boolean; scottish: boolean };
 export function comparisonBase(item: (typeof bridge)[number], excluded: Exclusions) {
   return (
     item.base -
@@ -52,4 +52,4 @@ export function capitalScenario(excluded: Exclusions) {
   const estimate = capitalSteps.reduce((sum, step) => sum + step.amount, 0);
   return { capitalSteps, estimate };
 }
-export const capitalControl = row.control;
+export const capitalControl = formation.control;

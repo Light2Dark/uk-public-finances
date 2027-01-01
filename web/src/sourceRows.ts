@@ -4,17 +4,20 @@ import recordSets from "./spending/bridge-records.json";
 type Cell = string | number | boolean | null;
 export type Grid = Cell[][];
 
+export function sourceKind(id: Dataset, sheet: string) {
+  const isCra = id === "cra" && sheet === craSheet;
+  const oscar = id.startsWith("oscar");
+  return { isCra, oscar, records: isCra || oscar };
+}
+
 export function filterRows(
   data: Grid,
   params: URLSearchParams,
   id: Dataset,
   sheet: string,
   query = "",
-  field = -1,
 ) {
-  const isCra = id === "cra" && sheet === craSheet;
-  const oscar = id.startsWith("oscar");
-  const records = isCra || oscar;
+  const { isCra, oscar, records } = sourceKind(id, sheet);
   const ids = Object.entries(recordSets).find(
     ([key]) => id === "oscar" && key === params.get("group"),
   )?.[1];
@@ -93,7 +96,7 @@ export function filterRows(
       if (!query) {
         return true;
       }
-      return (field < 0 ? row : [row[field]]).some((v) =>
+      return row.some((v) =>
         String(v ?? "")
           .toLowerCase()
           .includes(query),

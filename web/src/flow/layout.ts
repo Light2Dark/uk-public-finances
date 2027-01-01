@@ -5,7 +5,7 @@ const hub = 140;
 const first = 204;
 const margin = 180;
 
-export type Position = {
+type Position = {
   item: Item;
   lines: string[];
   x: number;

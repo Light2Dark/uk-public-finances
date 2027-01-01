@@ -362,7 +362,7 @@ export function diagram(scope: Scope, by: Classification) {
 }
 export type Diagram = ReturnType<typeof diagram>;
 
-export const axes = [
+const axes = [
   "Function",
   "Subfunction",
   "Department",
