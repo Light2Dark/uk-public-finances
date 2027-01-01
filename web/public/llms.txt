@@ -32,6 +32,7 @@
 
 ## Accounting limits
 
+- The accounts report tax receipts and programme spending separately. They cannot show which service an individual tax payment funded. Label any allocation based on spending shares as an estimate.
 - Within a consistent scope, receipts plus net borrowing equals spending. [Receipts inferred from this identity](https://github.com/Light2Dark/uk-public-finances/blob/main/docs/methodology.md#choose-a-question-before-adding-amounts) cannot independently confirm it. Debt is a balance at a date. Borrowing is a flow over a period.
 - [Consolidation](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sql/transformations/accounts.sql) removes internal transfers. Use a consolidated total or its components once. Departmental, functional and regional views overlap. Adding them together double counts spending.
 - Preserve negative offsets and distinguish missing values from zero. Each independently rounded £m observation can contribute up to £500,000 of [rounding error](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sql/validation/accounting.sql).
