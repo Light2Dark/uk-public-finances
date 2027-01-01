@@ -1,8 +1,9 @@
 import { test, expect } from "vite-plus/test";
 
 import { sum } from "./accounts";
-import { diagram, classifications, programmeTitle } from "./diagram";
+import { diagram, classifications } from "./diagram";
 import { layout } from "./flow/layout";
+import { programmeTitle } from "./programmes";
 import { makeScore } from "./search/search";
 test("public views preserve funding, unique paths and signed expenditure", () => {
   for (const by of classifications) {

@@ -1,8 +1,10 @@
 import { Search } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { craSheet, dimensions } from "./evidence";
+import { columnName } from "./columns";
+import { craSheet } from "./evidence";
 import { datasets, sheetLink, type dataset } from "./library";
+import { craDimensions } from "./schema";
 import { filterRows, sourceKind, type Grid } from "./sourceRows";
 import { publishedOn } from "./spending/editions";
 import { DownloadLink, SheetTabs, SourceViewer, TableFrame, searchField } from "./Viewer";
@@ -63,11 +65,6 @@ function Catalogue() {
     </article>
   );
 }
-function column(index: number): string {
-  return (
-    (index >= 26 ? column(Math.floor(index / 26) - 1) : "") + String.fromCharCode(65 + (index % 26))
-  );
-}
 const rowHeight = 32;
 const overscan = 8;
 const initialRows = 60;
@@ -93,7 +90,7 @@ function TableView({
   const target = useRef<HTMLAnchorElement>(null);
   const frame = useRef(0);
   const { isCra, records } = sourceKind(source.id, sheet);
-  const filters = isCra ? [...dimensions].filter(([key]) => params.has(key)) : [];
+  const filters = isCra ? [...craDimensions].filter(([key]) => params.has(key)) : [];
   const rows = useMemo(() => {
     return filterRows(data, params, source.id, sheet, query);
   }, [data, params, source.id, sheet, query]);
@@ -306,7 +303,7 @@ function SourceDetail({
     () =>
       data
         ? Array.from({ length: data.reduce((n, row) => Math.max(n, row.length), 0) }, (_, i) =>
-            column(i),
+            columnName(i),
           )
         : [],
     [data],

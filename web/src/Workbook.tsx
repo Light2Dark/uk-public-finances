@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useMemo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { rows } from "./accounts";
+import { columnName } from "./columns";
 import { dataset } from "./library";
 import { searchWorkbook, type Figure } from "./search/workbook";
 import { resolveSource, sourceUrl, workbookUrl } from "./source";
@@ -85,7 +86,7 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
   }
   const data = worksheet.rows;
   const columns = Array.from({ length: Math.max(...data.map((row) => row.length)) }, (_, i) =>
-    String.fromCharCode(65 + i),
+    columnName(i),
   );
   const numericColumns = columns.map(
     (_, j) => j > 0 && data.some((row) => typeof row[j] === "number"),
