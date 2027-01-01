@@ -1,14 +1,32 @@
 import { craSheet } from "./evidence";
 import type { Dataset } from "./library";
 import { craAmountColumn, craDimensions, craSegmentColumn, craSpendingTypeColumn } from "./schema";
-import recordSets from "./spending/bridge-records.json";
 type Cell = string | number | boolean | null;
 export type Grid = Cell[][];
+export type RecordSets = Readonly<Record<string, readonly number[]>>;
+
+let pending: Promise<RecordSets> | undefined;
+export function loadRecordSets(): Promise<RecordSets> {
+  if (!pending) {
+    pending = import("./spending/bridge-records.json").then(
+      (module) => module.default,
+      (error: unknown) => {
+        pending = undefined;
+        throw error;
+      },
+    );
+  }
+  return pending;
+}
 
 export function sourceKind(id: Dataset, sheet: string) {
   const isCra = id === "cra" && sheet === craSheet;
   const oscar = id.startsWith("oscar");
   return { isCra, oscar, records: isCra || oscar };
+}
+
+export function needsRecordSets(id: Dataset, params: URLSearchParams) {
+  return id === "oscar" && params.has("group");
 }
 
 export function filterRows(
@@ -17,11 +35,14 @@ export function filterRows(
   id: Dataset,
   sheet: string,
   query = "",
+  recordSets: RecordSets = {},
 ) {
   const { isCra, oscar, records } = sourceKind(id, sheet);
-  const ids = Object.entries(recordSets).find(
-    ([key]) => id === "oscar" && key === params.get("group"),
-  )?.[1];
+  const group = params.get("group");
+  const ids =
+    needsRecordSets(id, params) && group !== null && Object.hasOwn(recordSets, group)
+      ? recordSets[group]
+      : undefined;
   if (params.has("group") && !ids) {
     return [];
   }
