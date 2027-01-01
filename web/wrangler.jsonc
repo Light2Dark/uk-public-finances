@@ -1,0 +1,7 @@
+{
+  "name": "uk-public-finances",
+  "compatibility_date": "2027-01-01",
+  "assets": {
+    "directory": "./dist",
+  },
+}
