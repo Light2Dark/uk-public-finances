@@ -8,11 +8,11 @@ Reports are available as Parquet in `data/uk/2025-26/`, with CSV exports for all
 |---|---|---|
 | Where did spending go? | `programme_summary` → `programmes` → `regional_spending` | Filter by function and subfunction, then use segment_code for the underlying country and regional estimates. Include non-identifiable rows for UK totals. |
 | What did departments buy? | `programme_costs` | OSCAR budget components by segment, economic category and account. Include offsets. These codes have no assumed one-to-one link to CRA programmes. |
-| Which benefits were paid? | `benefits` | [DWP Table 1a](https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026), nominal outturn. Exclude is_total. A zero for Child Benefit reflects DWP coverage. |
+| Which benefits were paid? | `benefits` | [DWP Table 1a](https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026), nominal outturn. Exclude is_total. A zero for Child Benefit reflects DWP coverage. Blank outturn rows remain present with null amounts. |
 | What did HMRC collect? | `tax_cash` | [HMRC annual receipts](https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk). Sum level=tax only. Detail overlaps parents. Blank amounts retain the source's [X] marker as null. |
 | How was the deficit financed? | `financing` | ONS REC1 and REC2 reconcile borrowing to cash requirement. PSA8A_1 shows outstanding gross debt by instrument at year end. Exclude is_total and keep each category separate. |
 
-The [CRA database](https://www.gov.uk/government/statistics/country-and-regional-analysis-2026) includes current and capital segments. Its national totals are in `cra_controls`. DWP, HMRC and OSCAR are separate cross-checks. Adding any of them to CRA would double count.
+The [CRA database](https://www.gov.uk/government/statistics/country-and-regional-analysis-2026) includes current and capital segments. Its national totals are in `cra_controls`. DWP, HMRC and OSCAR are separate cross-checks. Adding DWP benefits or OSCAR departmental costs to CRA would double count spending; HMRC cash receipts are a separate cash-basis revenue measure and must not be added to spending totals.
 
 ```sql
 SELECT department, programme, sum(amount_gbp) AS gbp
@@ -90,4 +90,4 @@ The [Scottish reconciliation](uk-research.md#scottish-block-grants) produces `sc
 
 After `uv run finances run`, use `data/uk/2025-26/service_comparison.csv` to compare OSCAR TES rows with CRA programmes. Group by department and spending_function, or spending_function and spending_type. The signed difference is OSCAR less CRA. A blank source amount means no matching record. Only difference_gbp treats missing amounts as zero. confirmed_gbp is an alternative subtotal within oscar_gbp. Programme lists show source labels and do not define a one-to-one crosswalk. Department uses the CRA organisation mapping where available and the OSCAR group otherwise.
 
-Use `service_economics.csv` for department by economic category, with organisation, function and spending type available for filtering. Values come from OSCAR alone because CRA has no corresponding economic category. Aggregate both exports to their common dimensions before joining to prevent multiplication of amounts. These tables cover overlapping spending and must never be added together.
+Use `service_economics.csv` for department by economic category, with organisation, function and spending type available for filtering. Amounts come from OSCAR alone because CRA has no corresponding economic category; department labels reuse the CRA organisation mapping where available and the OSCAR group otherwise, matching `service_comparison`. Aggregate both exports to their common dimensions before joining to prevent multiplication of amounts. These tables cover overlapping spending and must never be added together.

@@ -15,4 +15,4 @@ uv run finances run
 
 Review the generated quality report. In the pull request, describe which totals moved and why. Include a test for changed accounting behaviour. Preserve published controls independently of reconstructions. Keep assumptions in separate scenarios.
 
-For new sources, record the publisher, licence, edition, units, URL and hash. Review headers, scope, totals and signs before changing parser assumptions. Follow the [methodology](docs/methodology.md) and [data terms](DATA-LICENSE.md). Keep cached workbooks and generated reports out of commits.
+For new sources, record the publisher, licence, edition, units, URL and hash. Review headers, scope, totals and signs before changing parser assumptions. Follow the [methodology](docs/methodology.md) and [data terms](DATA-LICENSE.md). Keep cached workbooks and generated data under `data/`, `web/src/workbook-data/` and `web/public/source-data/` out of commits; the tracked snapshots in `web/src/spending/` are intentionally committed.
