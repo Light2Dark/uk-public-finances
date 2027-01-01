@@ -132,24 +132,34 @@ function VerifyPrompt() {
         Verify with your AI
       </h3>
       <div className="relative">
-        <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-white p-4 pr-12 text-sm leading-relaxed whitespace-pre-wrap">
-          {prompt}
-        </pre>
+        <textarea
+          readOnly
+          aria-label="Verification prompt"
+          spellCheck={false}
+          rows={8}
+          value={prompt}
+          className="block w-full resize-none rounded-lg border border-slate-200 bg-white p-4 pr-12 font-mono text-sm leading-relaxed"
+        />
         <button
           type="button"
-          aria-label={status === "copied" ? "Prompt copied" : "Copy prompt"}
-          title={status === "copied" ? "Prompt copied" : "Copy prompt"}
+          aria-label="Copy prompt"
+          title="Copy prompt"
           className="absolute top-2 right-2 border border-slate-300 bg-white"
           onClick={() => void copy()}
         >
           {status === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
         </button>
       </div>
-      {status === "failed" && (
-        <output className="mt-2 block text-sm text-amber-800">
-          Could not copy automatically. Select the prompt above.
-        </output>
-      )}
+      <output
+        aria-live="polite"
+        className={status === "failed" ? "mt-2 block text-sm text-amber-800" : "sr-only"}
+      >
+        {status === "copied"
+          ? "Prompt copied"
+          : status === "failed"
+            ? "Could not copy automatically. Select the prompt above."
+            : ""}
+      </output>
     </div>
   );
 }
