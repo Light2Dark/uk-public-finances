@@ -30,7 +30,9 @@ where exists (select 1 from scotland_offsets
 -- These are provisional comparisons and never enter the spending totals.
 create table scotland as
 with reserve(del_budget, additions_gbp) as (
-    values ('Resource DEL', 312000000), ('Capital DEL', 42100000 + 4000000)
+    select case when "Table 19 provisional additions"='Resource' then 'Resource DEL'
+                else 'Capital DEL' end, sum(GBP)::bigint
+    from read_csv('mappings/scotland_reserve.csv', header=true) group by 1
 ), offsets as (
     select del_budget, ame_budget, sum(ame_gbp)::bigint as ame_offset_gbp
     from scotland_offsets group by all

@@ -25,15 +25,10 @@ export function Methodology() {
       </p>
       <p>
         Function, geography, department and current or capital spending use{" "}
-        <a href="https://www.gov.uk/government/statistics/country-and-regional-analysis-2026">
-          Treasury CRA
-        </a>
-        . Economic categories use{" "}
-        <a href="https://www.gov.uk/government/statistics/public-spending-statistics-release-november-2026">
-          November Table 10
-        </a>
-        . Each has its own accounting adjustments. Both reach £1,365.598bn before the £2.601bn
-        difference to the later ONS total. The sector view uses ONS directly.
+        <a href="#/sources/cra">Treasury CRA</a>. Economic categories use{" "}
+        <a href="#/sources/tes?sheet=Table_10">November Table 10</a>. Each has its own accounting
+        adjustments. Both reach £1,365.598bn before the £2.601bn difference to the later ONS total.
+        The sector view uses ONS directly.
       </p>
       <p>
         Local government contributes £85.742bn after consolidation. The{" "}
@@ -92,6 +87,10 @@ export function Methodology() {
         particular service.
       </p>
       <h2>Where do the figures come from?</h2>
+      <p>
+        <a href="#/sources">Browse all sources</a> for publication dates, original files and the
+        records used here.
+      </p>
       <p>
         The Office for National Statistics (ONS) published the{" "}
         <a href={workbookUrl}>source workbook</a> on {published} with its{" "}

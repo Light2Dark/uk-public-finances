@@ -94,13 +94,19 @@ const implied = (
 ).map(([s, b]) => {
   const spend = ons("sector", s);
   const borrow = ons("sector", b);
-  return line(
-    "implied" + s,
-    spend.name,
-    spend.value - borrow.value,
-    "Implied receipts equal sector expenditure less net borrowing.",
-    "ONS Appendix A · " + spend.cell + " less " + borrow.cell,
-  );
+  if (!spend.cell || !borrow.cell) {
+    throw Error("Missing receipt inputs");
+  }
+  return {
+    ...line(
+      "implied" + s,
+      spend.name,
+      spend.value - borrow.value,
+      "Implied receipts equal sector expenditure less net borrowing.",
+      "ONS Appendix A · " + spend.cell + " less " + borrow.cell,
+    ),
+    inputs: [spend.cell, borrow.cell],
+  };
 });
 const publicFunding = [
   ...left.filter((x) => x.id !== "-NMFJ"),
@@ -141,7 +147,7 @@ const revision = line(
   "ONS PSA6L · " + comparisonDates,
   changes,
 );
-function reconcile(items: Item[], adjustment: number, source: string) {
+function reconcile(items: Item[], adjustment: number, source: string, dataset: "tes" | "regions") {
   const residual = managed - adjustment - sum(items);
   if (Math.abs(residual) > 1e6) {
     throw Error("Service control mismatch");
@@ -156,20 +162,26 @@ function reconcile(items: Item[], adjustment: number, source: string) {
       "bridge",
       "Reconciliation",
       [
-        line(
-          "rounding",
-          "Published residual",
-          residual,
-          "Published services less the sum of displayed source records.",
-          source,
-        ),
-        line(
-          "adjustments",
-          "Accounting adjustments",
-          adjustment,
-          "Accounting differences between services and total managed expenditure.",
-          source,
-        ),
+        {
+          ...line(
+            "rounding",
+            "Published residual",
+            residual,
+            "Published services less the sum of displayed source records.",
+            source,
+          ),
+          dataset,
+        },
+        {
+          ...line(
+            "adjustments",
+            "Accounting adjustments",
+            adjustment,
+            "Accounting differences between services and total managed expenditure.",
+            source,
+          ),
+          dataset,
+        },
         revision,
       ],
       "Treasury and ONS · " + comparisonDates,
@@ -279,7 +291,7 @@ function branches(dimensions: string[], data = services, prefix = "cra") {
   return branch(data.rows, 0, prefix);
 }
 function tree(dimensions: string[], data = services) {
-  return reconcile(branches(dimensions, data), controls["A.1a!F29"], cra + " · A.1a");
+  return reconcile(branches(dimensions, data), controls["A.1a!F29"], cra + " · A.1a", "regions");
 }
 function spendingBy(by: Classification) {
   switch (by) {
@@ -313,6 +325,7 @@ function spendingBy(by: Classification) {
         items.sort((a, b) => Math.abs(b.value) - Math.abs(a.value)),
         adjustment.amount,
         pss,
+        "tes",
       );
     }
   }

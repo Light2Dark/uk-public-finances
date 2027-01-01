@@ -1,4 +1,4 @@
-import { editions } from "./editions";
+import { oscarLink, sheetLink } from "../library";
 import history from "./service-history.json";
 
 const millions = (value: number) =>
@@ -64,16 +64,46 @@ export function ServiceHistory() {
               .filter((item) => item.org === org)
               .map((item) => (
                 <p key={item.year} className="my-2">
-                  <a className="underline" href={item.url}>
+                  <a
+                    className="underline"
+                    href={
+                      oscarLink(item.year) +
+                      "?org=" +
+                      org +
+                      "&sub=" +
+                      (org === "ESC066" ? "SUB040300" : "SUB030101")
+                    }
+                  >
                     OSCAR {item.year}
                   </a>{" "}
                   ·{" "}
-                  {item.entries
-                    .map((entry) => `Row ${entry.row} (${entry.esa}) ${millions(entry.amount)}`)
-                    .join(", ") || "No adjustment"}
+                  <a
+                    className="underline"
+                    href={
+                      sheetLink("cra") +
+                      "?org=" +
+                      org +
+                      "&sub=" +
+                      (org === "ESC066" ? "SUB040300" : "SUB030101") +
+                      "&year=" +
+                      item.year
+                    }
+                  >
+                    Regional rows
+                  </a>
+                  {item.entries.map((entry) => (
+                    <a
+                      className="ml-3 underline"
+                      key={entry.row}
+                      href={oscarLink(item.year, entry.row)}
+                    >
+                      Row {entry.row} ({entry.esa}) {millions(entry.amount)}
+                    </a>
+                  ))}
+                  {!item.entries.length && " · No adjustment"}
                 </p>
               ))}
-            <a className="underline" href={editions.cra.url}>
+            <a className="underline" href={sheetLink("cra")}>
               Regional database · November 2026
             </a>
           </details>

@@ -1,6 +1,8 @@
 import { useState } from "react";
 
+import { rows } from "../accounts";
 import { money } from "../accounts";
+import { sheetLink } from "../library";
 import { workbookUrl } from "../source";
 import bridge from "./bridge.json";
 import { capitalControl, capitalScenario, comparisonBase } from "./capital";
@@ -46,9 +48,7 @@ export function Bridge() {
             <option value="control">{publishedOn(editions.ons)} · Later estimate</option>
           </select>
         </label>
-        <a href={earlier ? editions.ons_september.url : workbookUrl}>
-          {earlier ? "Download ONS workbook" : "Open ONS workbook"}
-        </a>
+        <a href={earlier ? sheetLink("ons_september") : workbookUrl}>Open ONS workbook</a>
       </div>
       <p className="text-sm">
         Both editions cover April 2025 to March 2026. The earlier edition matches Treasury’s
@@ -95,11 +95,51 @@ export function Bridge() {
               <tr className="border-t border-slate-200" key={r.label}>
                 <td className="p-2 text-left">
                   {r.label}
-                  <div className="text-xs text-slate-500">{r.series.join(" · ")}</div>
+                  <div className="text-xs text-slate-500">
+                    {r.series.map((series) => {
+                      const ref = rows.find(
+                        (line) => line.series === series && line.flow === "spending",
+                      )?.source_cell;
+                      return (
+                        <a
+                          className="mr-2 underline"
+                          key={series}
+                          href={sheetLink(earlier ? "ons_september" : "ons", ref)}
+                        >
+                          {series}
+                        </a>
+                      );
+                    })}
+                  </div>
                 </td>
                 {[base(r), r.adjustment, r[edition], difference(r)].map((v, i) => (
                   <td key={i} className="p-2 whitespace-nowrap" title={exact(v)}>
-                    {display(v)}
+                    {i === 0 ? (
+                      <a
+                        className="underline"
+                        href={
+                          sheetLink("oscar") +
+                          "?group=" +
+                          r.series[0] +
+                          (excludeWelsh && r.welshSubmitted ? "&welsh=1" : "") +
+                          (excludeScottish && r.scottishProvision ? "&scottish=1" : "")
+                        }
+                      >
+                        {display(v)}
+                      </a>
+                    ) : i === 1 ? (
+                      <a
+                        className="underline"
+                        href={sheetLink(
+                          "november",
+                          "Table_8_" + r.cell.slice(1, 4) + "!" + r.cell.slice(5),
+                        )}
+                      >
+                        {display(v)}
+                      </a>
+                    ) : (
+                      display(v)
+                    )}
                     {i === 1 && (
                       <details className="text-xs">
                         <summary className="cursor-pointer py-1 text-teal-700">{r.cell}</summary>
@@ -107,7 +147,14 @@ export function Bridge() {
                           {r.components.map((component) => (
                             <div key={component.cell} className="flex justify-between gap-3">
                               <dt>
-                                {component.cell} · {component.label}
+                                <a
+                                  href={sheetLink(
+                                    "november",
+                                    "Table_8_" + r.cell.slice(1, 4) + "!" + component.cell,
+                                  )}
+                                >
+                                  {component.cell} · {component.label}
+                                </a>
                               </dt>
                               <dd className="whitespace-nowrap">{display(component.amount)}</dd>
                             </div>
@@ -171,8 +218,8 @@ export function Bridge() {
           in the underlying estimates.
         </p>
       </details>
-      <a className="text-sm text-teal-700 underline" href={editions.november.url}>
-        Treasury budget tables · {publishedOn(editions.november)} (XLSX)
+      <a className="text-sm text-teal-700 underline" href={sheetLink("november", "Table_8_(b)")}>
+        Treasury budget tables · {publishedOn(editions.november)}
       </a>
     </section>
   );

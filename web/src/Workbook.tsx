@@ -2,17 +2,14 @@ import { Download, Search } from "lucide-react";
 import { useMemo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { rows } from "./accounts";
+import { dataset } from "./library";
 import { searchWorkbook, type Figure } from "./search/workbook";
 import { published, resolveSource, sourceUrl, workbookUrl } from "./source";
 import metadata from "./workbook-data/metadata.json";
 import { displayNumber, type Sheet, loaders, sheets } from "./worksheet";
 
-const archives = import.meta.glob<string>("../../sources/archive/*.xlsx", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-const file = archives["../../sources/archive/" + metadata.archive];
+const ons = dataset("ons");
+const file = ons.download;
 const master = "Master";
 const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 10 });
 const fields = ["Flow", "Category", "Account", "Series", "Source", "Amount (£)"];
@@ -195,7 +192,7 @@ export default function Workbook({ hash }: { hash: string }) {
   return (
     <section className="flex h-[calc(100dvh-8rem)] min-h-96 flex-col">
       <div className="flex flex-wrap items-center gap-4 py-5">
-        <h1 className="mr-auto text-2xl font-semibold tracking-tight">Workbook</h1>
+        <h1 className="mr-auto text-2xl font-semibold tracking-tight">ONS · November 2026</h1>
         <search
           className="relative"
           onBlur={(e) => {
@@ -325,6 +322,10 @@ export default function Workbook({ hash }: { hash: string }) {
           <Worksheet key={sheet} sheet={sheet} cell={cell} />
         )}
       </div>
+      <details className="text-xs text-slate-500">
+        <summary className="cursor-pointer">Archive verification</summary>
+        <p className="break-all">SHA-256 · {ons.sha256}</p>
+      </details>
       <nav aria-label="Worksheets" className="flex overflow-x-auto bg-slate-50 text-sm">
         {[master, ...sheets].map((name) => (
           <a

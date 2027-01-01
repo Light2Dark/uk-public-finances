@@ -15,6 +15,8 @@ export type Item = Readonly<{
   value: number;
   children: readonly Item[];
   source?: string;
+  inputs?: readonly string[];
+  dataset?: "tes" | "regions";
   cell?: string;
   dimension?: { field: string; label: string };
   revision?: { before: number; after: number; cell: string; previousCell: string };

@@ -12,7 +12,9 @@ The Sankey opens on public sector spending by function. Switch to geography, dep
 
 After rebuilding the datasets, run `uv run python -m public_finances.explorer`, `uv run python -m public_finances.service_history` and `(cd web && pnpm exec vp fmt src/spending/*.json)` to refresh them. Each snapshot stores dimension dictionaries, then rows of dimension indices followed by the workbook row and signed pounds. Zero records are omitted. The Sankey uses the regional records for contextual grouping. See [classification research](docs/uk-research.md#connecting-function-and-economic-category) for coverage and limits on the seven-group comparison.
 
-The React app in `web/` uses the tracked `ons_2025_26.csv` at build time. The dev and build commands use uv to export the archived ONS workbook into lazy-loaded worksheet files. Use uv, Node.js 26 and pnpm 12.
+The React app in `web/` uses the tracked `ons_2025_26.csv` at build time. The Sources tab links each publication to its worksheets or selected records. Existing ONS workbook links still work. Inspector and statement links preserve the selection’s source filters. The statement CSV includes calculation descriptions and source URLs.
+
+The dev, test, check and build commands use uv to verify the source registry and generate worksheet files. The first run needs network access for uncached sources. Subsequent runs reuse compressed sheets under `web/public/source-data`. Remove this generated directory to rebuild all sheets after changing the exporter. Spreadsheet views present cached values, not live formulas or embedded charts. The Scottish reserve, MOD and ONS time series downloads are the selected CSV extracts used in calculations. Use uv, Node.js 26 and pnpm 12.
 
 ```sh
 cd web

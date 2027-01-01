@@ -203,6 +203,7 @@ def export() -> None:
         )
         book = load_workbook("data/raw/november.xlsx", read_only=True, data_only=True)
         bridge = []
+        record_sets = {}
         for label, groups, series, sheet, row in [
             (
                 "Goods and services",
@@ -236,18 +237,20 @@ def export() -> None:
                 37,
             ),
         ]:
-            base, welsh_submitted, scottish_provision = db.execute(
+            base, welsh_submitted, scottish_provision, records = db.execute(
                 """select sum(amount_gbp), coalesce(sum(amount_gbp) filter (
                     where department='Welsh Government' and status_code='Submitted'
                     and type_long_name='FINAL OUTTURN'), 0),
                     coalesce(sum(amount_gbp) filter (where segment_l4_code='X075A523'
-                    and budget='Capital Departmental AME' and psat_code='GDFCF'), 0)
+                    and budget='Capital Departmental AME' and psat_code='GDFCF'), 0),
+                    list(source_row order by source_row) filter (where amount_gbp<>0)
                 from oscar join classified using(source_row)
                 where treatment='mapped' and organisation_type_long_name='CENTRAL GOVERNMENT'
                 and sector_code='CG' and psat_code in ?
                 and (not ? or budget like 'Capital%')""",
                 [groups, series == ["MS5Z"]],
-            ).fetchone() or (None, None, None)
+            ).fetchone() or (None, None, None, None)
+            record_sets[series[0]] = records
             control, count = db.execute(
                 "select sum(amount_gbp), count(*) from central_accounts where series in ?",
                 [series],
@@ -305,6 +308,7 @@ def export() -> None:
                 }
             )
         book.close()
+        (TARGET / "bridge-records.json").write_text(json.dumps(record_sets))
         (TARGET / "bridge.json").write_text(json.dumps(bridge, indent=2) + "\n")
 
 

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "workbook": "cd .. && uv run python -m public_finances.workbook",
+    "workbook": "cd .. && uv run python -m public_finances.workbook && uv run python -m public_finances.source_library",
     "dev": "pnpm workbook && vp dev",
     "build": "pnpm workbook && tsc --noEmit && vp build",
     "test": "pnpm workbook && vp test run",

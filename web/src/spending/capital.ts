@@ -1,3 +1,4 @@
+import { sheetLink } from "../library";
 import bridge from "./bridge.json";
 import capital from "./capital.json";
 
@@ -17,20 +18,35 @@ export function comparisonBase(item: (typeof bridge)[number], excluded: Exclusio
 }
 export function capitalScenario(excluded: Exclusions) {
   const capitalSteps = [
-    { name: "Mapped OSCAR capital budgets", amount: formation.base },
+    {
+      name: "Mapped OSCAR capital budgets",
+      amount: formation.base,
+      url: sheetLink("oscar") + "?group=MS5Z",
+    },
     ...(excluded.welsh
       ? [{ name: "Exclude Welsh submitted final outturn", amount: -formation.welshSubmitted }]
       : []),
     ...(excluded.scottish
       ? [{ name: "Exclude Scottish capital provision", amount: -formation.scottishProvision }]
       : []),
-    ...capital.supplements,
-    { name: "Remove budget inventories and valuables · 8(c) F10", amount: capital.removal },
-    { name: "Fixed capital adjustment · 8(c) F33", amount: formation.adjustment },
+    ...capital.supplements.map((step) => ({
+      ...step,
+      url: step.name === "Defence" ? sheetLink("mod") : sheetLink("november", "Table_4!F13"),
+    })),
+    {
+      name: "Remove budget inventories and valuables · 8(c) F10",
+      amount: capital.removal,
+      url: sheetLink("november", "Table_8_(c)!F10"),
+    },
+    {
+      name: "Fixed capital adjustment · 8(c) F33",
+      amount: formation.adjustment,
+      url: sheetLink("november", "Table_8_(c)!F33"),
+    },
     {
       name: "ONS inventories and valuables · ANMY",
       amount: capital.replacement,
-      url: "https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinances",
+      url: sheetLink("capital"),
     },
   ];
   const estimate = capitalSteps.reduce((sum, step) => sum + step.amount, 0);

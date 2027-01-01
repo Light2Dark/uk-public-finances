@@ -17,7 +17,6 @@ import { LogoMark } from "./Logo";
 import { Methodology } from "./Methodology";
 import { readLocation, resolveView } from "./navigation";
 import { AccountSearch } from "./search/AccountSearch";
-import { workbookUrl } from "./source";
 import { Statement } from "./Statement";
 
 function ThemeToggle() {
@@ -42,6 +41,7 @@ function ThemeToggle() {
   );
 }
 
+const Sources = lazy(() => import("./Sources"));
 const Workbook = lazy(() => import("./Workbook"));
 export function App() {
   const [hash, setHash] = useState(location.hash);
@@ -50,14 +50,20 @@ export function App() {
   const workbook = hash.startsWith("#/workbook/");
   const methodology = hash === "#/methodology";
 
-  const exploring = !workbook && !methodology;
+  const sources = hash.startsWith("#/sources");
+  const libraryPage = sources ? hash.split("?")[0] : "";
+  const exploring = !workbook && !methodology && !sources;
   const scroll = useRef(0);
   useLayoutEffect(() => {
     function navigate() {
       if (exploring) {
         scroll.current = window.scrollY;
       }
-      if (!location.hash.startsWith("#/workbook/") && location.hash !== "#/methodology") {
+      if (
+        !location.hash.startsWith("#/sources") &&
+        !location.hash.startsWith("#/workbook/") &&
+        location.hash !== "#/methodology"
+      ) {
         setExplorerHash(location.hash);
       }
       setHash(location.hash);
@@ -67,7 +73,7 @@ export function App() {
   }, [exploring]);
   useLayoutEffect(() => {
     window.scrollTo(0, exploring ? scroll.current : 0);
-  }, [exploring, methodology]);
+  }, [exploring, methodology, libraryPage]);
 
   const model = useMemo(() => diagram(scope, by), [scope, by]);
   return (
@@ -92,11 +98,11 @@ export function App() {
             Explorer
           </a>
           <a
-            href={workbookUrl}
-            aria-current={workbook ? "page" : undefined}
+            href="#/sources"
+            aria-current={workbook || sources ? "page" : undefined}
             className="underline-offset-8 aria-[current=page]:text-teal-700 aria-[current=page]:underline"
           >
-            Workbook
+            Sources
           </a>
           <a
             href="#/methodology"
@@ -111,8 +117,16 @@ export function App() {
           <ThemeToggle />
         </div>
       </header>
+      {sources && (
+        <Suspense fallback={<p>Loading sources…</p>}>
+          <Sources hash={hash} />
+        </Suspense>
+      )}
       {workbook && (
         <Suspense fallback={<p>Loading workbook…</p>}>
+          <a className="mt-5 inline-block text-sm text-teal-700" href="#/sources">
+            ← All sources
+          </a>
           <Workbook hash={hash} />
         </Suspense>
       )}

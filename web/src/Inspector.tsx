@@ -3,6 +3,8 @@ import { ArrowLeft, Scan, Check, ChevronDown } from "lucide-react";
 
 import { money, type Route, type Item } from "./accounts";
 import { groupOptions, type Diagram } from "./diagram";
+import { evidence } from "./evidence";
+import { sheetLink } from "./library";
 import { published, sourceUrl } from "./source";
 import { editions, publishedOn } from "./spending/editions";
 
@@ -34,6 +36,7 @@ export function Inspector({
 }) {
   const { left, total } = model;
   const { item, ancestors } = route;
+  const proof = evidence(route);
   const parent = ancestors.at(-1);
   const available = groupOptions(route);
   const groupedBy = item.children[0]?.dimension?.field;
@@ -185,9 +188,9 @@ export function Inspector({
         <div className="mt-2 grid gap-2 tabular-nums">
           <a
             className="flex justify-between text-teal-800 underline"
-            href={editions.ons_september.url}
+            href={sheetLink("ons_september", item.revision.previousCell)}
           >
-            <span>{publishedOn(editions.ons_september)} · XLSX</span>
+            <span>{publishedOn(editions.ons_september)}</span>
             {money(item.revision.before)}
           </a>
           <a
@@ -199,16 +202,23 @@ export function Inspector({
           </a>
         </div>
       )}
-      {item.cell ? (
-        <a
-          href={sourceUrl(item.cell)}
-          className="mt-2 inline-block font-mono text-xs text-teal-800 hover:underline"
-        >
-          {item.cell} · {item.id}
-        </a>
-      ) : item.children.length ? (
-        <p className="mt-1 text-slate-500">Calculated from signed components</p>
-      ) : null}
+      {!item.revision && (
+        <div className="mt-2 grid gap-1">
+          {proof.method !== "Published" && !item.inputs && (
+            <p className="text-slate-500">{proof.method}</p>
+          )}
+          {proof.links.map((link) => (
+            <a
+              key={link.url}
+              href={link.url}
+              className="text-teal-800 underline underline-offset-2"
+            >
+              {link.label}
+              {item.cell ? " · " + item.id : ""}
+            </a>
+          ))}
+        </div>
+      )}
     </aside>
   );
 }

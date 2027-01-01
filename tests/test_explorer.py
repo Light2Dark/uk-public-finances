@@ -29,6 +29,7 @@ def test_browser_snapshots_match_rebuilt_sources(
         "transactions.txt",
         "budgets.txt",
         "bridge.json",
+        "bridge-records.json",
         "capital.json",
         "controls.json",
         "economic.json",

@@ -3,6 +3,7 @@ import { Fragment, useMemo, useState } from "react";
 
 import { type Item } from "./accounts";
 import type { Diagram } from "./diagram";
+import { evidence } from "./evidence";
 import { sourceUrl } from "./source";
 import { statementCsv, statementName } from "./statementCsv";
 
@@ -12,6 +13,13 @@ export function Statement({ model }: { model: Diagram }) {
     { name: "Receipts", roots: left.filter((item) => item !== borrowing), amount: receipts },
     { name: "Expenditure", roots: right, amount: total },
   ];
+  const references = useMemo(
+    () =>
+      new Map(
+        routes.filter((r) => !r.item.children.length).map((r) => [r.item.id, evidence(r).links]),
+      ),
+    [routes],
+  );
   const groups = routes.filter(({ item }) => item.children.length).map(({ item }) => item.id);
   const download = useMemo(
     () => "data:text/csv;charset=utf-8," + encodeURIComponent(statementCsv(model)),
@@ -80,6 +88,16 @@ export function Statement({ model }: { model: Diagram }) {
               ) : (
                 <div className="py-1.5 pr-2 pl-3 lg:pl-7">
                   {statementName(item)}{" "}
+                  {!item.cell &&
+                    references.get(item.id)?.map((link) => (
+                      <a
+                        href={link.url}
+                        key={link.url}
+                        className="ml-2 text-xs text-teal-800 underline"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
                   {item.cell && (
                     <a
                       href={sourceUrl(item.cell)}
