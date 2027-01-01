@@ -9,3 +9,4 @@ if (!root) {
   throw new Error("Missing root element");
 }
 createRoot(root).render(<App />);
+void import("./analytics");

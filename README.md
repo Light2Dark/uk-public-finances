@@ -28,6 +28,8 @@ Edit [the account catalogue](web/src/catalogue.ts) to change the diagram hierarc
 
 From `web/`, run `pnpm run check` for formatting, type-aware linting and TypeScript checks. Warnings fail CI. Use `pnpm run fix` to apply automatic fixes, including import and Tailwind class ordering. Run `pnpm test` for the test suite and `pnpm build` to produce the static site in `web/dist/`.
 
+Production builds send anonymous pageviews to PostHog when `VITE_POSTHOG_PROJECT_TOKEN` and `VITE_POSTHOG_API_HOST` are set at build time. Local builds read them from `web/.env.local`; CI reads the `VITE_POSTHOG_*` repository variables. Dev builds and builds without both variables send nothing.
+
 ## Build the datasets
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root. The project pins Python 3.15. The first run downloads fifteen government source files and reads the tracked November ONS archive, verifying all hashes. The November ONS workbook is included because the live download changes.
