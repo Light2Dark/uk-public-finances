@@ -1,5 +1,5 @@
-import { buildRoutes, type Item } from "./accounts";
-import { classifications, scopes, regroup, type Diagram } from "./diagram";
+import { buildRoutes, type Item, type Route } from "./accounts";
+import { classifications, scopes, regroup, type Classification, type Diagram } from "./diagram";
 
 export function readLocation(hash: string) {
   const params = new URLSearchParams(hash.startsWith("#/spending?") ? hash.slice(11) : "");
@@ -39,4 +39,81 @@ export function resolveView(model: Diagram, params: URLSearchParams) {
     open.add(ancestor.id);
   }
   return { route, focus, open, routes, diagram: groups.size ? { ...model, right, routes } : model };
+}
+
+export type SelectionView = {
+  model: Diagram;
+  classification: Classification;
+  params: URLSearchParams;
+  routes: readonly Route[];
+  open: ReadonlySet<string>;
+  focus: Item | undefined;
+};
+
+type SelectionOptions = {
+  toggle?: boolean | undefined;
+  focusBranch?: boolean | undefined;
+  axis?: string | undefined;
+};
+
+export function selectionParams(
+  { model, classification, params, routes, open, focus }: SelectionView,
+  item: Item,
+  { toggle = false, focusBranch = false, axis }: SelectionOptions = {},
+) {
+  const nextRoute = routes.find((r) => r.item === item);
+  if (!nextRoute) {
+    return;
+  }
+  const next = new URLSearchParams(params);
+  next.set("scope", model.scope);
+  next.set("by", classification);
+  next.set("node", item.id);
+  const expanded = new Set(open);
+  if (toggle && item.children.length) {
+    if (expanded.has(item.id)) {
+      for (const r of routes) {
+        if (r.item === item || r.ancestors.includes(item)) {
+          expanded.delete(r.item.id);
+        }
+      }
+    } else {
+      expanded.add(item.id);
+    }
+  }
+  if (axis) {
+    const descendants = new Set(
+      routes.filter((r) => r.ancestors.includes(item)).map((r) => r.item.id),
+    );
+    const fields = params.getAll("axis");
+    next.delete("axis");
+    next.delete("branch");
+    params.getAll("branch").forEach((id, i) => {
+      const field = fields[i];
+      if (field && id !== item.id && !descendants.has(id)) {
+        next.append("branch", id);
+        next.append("axis", field);
+      }
+    });
+    const original = model.routes.find((r) => r.item.id === item.id)?.item;
+    if (original?.children[0]?.dimension?.field !== axis) {
+      next.append("branch", item.id);
+      next.append("axis", axis);
+    }
+    for (const id of descendants) {
+      expanded.delete(id);
+    }
+    expanded.add(item.id);
+  }
+  if (focusBranch) {
+    next.set("focus", item.id);
+    expanded.add(item.id);
+  } else if (focus && item !== focus && !nextRoute.ancestors.includes(focus)) {
+    next.delete("focus");
+  }
+  next.delete("open");
+  for (const id of expanded) {
+    next.append("open", id);
+  }
+  return next;
 }

@@ -6,6 +6,7 @@ import { test, expect } from "vite-plus/test";
 import { diagram, classifications, scopes } from "./diagram";
 import { craSheet, evidence, recordLink } from "./evidence";
 import { dataset, type Dataset } from "./library";
+import { craAmountColumn, oscarAmountColumn } from "./schema";
 import { filterRows, type Grid } from "./sourceRows";
 import bridge from "./spending/bridge.json";
 import { comparisonBase } from "./spending/capital";
@@ -41,7 +42,9 @@ test("linked service rows reproduce deep and regional selections", () => {
     for (const route of routes.filter((_, i) => i % 187 === 0)) {
       const query = new URLSearchParams(recordLink(route).split("?")[1]);
       const results = filterRows(data, query, "cra", craSheet);
-      expect(results.reduce((n, r) => n + Number(r.row[18]) * 1000, 0)).toBe(route.item.value);
+      expect(results.reduce((n, r) => n + Number(r.row[craAmountColumn]) * 1000, 0)).toBe(
+        route.item.value,
+      );
     }
   }
 });
@@ -58,7 +61,7 @@ test("all seven OSCAR comparisons reproduce the linked records with either exclu
           params.set("scottish", "1");
         }
         const records = filterRows(data, params, "oscar", "");
-        expect(records.reduce((sum, r) => sum + Number(r.row[89]) * 1000, 0)).toBe(
+        expect(records.reduce((sum, r) => sum + Number(r.row[oscarAmountColumn]) * 1000, 0)).toBe(
           comparisonBase(row, { welsh, scottish }),
         );
       }
@@ -84,11 +87,14 @@ test("historical CRA and OSCAR links recover both sides of each comparison", () 
       expect(
         filterRows(data, query, "cra", craSheet).reduce((n, r) => n + Number(r.row[col]) * 1000, 0),
       ).toBe(item.cra);
-      expect(filterRows(raw, query, id, "").reduce((n, r) => n + Number(r.row[89]) * 1000, 0)).toBe(
-        item.oscar,
-      );
+      expect(
+        filterRows(raw, query, id, "").reduce(
+          (n, r) => n + Number(r.row[oscarAmountColumn]) * 1000,
+          0,
+        ),
+      ).toBe(item.oscar);
       for (const entry of item.entries) {
-        expect(Number(raw[entry.row - 1]?.[89]) * 1000).toBe(
+        expect(Number(raw[entry.row - 1]?.[oscarAmountColumn]) * 1000).toBe(
           entry.amount * (item.org === "ESC066" ? -1 : 1),
         );
       }
@@ -122,9 +128,11 @@ test("the guide's Treasury cell contributes to the State Pension branch", () => 
   const data = load("cra", craSheet);
   const query = new URLSearchParams(recordLink(route).split("?")[1]);
   const records = filterRows(data, query, "cra", craSheet);
-  expect(Number(data[10955]?.[18])).toBe(21248579);
+  expect(Number(data[10955]?.[craAmountColumn])).toBe(21248579);
   expect(records.some(({ row }) => row === data[10955])).toBe(true);
-  expect(records.reduce((sum, { row }) => sum + Number(row[18]) * 1000, 0)).toBe(route.item.value);
+  expect(records.reduce((sum, { row }) => sum + Number(row[craAmountColumn]) * 1000, 0)).toBe(
+    route.item.value,
+  );
 });
 
 test("reconciliation distinguishes published adjustments from calculated differences", () => {

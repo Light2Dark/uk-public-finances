@@ -26,6 +26,21 @@ export type Item = Readonly<{
 
 export const sum = (items: readonly Item[]) => items.reduce((s, n) => s + n.value, 0);
 
+export function line(
+  id: string,
+  name: string,
+  value: number,
+  description: string,
+  source: string,
+  children: Item[] = [],
+): Item {
+  return { id, name, value, description, source, children };
+}
+
+export function group(id: string, name: string, children: Item[], source: string): Item {
+  return line(id, name, sum(children), "Sum of the signed components below.", source, children);
+}
+
 function resolveAccount(account: Account): Item {
   const { name, description } = account;
   if (!name.trim() || !description.trim()) {
@@ -81,13 +96,3 @@ export function buildRoutes(items: readonly Item[], ancestors: readonly Item[] =
 }
 
 export const routes = buildRoutes([...left, ...right]);
-
-export const money = (n: number) =>
-  n === 0
-    ? "£0"
-    : (n < 0 ? "−" : "") +
-      "£" +
-      (Math.abs(n) / (Math.abs(n) < 1e9 ? 1e6 : 1e9)).toLocaleString("en-GB", {
-        maximumFractionDigits: 3,
-      }) +
-      (Math.abs(n) < 1e9 ? "m" : "bn");

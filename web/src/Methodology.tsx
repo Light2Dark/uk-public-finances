@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
 
-import { money } from "./accounts";
 import explorerDark from "./assets/explorer-dark.png";
 import explorerLight from "./assets/explorer-light.png";
 import { CalculationVideo } from "./CalculationVideo";
 import { diagram } from "./diagram";
 import { craSheet, recordLink } from "./evidence";
+import { money, poundsBillions, poundsMillions } from "./format";
 import { sheetLink } from "./library";
 import { sourceUrl } from "./source";
 import { Bridge } from "./spending/Bridge";
@@ -29,8 +29,6 @@ if (
   throw Error("Local government accounts do not reconcile");
 }
 const gross = { revenue, expenditure, borrowing };
-const localBillions = (amountInMillions: number) =>
-  "£" + (amountInMillions / 1000).toFixed(3) + "bn";
 
 const model = diagram("Public sector", "Function");
 const pension = model.routes.find((r) => r.item.programmeCode === "S032A044");
@@ -41,8 +39,6 @@ if (!pension || !revision || !goods) {
 }
 const goodsGap = reconcile(goods.base, goods.adjustment, goods.earlier);
 const goodsGapLater = reconcile(goods.base, goods.adjustment, goods.control);
-const millions = (amount: number) =>
-  "£" + (amount / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 3 }) + "m";
 const example = pension;
 const change = revision;
 const earlier = model.total - change.value;
@@ -458,10 +454,10 @@ export default function Methodology() {
         <p>Sometimes two sources still disagree after we account for known differences.</p>
         <p>
           For 2025–26, in its 21 October 2026 edition the ONS reported{" "}
-          <strong>{millions(goodsGap)} more</strong> in central government spending on goods and
-          services than departmental accounts showed after Treasury adjustments. Its 22 December
-          edition reduced that gap to {millions(goodsGapLater)}. We haven’t been able to explain the
-          remaining difference.
+          <strong>{poundsMillions(goodsGap)} more</strong> in central government spending on goods
+          and services than departmental accounts showed after Treasury adjustments. Its 22 December
+          edition reduced that gap to {poundsMillions(goodsGapLater)}. We haven’t been able to
+          explain the remaining difference.
         </p>
         <button
           type="button"
@@ -492,13 +488,14 @@ export default function Methodology() {
           <summary>Accounting definitions</summary>
           <p>
             The ONS <a href={sourceUrl("PSA6H_3!C" + (localRow + 1))}>local government account</a>{" "}
-            shows {localBillions(gross.expenditure)} in spending and {localBillions(gross.revenue)}{" "}
-            in revenue. After transfers between public bodies are removed,{" "}
+            shows {poundsBillions(gross.expenditure)} in spending and{" "}
+            {poundsBillions(gross.revenue)} in revenue. After transfers between public bodies are
+            removed,{" "}
             <a href="#/spending?scope=Local+government">
               local government spending in the Explorer
             </a>{" "}
-            is {localBillions(local.total / 1e6)}. Net borrowing stays at{" "}
-            {localBillions(gross.borrowing)} in both accounts.
+            is {poundsBillions(local.total / 1e6)}. Net borrowing stays at{" "}
+            {poundsBillions(gross.borrowing)} in both accounts.
           </p>
           <p>
             For public corporations, funded pension schemes and the Bank of England, we subtract net

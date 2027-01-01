@@ -3,16 +3,7 @@ import { sheetLink } from "./library";
 import economic from "./spending/economic.json";
 
 export const craSheet = "CRA 2026 database";
-export const dimensions = new Map<string, number>([
-  ["Department", 0],
-  ["Organisation", 1],
-  ["Programme", 3],
-  ["Function", 4],
-  ["Subfunction", 7],
-  ["Spending type", 9],
-  ["Region", 12],
-  ["Country", 13],
-]);
+
 export function recordLink(route: Route) {
   const query = new URLSearchParams({ sheet: craSheet });
   for (const item of [...route.ancestors, route.item]) {

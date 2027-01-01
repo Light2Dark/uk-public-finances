@@ -1,8 +1,9 @@
 import { Minus, Plus, RotateCcw } from "lucide-react";
 import { useMemo, useLayoutEffect, useRef, useState } from "react";
 
-import { type Route, type Item, money } from "../accounts";
+import { type Route, type Item } from "../accounts";
 import type { Diagram } from "../diagram";
+import { money } from "../format";
 import { column, layout } from "./layout";
 import { useExpansion } from "./useExpansion";
 import { usePinchZoom, type ZoomAnchor } from "./usePinchZoom";

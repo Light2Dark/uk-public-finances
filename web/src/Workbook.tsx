@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useMemo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { rows } from "./accounts";
+import { columnName, parseCell } from "./columns";
 import { dataset } from "./library";
 import { searchWorkbook, type Figure } from "./search/workbook";
 import { resolveSource, sourceUrl, workbookUrl } from "./source";
@@ -85,13 +86,14 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
   }
   const data = worksheet.rows;
   const columns = Array.from({ length: Math.max(...data.map((row) => row.length)) }, (_, i) =>
-    String.fromCharCode(65 + i),
+    columnName(i),
   );
   const numericColumns = columns.map(
     (_, j) => j > 0 && data.some((row) => typeof row[j] === "number"),
   );
-  const x = columns.indexOf(cell[0] ?? "");
-  const y = Number(cell.slice(1)) - 1;
+  const position = parseCell(cell);
+  const x = position?.column ?? -1;
+  const y = position?.row ?? -1;
   const value = data[y]?.[x];
   const record = rows.find((row) => row.source_cell === sheet + "!" + cell);
   return (
@@ -99,7 +101,7 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
       <div className="flex items-center gap-4 border-b border-slate-200 py-2 text-sm">
         <strong className="px-3 text-teal-800">{cell}</strong>
         <span className="max-h-20 overflow-auto">
-          {x < 0 || !data[y]
+          {x < 0 || x >= columns.length || !data[y]
             ? "Cell unavailable"
             : record
               ? `${record.label} · ${record.series} · £${number.format(Number(record.amount_gbp))}`

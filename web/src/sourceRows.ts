@@ -1,5 +1,6 @@
-import { craSheet, dimensions } from "./evidence";
+import { craSheet } from "./evidence";
 import type { Dataset } from "./library";
+import { craAmountColumn, craDimensions, craSegmentColumn, craSpendingTypeColumn } from "./schema";
 import recordSets from "./spending/bridge-records.json";
 type Cell = string | number | boolean | null;
 export type Grid = Cell[][];
@@ -36,7 +37,7 @@ export function filterRows(
   const org = header.indexOf("ORGANISATION_CODE");
   const sub = header.indexOf("SUB_FUNCTION_CODE");
   const tes = header.indexOf("TES_CODE");
-  const selected = [...dimensions].filter(([key]) => isCra && params.has(key));
+  const selected = [...craDimensions].filter(([key]) => isCra && params.has(key));
   return data
     .map((row, i) => ({ row, n: i + 1 }))
     .filter(({ row, n }) => {
@@ -72,9 +73,9 @@ export function filterRows(
       if (
         params.has("org") &&
         isCra &&
-        (!String(row[2]).startsWith(params.get("org") + "-") ||
-          !String(row[2]).endsWith(params.get("sub") ?? "") ||
-          row[9] !== "TES_CUR")
+        (!String(row[craSegmentColumn]).startsWith(params.get("org") + "-") ||
+          !String(row[craSegmentColumn]).endsWith(params.get("sub") ?? "") ||
+          row[craSpendingTypeColumn] !== "TES_CUR")
       ) {
         return false;
       }
@@ -83,7 +84,7 @@ export function filterRows(
       }
       if (
         selected.length &&
-        (!row[18] ||
+        (!row[craAmountColumn] ||
           !selected.every(
             ([key, i]) =>
               (key === "Region"

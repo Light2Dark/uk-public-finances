@@ -1,9 +1,10 @@
 import { ArrowLeft, Scan } from "lucide-react";
 
-import { money, type Route, type Item } from "./accounts";
+import { type Route, type Item } from "./accounts";
 import { groupOptions, type Diagram } from "./diagram";
 import { Dropdown } from "./Dropdown";
 import { evidence } from "./evidence";
+import { money } from "./format";
 import { sheetLink } from "./library";
 import { published, sourceUrl } from "./source";
 import { editions, publishedOn } from "./spending/editions";

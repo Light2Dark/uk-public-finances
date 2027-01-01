@@ -1,8 +1,6 @@
+import { numberMillions } from "../format";
 import { oscarLink, sheetLink } from "../library";
 import history from "./service-history.json";
-
-const millions = (value: number) =>
-  (value / 1e6).toLocaleString("en-GB", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 export function ServiceHistory() {
   return (
@@ -50,7 +48,7 @@ export function ServiceHistory() {
                         {[item.oscar, item.cra, gap, adjustment, gap + adjustment].map(
                           (value, i) => (
                             <td className="p-1 last:font-semibold" key={i}>
-                              {millions(value)}
+                              {numberMillions(value)}
                             </td>
                           ),
                         )}
@@ -97,7 +95,7 @@ export function ServiceHistory() {
                       key={entry.row}
                       href={oscarLink(item.year, entry.row)}
                     >
-                      Row {entry.row} ({entry.esa}) {millions(entry.amount)}
+                      Row {entry.row} ({entry.esa}) {numberMillions(entry.amount)}
                     </a>
                   ))}
                   {!item.entries.length && " · No adjustment"}

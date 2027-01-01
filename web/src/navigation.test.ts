@@ -2,7 +2,7 @@ import { expect, test } from "vite-plus/test";
 
 import { sum } from "./accounts";
 import { diagram, regroup } from "./diagram";
-import { readLocation, resolveView } from "./navigation";
+import { readLocation, resolveView, selectionParams } from "./navigation";
 
 test("default entry points open the public sector view", () => {
   for (const hash of ["", "#/", "#/spending"]) {
@@ -74,6 +74,73 @@ test("changing a breakdown keeps the overview and updates the selected branch in
   expect(sum(view.diagram.right)).toBe(model.total);
   params.set("focus", health.id);
   expect(resolveView(model, params).focus?.children).toEqual(view.route.item.children);
+});
+
+test("selecting a line toggles expansion and preserves view parameters", () => {
+  const model = diagram("Public sector", "Function");
+  const health = model.right.find((item) => item.name === "Health");
+  expect.assert(health);
+  const params = new URLSearchParams({ open: "Income & wealth", node: "NMBG" });
+  const view = resolveView(model, params);
+  const selection = {
+    model,
+    classification: "Function" as const,
+    params,
+    routes: view.routes,
+    open: view.open,
+    focus: view.focus,
+  };
+  const expanded = selectionParams(selection, health, { toggle: true });
+  expect.assert(expanded);
+  expect(expanded.get("scope")).toBe("Public sector");
+  expect(expanded.get("by")).toBe("Function");
+  expect(expanded.get("node")).toBe(health.id);
+  expect(expanded.getAll("open")).toEqual(["Income & wealth", health.id]);
+  const collapsed = selectionParams(
+    { ...selection, params: expanded, open: new Set(expanded.getAll("open")) },
+    health,
+    { toggle: true },
+  );
+  expect.assert(collapsed);
+  expect(collapsed.getAll("open")).toEqual(["Income & wealth"]);
+});
+
+test("regrouping and focusing a branch round-trip through the location", () => {
+  const model = diagram("Public sector", "Function");
+  const health = model.right.find((item) => item.name === "Health");
+  expect.assert(health);
+  const params = new URLSearchParams({ node: health.id, open: health.id });
+  const view = resolveView(model, params);
+  const selection = {
+    model,
+    classification: "Function" as const,
+    params,
+    routes: view.routes,
+    open: view.open,
+    focus: view.focus,
+  };
+  const grouped = selectionParams(selection, health, { axis: "Department" });
+  expect.assert(grouped);
+  expect(grouped.getAll("branch")).toEqual([health.id]);
+  expect(grouped.getAll("axis")).toEqual(["Department"]);
+  const regrouped = resolveView(model, grouped);
+  expect(regrouped.route.item.children[0]?.dimension?.field).toBe("Department");
+  const groupedItem = regrouped.routes.find((route) => route.item.id === health.id)?.item;
+  expect.assert(groupedItem);
+  const focused = selectionParams(
+    {
+      ...selection,
+      params: grouped,
+      routes: regrouped.routes,
+      open: regrouped.open,
+    },
+    groupedItem,
+    { focusBranch: true },
+  );
+  expect.assert(focused);
+  expect(focused.get("focus")).toBe(health.id);
+  expect(resolveView(model, focused).focus?.children).toEqual(regrouped.route.item.children);
+  expect(selectionParams(selection, { ...health, id: "missing" })).toBeUndefined();
 });
 
 test("restoring the default breakdown retains deeper levels and programme identifiers", () => {

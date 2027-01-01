@@ -1,7 +1,8 @@
 import { useState } from "react";
 
-import { money, rows } from "../accounts";
+import { rows } from "../accounts";
 import { Dropdown } from "../Dropdown";
+import { exactPounds, money } from "../format";
 import { sheetLink } from "../library";
 import { workbookUrl } from "../source";
 import bridge from "./bridge.json";
@@ -10,9 +11,7 @@ import capital from "./capital.json";
 import { editions, publishedOn } from "./editions";
 import { reconcile } from "./model";
 
-const exact = (n: number) =>
-  n.toLocaleString("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
-const display = (n: number) => (Math.abs(n) < 1e6 ? exact(n) : money(n));
+const display = (n: number) => (Math.abs(n) < 1e6 ? exactPounds(n) : money(n));
 export function Bridge() {
   const [edition, setEdition] = useState<"earlier" | "control">("earlier");
   const [excludeWelsh, setExcludeWelsh] = useState(false);
@@ -83,7 +82,8 @@ export function Bridge() {
         data. Table 8 adjustments stay fixed.
       </p>
       <p className="my-3 text-sm" aria-live="polite">
-        Sum of absolute differences <strong title={exact(absolute)}>{display(absolute)}</strong>
+        Sum of absolute differences{" "}
+        <strong title={exactPounds(absolute)}>{display(absolute)}</strong>
       </p>
       <div className="overflow-auto">
         <table className="w-full text-right text-sm tabular-nums">
@@ -119,7 +119,11 @@ export function Bridge() {
                   </div>
                 </td>
                 {[base(r), r.adjustment, r[edition], difference(r)].map((v, i) => (
-                  <td key={i} className="p-2 whitespace-nowrap last:font-semibold" title={exact(v)}>
+                  <td
+                    key={i}
+                    className="p-2 whitespace-nowrap last:font-semibold"
+                    title={exactPounds(v)}
+                  >
                     {i === 0 ? (
                       <a
                         className="underline"
@@ -204,20 +208,20 @@ export function Bridge() {
                   step.name
                 )}
               </dt>
-              <dd>{exact(step.amount)}</dd>
+              <dd>{exactPounds(step.amount)}</dd>
             </div>
           ))}
           <div className="flex justify-between gap-3 py-2 font-semibold">
             <dt>Estimated capital formation</dt>
-            <dd>{exact(estimate)}</dd>
+            <dd>{exactPounds(estimate)}</dd>
           </div>
           <div className="flex justify-between gap-3 py-2">
             <dt>ONS · MS5Z</dt>
-            <dd>{exact(capitalControl)}</dd>
+            <dd>{exactPounds(capitalControl)}</dd>
           </div>
           <div className="flex justify-between gap-3 py-2 font-semibold">
             <dt>ONS less estimate</dt>
-            <dd>{exact(capitalControl - estimate)}</dd>
+            <dd>{exactPounds(capitalControl - estimate)}</dd>
           </div>
         </dl>
         <p className="mt-2">

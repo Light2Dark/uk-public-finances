@@ -7,14 +7,15 @@ from pathlib import Path
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
+from public_finances import paths
 from public_finances.sources import registry
 
 
-def export(target: Path) -> None:
+def export(target: Path = paths.WEB_WORKBOOK_DATA) -> None:
     ons = registry()["ons"]
     if not ons.archive or not ons.bulletin:
         raise ValueError("Missing ONS archive or bulletin")
-    source = Path(ons.archive)
+    source = paths.repo_path(ons.archive)
     ons.verify(source.read_bytes(), archive=True)
     target.mkdir(exist_ok=True, parents=True)
     with warnings.catch_warnings():
@@ -58,4 +59,4 @@ def export(target: Path) -> None:
 
 
 if __name__ == "__main__":
-    export(Path("web/src/workbook-data"))
+    export()

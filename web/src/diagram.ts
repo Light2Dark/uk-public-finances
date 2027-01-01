@@ -1,9 +1,19 @@
-import { buildRoutes, left, right, rows, sum, type Item, type Route } from "./accounts";
+import {
+  buildRoutes,
+  group,
+  left,
+  line,
+  right,
+  rows,
+  sum,
+  type Item,
+  type Route,
+} from "./accounts";
+import { branches, craSource, services } from "./spending/branches";
 import controls from "./spending/controls.json";
 import economic from "./spending/economic.json";
 import { comparisonDates, editions, historicalSectors, publishedOn } from "./spending/editions";
-import { decode, resolveFilters } from "./spending/model";
-import raw from "./spending/services.txt?raw";
+import { resolveFilters } from "./spending/model";
 
 export const scopes = ["Public sector", "Central government", "Local government"] as const;
 export const classifications = [
@@ -16,21 +26,7 @@ export const classifications = [
 ] as const;
 export type Scope = (typeof scopes)[number];
 export type Classification = (typeof classifications)[number];
-const cra = "HM Treasury · Country and Regional Analysis · " + publishedOn(editions.cra);
 const pss = "Treasury PSS · " + publishedOn(editions.tes) + " · Table 10";
-function line(
-  id: string,
-  name: string,
-  value: number,
-  description: string,
-  source: string,
-  children: Item[] = [],
-): Item {
-  return { id, name, value, description, source, children };
-}
-function group(id: string, name: string, children: Item[], source: string) {
-  return line(id, name, sum(children), "Sum of the signed components below.", source, children);
-}
 function ons(flow: string, id: string, name?: string): Item {
   const r = rows.find((x) => x.flow === flow && x.series === id);
   if (!r?.source_cell || !r.label || !r.amount_gbp) {
@@ -188,113 +184,13 @@ function reconcile(items: Item[], adjustment: number, source: string, dataset: "
     ),
   ];
 }
-const services = decode(raw);
-const acronyms = new Set(
-  "UK NHS HM HMRC DWP EU NI VAT IT ALB BBC MOD RAF AFPS RPA ONS DLA PIP UC ESA DFE HS HMP GP GPS R&D SIA HMCTS HMPS NCA DVLA DFT DEFRA MOD FCDO DESNZ DIT DLUHC DHSC DWP BEIS UKRI UKSA HMPO BBC ICO IT GCSE STEM NATO UN NDPB PAYE NIC NICS NHSBT APHA BIS CEO HCA MPP NSIP OFLOG ELIMS ERM CEFAS JNCC UKEF MHCLG RDEL CDEL DEL AME LISA DG LA FC".split(
-    " ",
-  ),
-);
-const programmePattern = /^([SX][A-Z0-9]{7})(?:\s*[-–]\s*|\s+)(.+)$/u;
-export function programmeTitle(label: string): string {
-  const match = programmePattern.exec(label.trim());
-  if (!match?.[2]) {
-    return label;
-  }
-  const title = match[2].trim();
-  const name =
-    title === title.toUpperCase()
-      ? title.replace(/[A-Z]+(?:&[A-Z]+)?/g, (word: string, index: number) => {
-          if (word === "S" && /['’]/.test(title.charAt(index - 1))) {
-            return "s";
-          }
-          if (word === "DFE") {
-            return "DfE";
-          }
-          if (acronyms.has(word)) {
-            return word;
-          }
-          if (index > 0 && ["AND", "OF", "THE", "TO", "FOR", "IN"].includes(word)) {
-            return word.toLowerCase();
-          }
-          return word.charAt(0) + word.slice(1).toLowerCase();
-        })
-      : title;
-  return name;
-}
-function programme(item: Item, label: string): Item {
-  const code = programmePattern.exec(label.trim())?.[1];
-  return code
-    ? { ...item, name: programmeTitle(label), programmeCode: code, sourceLabel: label }
-    : item;
-}
-function branches(dimensions: string[], data = services, prefix = "cra") {
-  const fields = dimensions.map((name) => data.fields.indexOf(name));
-  function branch(records: number[][], depth: number, parent: string): Item[] {
-    const axis = fields[depth];
-    if (axis === undefined) {
-      return [];
-    }
-    const buckets = new Map<number, number[][]>();
-    for (const row of records) {
-      const code = row[axis];
-      if (code === undefined) {
-        throw Error("Unknown CRA dimension");
-      }
-      const bucket = buckets.get(code) ?? [];
-      bucket.push(row);
-      buckets.set(code, bucket);
-    }
-    return [...buckets]
-      .map(([code, records]) => {
-        const id = parent + "." + code;
-        const label = data.labels[axis]?.[code] ?? "Unknown";
-        const name =
-          dimensions[depth] === "Country" || dimensions[depth] === "Region"
-            ? label
-                .replace(/^ENGLAND_/, "")
-                .toLowerCase()
-                .replace(/\b[a-z]+/g, (word) =>
-                  word === "uk"
-                    ? "UK"
-                    : word === "and" || word === "the"
-                      ? word
-                      : word.charAt(0).toUpperCase() + word.slice(1),
-                )
-            : label === "TES_CUR"
-              ? "Current"
-              : label === "TES_CAP"
-                ? "Capital"
-                : label.replace(/^\d+(?:\.\d+)*\.?\s+/, "");
-        const amount = records.reduce((n, r) => n + (r.at(-1) ?? 0), 0);
-        const item = line(
-          id,
-          name,
-          amount,
-          label === "TES_CUR"
-            ? "Day-to-day spending, such as paying staff, buying supplies and carrying out routine repairs."
-            : label === "TES_CAP"
-              ? "Investment in long-lasting assets, such as building schools, buying hospital equipment or upgrading roads."
-              : "",
-          cra,
-          branch(records, depth + 1, id),
-        );
-        const field = dimensions[depth] ?? "";
-        const children =
-          field === "Country" && item.children.length === 1 && item.children[0]?.name === name
-            ? item.children[0].children
-            : item.children;
-        return {
-          ...(field === "Programme" ? programme(item, label) : item),
-          children,
-          dimension: { field, label },
-        };
-      })
-      .sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
-  }
-  return branch(data.rows, 0, prefix);
-}
 function tree(dimensions: string[], data = services) {
-  return reconcile(branches(dimensions, data), controls["A.1a!F29"], cra + " · A.1a", "regions");
+  return reconcile(
+    branches(dimensions, data),
+    controls["A.1a!F29"],
+    craSource + " · A.1a",
+    "regions",
+  );
 }
 function spendingBy(by: Classification) {
   switch (by) {

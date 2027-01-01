@@ -5,12 +5,14 @@ from pathlib import Path
 import duckdb
 from openpyxl import load_workbook
 
+from public_finances.models import YEAR
+
 
 def import_cra(db: duckdb.DuckDBPyConnection, raw: Path) -> None:
     book = load_workbook(raw / "cra.xlsx", read_only=True, data_only=True)
     rows = iter(book["CRA 2026 database"].values)
     headers = next(rows)
-    if headers[18] != "2025-26" or headers[:14] != (
+    if headers[18] != YEAR or headers[:14] != (
         "Department Name",
         "Organisation Name",
         "CRA Segment Code",

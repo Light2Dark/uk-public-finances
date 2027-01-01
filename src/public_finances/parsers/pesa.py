@@ -5,7 +5,7 @@ import duckdb
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
-from public_finances.models import Budget
+from public_finances.models import YEAR, Budget
 
 BUDGETS: dict[int, tuple[Budget, int]] = {
     5: ("Resource DEL", 8),
@@ -18,7 +18,7 @@ BUDGETS: dict[int, tuple[Budget, int]] = {
 def import_pesa(db: duckdb.DuckDBPyConnection, raw: Path) -> None:
     annex = load_workbook(raw / "annex.xlsx", data_only=True)["E_1"]
     chapter = load_workbook(raw / "chapter1.xlsx", data_only=True)["Table_1_1"]
-    if chapter["F4"].value != "2025-26":
+    if chapter["F4"].value != YEAR:
         raise ValueError("Unexpected Chapter 1 period")
     db.execute("""create table pesa(department varchar, budget varchar, annex_cell varchar,
         official_gbp bigint, chapter_cell varchar, chapter_gbp bigint)""")
@@ -58,7 +58,7 @@ def import_november(db: duckdb.DuckDBPyConnection, raw: Path) -> None:
             for name, _ in BUDGETS.values()
             if total.casefold() == f"total {name}".casefold()
         )
-        if sheet["F4"].value != "2025-26":
+        if sheet["F4"].value != YEAR:
             raise ValueError(f"Unexpected period in {sheet.title}")
         for row in range(7, total_row + 1):
             label = re.sub(r" \(\d+\)$", "", str(sheet[f"A{row}"].value).strip())
@@ -82,8 +82,8 @@ def import_november(db: duckdb.DuckDBPyConnection, raw: Path) -> None:
 
 def import_functions(db: duckdb.DuckDBPyConnection, source: Path) -> None:
     sheet = load_workbook(source, data_only=True)["5_2"]
-    if sheet["G5"].value != "2025-26" or sheet["G6"].value != "outturn":
-        raise ValueError("Expected 2025-26 outturn in PESA 5.2")
+    if sheet["G5"].value != YEAR or sheet["G6"].value != "outturn":
+        raise ValueError(f"Expected {YEAR} outturn in PESA 5.2")
     db.execute("""create table spending_by_function(
         spending_function varchar, label varchar, level varchar,
         source_cell varchar primary key, amount_gbp bigint)""")

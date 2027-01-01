@@ -14,7 +14,7 @@ import { Dropdown } from "./Dropdown";
 import { Flow } from "./flow/Flow";
 import { Inspector } from "./Inspector";
 import { GitHubMark, LogoMark } from "./Logo";
-import { readLocation, resolveView } from "./navigation";
+import { readLocation, resolveView, selectionParams } from "./navigation";
 import { AccountSearch } from "./search/AccountSearch";
 import { Statement } from "./Statement";
 
@@ -238,61 +238,14 @@ function Explorer({
     navigate(new URLSearchParams({ scope, by }));
   }
   function select(item: Item, toggle = false, focusBranch = false, axis?: string) {
-    const nextRoute = routes.find((r) => r.item === item);
-    if (!nextRoute) {
-      return;
+    const next = selectionParams({ model, classification, params, routes, open, focus }, item, {
+      toggle,
+      focusBranch,
+      axis,
+    });
+    if (next) {
+      navigate(next);
     }
-    const next = new URLSearchParams(params);
-    next.set("scope", model.scope);
-    next.set("by", classification);
-    next.set("node", item.id);
-    const expanded = new Set(open);
-    if (toggle && item.children.length) {
-      if (expanded.has(item.id)) {
-        for (const r of routes) {
-          if (r.item === item || r.ancestors.includes(item)) {
-            expanded.delete(r.item.id);
-          }
-        }
-      } else {
-        expanded.add(item.id);
-      }
-    }
-    if (axis) {
-      const descendants = new Set(
-        routes.filter((r) => r.ancestors.includes(item)).map((r) => r.item.id),
-      );
-      const fields = params.getAll("axis");
-      next.delete("axis");
-      next.delete("branch");
-      params.getAll("branch").forEach((id, i) => {
-        const field = fields[i];
-        if (field && id !== item.id && !descendants.has(id)) {
-          next.append("branch", id);
-          next.append("axis", field);
-        }
-      });
-      const original = model.routes.find((r) => r.item.id === item.id)?.item;
-      if (original?.children[0]?.dimension?.field !== axis) {
-        next.append("branch", item.id);
-        next.append("axis", axis);
-      }
-      for (const id of descendants) {
-        expanded.delete(id);
-      }
-      expanded.add(item.id);
-    }
-    if (focusBranch) {
-      next.set("focus", item.id);
-      expanded.add(item.id);
-    } else if (focus && item !== focus && !nextRoute.ancestors.includes(focus)) {
-      next.delete("focus");
-    }
-    next.delete("open");
-    for (const id of expanded) {
-      next.append("open", id);
-    }
-    navigate(next);
   }
   function overview() {
     if (!focus) {

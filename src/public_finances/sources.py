@@ -9,7 +9,9 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-REGISTRY = Path("sources/2025-26.toml")
+from public_finances import paths
+
+REGISTRY = paths.SOURCES
 USER_AGENT = (
     "uk-public-finances/0.1.0 (+https://github.com/Light2Dark/uk-public-finances)"
 )
@@ -72,6 +74,40 @@ def download(url: str) -> bytes:
     raise RuntimeError(f"Failed to download {url}")
 
 
+def _resolve_source(name: str, source: Source, path: Path, cached: Path) -> bytes:
+    if source.archive:
+        content = paths.repo_path(source.archive).read_bytes()
+        source.verify(content, archive=True)
+        return content
+    if cached.exists():
+        content = cached.read_bytes()
+    elif path.exists():
+        content = path.read_bytes()
+    else:
+        try:
+            content = download(source.url)
+        except (HTTPError, URLError, TimeoutError) as error:
+            raise RuntimeError(
+                f"Failed to fetch source {name!r} from {source.url}: {error}"
+            ) from error
+    source.verify(content)
+    return content
+
+
+def _materialize(source: Source, path: Path, cached: Path, content: bytes) -> None:
+    if source.archive:
+        if not path.exists() or path.read_bytes() != content:
+            path.write_bytes(content)
+    elif path.exists():
+        source.verify(path.read_bytes())
+    else:
+        path.write_bytes(content)
+    if cached.exists():
+        source.verify(cached.read_bytes(), archive=bool(source.archive))
+    else:
+        cached.write_bytes(content)
+
+
 def fetch(raw: Path) -> None:
     raw.mkdir(parents=True, exist_ok=True)
     archive = raw.parent / "archive"
@@ -81,35 +117,8 @@ def fetch(raw: Path) -> None:
         path = raw / (name + Path(source.url).suffix)
         digest = source.archive_sha256 or source.sha256
         cached = archive / digest
-        if source.archive:
-            content = Path(source.archive).read_bytes()
-            if hashlib.sha256(content).hexdigest() != digest:
-                raise ValueError(f"Archive checksum mismatch for {name}")
-            source.verify(content, archive=True)
-        elif cached.exists():
-            content = cached.read_bytes()
-        elif path.exists():
-            content = path.read_bytes()
-        else:
-            try:
-                content = download(source.url)
-            except (HTTPError, URLError, TimeoutError) as error:
-                raise RuntimeError(
-                    f"Failed to fetch source {name!r} from {source.url}: {error}"
-                ) from error
-        if source.archive:
-            if not path.exists() or path.read_bytes() != content:
-                path.write_bytes(content)
-        else:
-            source.verify(content)
-            if path.exists():
-                source.verify(path.read_bytes())
-            else:
-                path.write_bytes(content)
-        if not cached.exists():
-            cached.write_bytes(content)
-        else:
-            source.verify(cached.read_bytes(), archive=bool(source.archive))
+        content = _resolve_source(name, source, path, cached)
+        _materialize(source, path, cached, content)
         manifest[name] = {
             **asdict(source),
             "bytes": path.stat().st_size,

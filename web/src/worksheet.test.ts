@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 
 import { rows } from "./accounts";
+import { columnIndex, columnName, parseCell } from "./columns";
 import { resolveSource, sourceUrl, workbookUrl } from "./source";
 import { displayNumber, loaders, sheets } from "./worksheet";
 
@@ -18,9 +19,19 @@ test("every master link resolves to its published worksheet and amount", async (
       throw new Error("No worksheet for " + reference);
     }
     const data = await load();
-    const amount = data.rows[Number(cell.slice(1)) - 1]?.[cell.charCodeAt(0) - 65];
-    expect(amount).toBe(Number(row.amount_gbp) / 1e6);
+    const position = parseCell(cell);
+    expect.assert(position);
+    expect(data.rows[position.row]?.[position.column]).toBe(Number(row.amount_gbp) / 1e6);
   }
+});
+
+test("multi-letter columns resolve and parse consistently", () => {
+  expect(columnName(25)).toBe("Z");
+  expect(columnName(26)).toBe("AA");
+  expect(columnIndex("AA")).toBe(26);
+  expect(parseCell("AA12")).toEqual({ column: 26, row: 11 });
+  expect(parseCell("A0")).toBeUndefined();
+  expect(resolveSource(sourceUrl("PSA2!AA1"), sheets)).toEqual({ sheet: "PSA2", cell: "AA1" });
 });
 
 test("distinguishes Master from unknown links and supports spaces", () => {
