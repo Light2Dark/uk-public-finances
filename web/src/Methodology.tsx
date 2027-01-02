@@ -1,5 +1,5 @@
 import { Check, Copy } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import explorerDark from "./assets/explorer-dark.png";
 import explorerLight from "./assets/explorer-light.png";
@@ -164,52 +164,137 @@ function VerifyPrompt() {
   );
 }
 
-const steps = [
-  [
-    "Collect",
-    <>
-      We download and archive the exact edition of each source workbook, recording its SHA-256
-      checksum so later changes can be detected.
-    </>,
-  ],
-  [
-    "Standardise",
-    <>
-      Treasury records amounts in thousands of pounds. For the South East,{" "}
-      <a href={sheetLink("cra", craSheet + "!S10956")}>cell S10956</a> shows 21,248,579, which
-      corresponds to £21,248,579,000.
-    </>,
-  ],
-  [
-    "Classify",
-    <>
-      Programme code S032A044 identifies the State Pension. Its regional entries are grouped under
-      old age within social protection.
-    </>,
-  ],
-  [
-    "Reconcile",
-    <>
-      We add the <a href={recordLink(example)}>contributing records</a> once each. They total{" "}
-      {money(example.item.value)} for this programme; deductions are kept negative.
-    </>,
-  ],
-  [
-    "Verify",
-    <>
-      We check the spending totals against Treasury’s published tables. Any difference that remains
-      is shown separately.
-    </>,
-  ],
-  [
-    "Publish",
-    <>
-      The <a href={explorer}>State Pension branch</a> links to the records behind the figure so the
-      calculation can be reproduced.
-    </>,
-  ],
-] as const;
+type Step = {
+  name: string;
+  body: ReactNode;
+  detail?: {
+    summary: string;
+    sections: readonly { label: string; body: ReactNode }[];
+  };
+};
 
+const steps: Step[] = [
+  {
+    name: "Collect",
+    body: (
+      <>
+        We download and archive the exact edition of each source workbook, recording its SHA-256
+        checksum so later changes can be detected.
+      </>
+    ),
+  },
+  {
+    name: "Standardise",
+    body: (
+      <>
+        Treasury records amounts in thousands of pounds. For the South East,{" "}
+        <a href={sheetLink("cra", craSheet + "!S10956")}>cell S10956</a> shows 21,248,579, which
+        corresponds to £21,248,579,000.
+      </>
+    ),
+  },
+  {
+    name: "Classify",
+    body: (
+      <>
+        Programme code S032A044 identifies the State Pension. Its regional entries are grouped under
+        old age within social protection.
+      </>
+    ),
+  },
+  {
+    name: "Reconcile",
+    body: (
+      <>
+        We add the <a href={recordLink(example)}>contributing records</a> once each. They total{" "}
+        {money(example.item.value)} for this programme; deductions are kept negative. For 2025–26,
+        66 of 87 comparable departmental controls are within rounding of November Treasury figures,
+        leaving a net residual of £1.030bn.
+      </>
+    ),
+    detail: {
+      summary: "How the £1.030bn residual is classified",
+      sections: [
+        {
+          label: "Within rounding",
+          body: (
+            <>
+              We set a rounding tolerance of £500,000 per rounded control. Treasury publishes
+              controls in whole millions, so a difference of up to £500,000 from one control row is
+              fine. Where a department has two control rows, the tolerance is £1m. 66 of 87
+              comparable controls fall within tolerance.
+            </>
+          ),
+        },
+        {
+          label: "Boundary or timing",
+          body: (
+            <>
+              <p>
+                Some discrepancies are explained due to timing of publications rather than a
+                mathematical error.
+              </p>
+              <ul className="mt-1 list-disc space-y-1 pl-4">
+                <li>
+                  <strong>£488m</strong> of submitted OSCAR entries, mostly Welsh Government
+                  (confirmed-only residuals are within £241k).
+                </li>
+                <li>
+                  <strong>£358m</strong> of Scottish reserve additions, the nearest published match.
+                </li>
+                <li>
+                  <strong>£66m gross</strong> across six departments matching Machinery of
+                  Government transfers and unallocated provision.
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          label: "Still unresolved",
+          body: (
+            <>
+              <ul className="list-disc space-y-1 pl-4">
+                <li>
+                  <strong>£245m</strong> in central government goods and services.
+                </li>
+                <li>
+                  <strong>~£200m</strong> of the Scottish gap beyond the reserve.
+                </li>
+                <li>
+                  <strong>~£16m</strong> in smaller residuals.
+                </li>
+              </ul>
+              <p className="mt-2">
+                We do not zero these errors away, but we mention them in the quality report.
+              </p>
+            </>
+          ),
+        },
+      ],
+    },
+  },
+  {
+    name: "Verify",
+    body: (
+      <>
+        We run 24 SQL assertions on the staged data: accounting identities balance, records and
+        totals are complete, units and rounding stay inside tolerance, and controls match the
+        detail. Any failure stops the build before published files are replaced.
+      </>
+    ),
+  },
+  {
+    name: "Publish",
+    body: (
+      <>
+        The <a href={explorer}>State Pension branch</a> links to the records behind the figure so
+        the calculation can be reproduced. A quality report records evidence, status and any
+        remaining difference alongside the datasets.
+      </>
+    ),
+  },
+];
 export default function Methodology() {
   const reconciliation = useRef<HTMLDetailsElement>(null);
   function showReconciliation() {
@@ -269,17 +354,32 @@ export default function Methodology() {
         </p>
         <CalculationVideo />
         <ol className="my-6">
-          {steps.map(([name, body], i) => (
+          {steps.map((step, i) => (
             <li
-              key={name}
+              key={step.name}
               className="relative flex gap-4 pb-5 not-last:before:absolute not-last:before:top-7 not-last:before:bottom-0 not-last:before:left-3.5 not-last:before:border-l not-last:before:border-teal-600 last:pb-0"
             >
               <span className="size-7 shrink-0 rounded-full bg-teal-50 text-center text-sm leading-7 font-semibold text-teal-800">
                 {i + 1}
               </span>
               <div>
-                <strong className="block">{name}</strong>
-                {body}
+                <strong className="block">{step.name}</strong>
+                {step.body}
+                {step.detail && (
+                  <details className="mt-3 text-sm">
+                    <summary className="cursor-pointer font-medium text-teal-800">
+                      {step.detail.summary}
+                    </summary>
+                    <div className="mt-3 space-y-3">
+                      {step.detail.sections.map((section) => (
+                        <div key={section.label}>
+                          <p className="font-medium">{section.label}</p>
+                          <div className="mt-1 pl-4 leading-6 text-slate-600">{section.body}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
               </div>
             </li>
           ))}

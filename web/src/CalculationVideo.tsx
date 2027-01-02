@@ -20,7 +20,7 @@ export function CalculationVideo() {
       {reduced ? (
         <img
           src={poster}
-          alt="Title card for the animated walkthrough: how a spending figure is built."
+          alt="Title card for the animated walkthrough: how a spending figure is calculated, checked and published."
           className="w-full rounded-xl border border-slate-200"
           width={1920}
           height={1080}
@@ -35,7 +35,7 @@ export function CalculationVideo() {
           poster={poster}
           width={1920}
           height={1080}
-          aria-label="Animated walkthrough of how the 2025–26 State Pension spending figure is calculated"
+          aria-label="Animated walkthrough of how the 2025–26 State Pension spending figure is calculated, checked and published"
         >
           <source src={video} type="video/mp4" />
           Your browser does not support HTML video. The written steps are below.

@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(root, "video/data-calculation.html");
 const publicDir = join(root, "web/public/video");
-const duration = 39;
 const fps = 30;
 const width = 1920;
 const height = 1080;
@@ -146,6 +145,14 @@ function close() {
 
 try {
   const send = await openPage();
+  const durationResult = await send("Runtime.evaluate", {
+    expression: "window.DURATION",
+    returnByValue: true,
+  });
+  const duration = durationResult.result.value;
+  if (!Number.isFinite(duration) || duration <= 0) {
+    throw new Error("Page did not set a valid window.DURATION");
+  }
   if (stills) {
     if (!stillsDir) {
       throw new Error("Pass --dir=<folder> with --stills");
