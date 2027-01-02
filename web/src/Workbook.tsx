@@ -38,9 +38,14 @@ function Master({ accounts }: { accounts: Figure[] }) {
         </tr>
       </thead>
       <tbody>
-        {records
-
-          .map((record) => (
+        {records.length === 0 ? (
+          <tr>
+            <td colSpan={fields.length} className="px-3 py-4 text-left! text-slate-600">
+              No accounts match this search.
+            </td>
+          </tr>
+        ) : (
+          records.map((record) => (
             <tr key={record[4]}>
               {record.map((value, i) => (
                 <td key={fields[i]}>
@@ -56,7 +61,8 @@ function Master({ accounts }: { accounts: Figure[] }) {
                 </td>
               ))}
             </tr>
-          ))}
+          ))
+        )}
       </tbody>
     </table>
   );
@@ -244,6 +250,8 @@ export default function Workbook({ hash }: { hash: string }) {
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget)) {
               setOpen(false);
+              setInput("");
+              setLimit(50);
             }
           }}
         >

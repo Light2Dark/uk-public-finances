@@ -7,6 +7,7 @@ import { exactPounds } from "./format";
 import { datasets, sheetLink, type dataset } from "./library";
 import { useCompact } from "./Mobile";
 import { craDimensions } from "./schema";
+import { workbookUrl } from "./source";
 import {
   filterRows,
   loadRecordSets,
@@ -133,6 +134,8 @@ function TableView({
   const recordView = mode ? mode === "record" : compact && targetIndex >= 0;
   const selectedRow = rows[targetIndex];
   const initialStart = targetIndex >= 0 ? Math.max(0, targetIndex - 20) : 0;
+  const targetColumn = position?.column ?? -1;
+  const [viewportWidth, setViewportWidth] = useState(0);
   const [range, setRange] = useState(() => ({
     start: initialStart,
     end: Math.min(rows.length, initialStart + initialRows),
@@ -143,11 +146,29 @@ function TableView({
     }
     scrollRef.current.scrollTop = Math.max(0, (targetIndex - 4) * rowHeight);
   }, [targetIndex, recordView, rowHeight]);
-  useEffect(() => {
-    if (cell) {
-      target.current?.scrollIntoView({ block: "nearest", inline: "center" });
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller || recordView) {
+      return;
     }
-  }, [cell, recordView]);
+    const measure = () => setViewportWidth(scroller.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, [recordView]);
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!cell || recordView || !scroller || targetColumn < 0) {
+      return;
+    }
+    const visibleColumns = Math.max(
+      1,
+      Math.floor(Math.max(0, scroller.clientWidth - rowNumberWidth) / columnWidth),
+    );
+    const start = Math.max(0, targetColumn - visibleColumns + 1);
+    scroller.scrollLeft = start * columnWidth;
+  }, [cell, recordView, targetColumn, viewportWidth, columns.length]);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   function syncRange() {
     const scroller = scrollRef.current;
@@ -176,7 +197,16 @@ function TableView({
   const topHeight = start * rowHeight;
   const bottomHeight = Math.max(0, (rows.length - end) * rowHeight);
   const tableWidth = rowNumberWidth + columns.length * columnWidth;
-  const selectedColumn = position?.column ?? -1;
+  const visibleColumns = Math.max(
+    1,
+    Math.floor(Math.max(0, viewportWidth - rowNumberWidth) / columnWidth),
+  );
+  const firstVisibleColumn = targetColumn >= 0 ? Math.max(0, targetColumn - visibleColumns + 1) : 0;
+  const trailing =
+    targetColumn >= 0 && tableWidth > viewportWidth
+      ? Math.max(0, firstVisibleColumn * columnWidth - (tableWidth - viewportWidth))
+      : 0;
+  const selectedColumn = targetColumn;
   const missingTarget =
     Boolean(cell) && (selectedColumn < 0 || columns[selectedColumn] === undefined || !selectedRow);
   const fields = columns.map((column, index) => ({ column, index }));
@@ -225,7 +255,7 @@ function TableView({
           No matching rows. Try another search or clear the filters.
         </output>
       )}
-      {showTotal && total !== undefined && (
+      {showTotal && total !== undefined && rows.length > 0 && (
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm">
           <span className="text-slate-600">
             Sum of {rows.length.toLocaleString("en-GB")} matching records
@@ -292,83 +322,90 @@ function TableView({
         </dl>
       ) : (
         <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto">
-          <table className="ledger table-fixed" style={{ width: tableWidth, minWidth: "100%" }}>
-            <colgroup>
-              <col style={{ width: rowNumberWidth }} />
-              {columns.map((name) => (
-                <col key={name} style={{ width: columnWidth }} />
-              ))}
-            </colgroup>
-            <thead>
-              <tr>
-                <th className="left-0 z-20! overflow-hidden whitespace-nowrap">Row</th>
-                {columns.map((name, i) => (
-                  <th key={name} className="overflow-hidden whitespace-nowrap">
-                    {name}
-                    {records && (
-                      <div className="truncate text-xs" title={String(data[0]?.[i] ?? "")}>
-                        {data[0]?.[i]}
-                      </div>
-                    )}
-                  </th>
+          <div
+            style={{
+              width: Math.max(tableWidth, viewportWidth) + trailing,
+              paddingRight: trailing,
+            }}
+          >
+            <table className="ledger table-fixed" style={{ width: tableWidth, minWidth: "100%" }}>
+              <colgroup>
+                <col style={{ width: rowNumberWidth }} />
+                {columns.map((name) => (
+                  <col key={name} style={{ width: columnWidth }} />
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {topHeight > 0 && (
-                <tr aria-hidden style={{ height: topHeight, pointerEvents: "none" }}>
-                  <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
-                    {"\u00a0"}
-                  </td>
+              </colgroup>
+              <thead>
+                <tr>
+                  <th className="row-pin left-0 z-20! overflow-hidden whitespace-nowrap">Row</th>
+                  {columns.map((name, i) => (
+                    <th key={name} className="overflow-hidden whitespace-nowrap">
+                      {name}
+                      {records && (
+                        <div className="truncate text-xs" title={String(data[0]?.[i] ?? "")}>
+                          {data[0]?.[i]}
+                        </div>
+                      )}
+                    </th>
+                  ))}
                 </tr>
-              )}
-              {visible.map(({ row, n }) => (
-                <tr key={n} style={{ height: rowHeight }}>
-                  <th className="sticky left-0 overflow-hidden whitespace-nowrap">
-                    <a
-                      className="block text-teal-800"
-                      aria-label={"Open row " + n}
-                      href={cellPrefix + "A" + n}
-                    >
-                      {n}
-                    </a>
-                  </th>
-                  {columns.map((name, i) => {
-                    const ref = name + n;
-                    const value = row[i];
-                    const selected = cell === ref;
-                    return (
-                      <td
-                        key={name}
-                        className={
-                          "overflow-hidden whitespace-nowrap" +
-                          (selected ? " bg-teal-100 ring-2 ring-teal-700 ring-inset" : "")
-                        }
+              </thead>
+              <tbody>
+                {topHeight > 0 && (
+                  <tr aria-hidden style={{ height: topHeight, pointerEvents: "none" }}>
+                    <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
+                      {"\u00a0"}
+                    </td>
+                  </tr>
+                )}
+                {visible.map(({ row, n }) => (
+                  <tr key={n} style={{ height: rowHeight }}>
+                    <th className="row-pin sticky left-0 z-10 overflow-hidden whitespace-nowrap">
+                      <a
+                        className="block text-teal-800"
+                        aria-label={"Open row " + n}
+                        href={cellPrefix + "A" + n}
                       >
-                        {(value !== null && value !== undefined) || selected ? (
-                          <a
-                            ref={selected ? target : null}
-                            href={cellPrefix + ref}
-                            className="block truncate hover:underline"
-                            title={value === null || value === undefined ? ref : String(value)}
-                          >
-                            {String(value ?? "—")}
-                          </a>
-                        ) : null}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-              {bottomHeight > 0 && (
-                <tr aria-hidden style={{ height: bottomHeight, pointerEvents: "none" }}>
-                  <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
-                    {"\u00a0"}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                        {n}
+                      </a>
+                    </th>
+                    {columns.map((name, i) => {
+                      const ref = name + n;
+                      const value = row[i];
+                      const selected = cell === ref;
+                      return (
+                        <td
+                          key={name}
+                          className={
+                            "overflow-hidden whitespace-nowrap" +
+                            (selected ? " bg-teal-100 ring-2 ring-teal-700 ring-inset" : "")
+                          }
+                        >
+                          {(value !== null && value !== undefined) || selected ? (
+                            <a
+                              ref={selected ? target : null}
+                              href={cellPrefix + ref}
+                              className="block truncate hover:underline"
+                              title={value === null || value === undefined ? ref : String(value)}
+                            >
+                              {String(value ?? "—")}
+                            </a>
+                          ) : null}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+                {bottomHeight > 0 && (
+                  <tr aria-hidden style={{ height: bottomHeight, pointerEvents: "none" }}>
+                    <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
+                      {"\u00a0"}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
       <div className="border-t border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-600">
@@ -479,32 +516,44 @@ function SourceDetail({
         </DownloadLink>
       }
       toolbar={
-        <label className={searchField}>
-          <Search />
-          <input
-            aria-label="Filter rows"
-            type="search"
-            className="w-72 outline-none"
-            placeholder="Filter rows"
-            value={search}
-            onChange={(e) => filter(e.target.value)}
-          />
-        </label>
+        source.sheets.length > 0 ? (
+          <label className={searchField}>
+            <Search />
+            <input
+              aria-label="Filter rows"
+              type="search"
+              className="w-72 outline-none"
+              placeholder="Filter rows"
+              value={search}
+              onChange={(e) => filter(e.target.value)}
+            />
+          </label>
+        ) : undefined
       }
       publication={{
         href: source.publication,
         label: `${source.publisher} · Published ${publishedOn(source)}`,
       }}
       tabs={
-        <SheetTabs
-          active={sheet}
-          tabs={source.sheets.map((name) => ({ name, href: sheetLink(source.id, name) }))}
-        />
+        source.sheets.length > 0 ? (
+          <SheetTabs
+            active={sheet}
+            tabs={source.sheets.map((name) => ({ name, href: sheetLink(source.id, name) }))}
+          />
+        ) : undefined
       }
     >
       <TableFrame>
         {index < 0 ? (
-          <PanelNotice title="Worksheet unavailable." />
+          source.sheets.length === 0 ? (
+            <PanelNotice title="This dataset is published as a workbook.">
+              <a className={link} href={workbookUrl}>
+                Open the ONS workbook
+              </a>
+            </PanelNotice>
+          ) : (
+            <PanelNotice title="Worksheet unavailable." />
+          )
         ) : failed ? (
           <PanelNotice tone="error" title="This worksheet could not load.">
             <a className={link} href={source.download}>

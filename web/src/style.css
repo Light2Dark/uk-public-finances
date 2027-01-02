@@ -41,6 +41,7 @@
   --color-slate-500: #a1b4c9;
   --color-slate-600: #bbccdd;
   --color-slate-800: #e1eaf4;
+  --color-slate-900: #f1f5f9;
   --color-teal-50: #123337;
   --color-teal-100: #17474a;
   --color-teal-600: #2dd4bf;
@@ -177,6 +178,12 @@ dd {
 }
 .ledger:not(.original) :last-child:is(td, th) {
   @apply text-right;
+}
+.ledger .row-pin {
+  box-shadow: 6px 0 10px -7px rgba(8, 34, 55, 0.55);
+}
+:root[data-theme="dark"] .ledger .row-pin {
+  box-shadow: 6px 0 10px -7px rgba(0, 0, 0, 0.8);
 }
 .original td {
   @apply p-0;
