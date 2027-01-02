@@ -154,8 +154,8 @@ test("the verification prompt stays sized across hidden resizes", async ({ page 
     location.hash = "#/methodology";
   });
   await expect(field).toBeVisible();
-  expect((await field.boundingBox())?.height ?? 0).toBeGreaterThan(100);
-  expect(
-    await field.evaluate((el) => Math.abs(el.scrollHeight - el.clientHeight)),
-  ).toBeLessThanOrEqual(1);
+  await expect.poll(async () => (await field.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+  await expect
+    .poll(async () => field.evaluate((el) => Math.abs(el.scrollHeight - el.clientHeight)))
+    .toBeLessThanOrEqual(1);
 });
