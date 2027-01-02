@@ -5,7 +5,7 @@ from pathlib import Path
 import duckdb
 
 from public_finances import paths
-from public_finances.catalog import DATASETS
+from public_finances.catalog import DATASETS, NO_CSV_DATASETS
 from public_finances.models import YEAR
 from public_finances.sources import MANUAL_SOURCES, registry
 
@@ -13,16 +13,16 @@ from public_finances.sources import MANUAL_SOURCES, registry
 def publish(db: duckdb.DuckDBPyConnection, stage: Path) -> None:
     sources = registry()
     releases = {key: value.release for key, value in sources.items()}
-    releases.update({key: value["release"] for key, value in MANUAL_SOURCES.items()})
+    releases.update({key: value.release for key, value in MANUAL_SOURCES.items()})
     publication_dates = {key: value.publication_date for key, value in sources.items()}
     publication_dates.update(
-        {key: value["publication_date"] for key, value in MANUAL_SOURCES.items()}
+        {key: value.publication_date for key, value in MANUAL_SOURCES.items()}
     )
     catalog = []
     for dataset in DATASETS:
         table = db.table(dataset.name)
         table.write_parquet(str(stage / f"{dataset.name}.parquet"))
-        if dataset.name not in {"oscar", "pesa", "classified", "november"}:
+        if dataset.name not in NO_CSV_DATASETS:
             table.write_csv(str(stage / f"{dataset.name}.csv"), header=True)
         catalog.append(
             {

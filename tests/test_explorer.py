@@ -5,7 +5,7 @@ import duckdb
 import pytest
 from openpyxl import load_workbook
 
-from public_finances import explorer
+from public_finances import explorer, paths, service_history
 
 
 @pytest.mark.data
@@ -13,14 +13,7 @@ def test_browser_snapshots_match_rebuilt_sources(
     results: duckdb.DuckDBPyConnection, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     tracked = explorer.TARGET
-    for table in (
-        "regional_spending",
-        "oscar",
-        "classified",
-        "central_accounts",
-        "supplements",
-        "cra_controls",
-    ):
+    for table, _ in explorer.TABLE_VIEWS:
         results.table(table).write_parquet(str(tmp_path / f"{table}.parquet"))
     monkeypatch.setattr(explorer, "DATA", tmp_path)
     monkeypatch.setattr(explorer, "TARGET", tmp_path)
@@ -53,7 +46,7 @@ def test_geographic_spending_against_chapter_a(
                sum(amount_gbp) from regional_spending group by all
         """).fetchall()
     }
-    workbook = load_workbook("data/raw/regions.xlsx", read_only=True, data_only=True)
+    workbook = load_workbook(paths.RAW / "regions.xlsx", read_only=True, data_only=True)
     try:
         for function in range(1, 11):
             sheet = workbook[f"A.{function + 4}"]
@@ -118,7 +111,7 @@ def test_service_history(results: duckdb.DuckDBPyConnection) -> None:
         gap = item["oscar"] - item["cra"]
         residuals[key] = gap + sum(entry["amount"] for entry in item["entries"])
         if item["year"] == "2025-26":
-            subfunction = {"HOF034": "SUB030101", "ESC066": "SUB040300"}[item["org"]]
+            subfunction = service_history.GROUPS[item["org"]]
             assert results.execute(
                 """
                 select oscar_gbp,cra_gbp from service_comparison
@@ -138,3 +131,11 @@ def test_regional_spending_uses_one_yorkshire_region(
         select count(distinct region), sum(amount_gbp), count(*)
         from regional_spending where region like '%Yorkshire%'
     """).fetchall() == [(1, 76_987_593_000, 1558)]
+
+
+@pytest.mark.data
+def test_service_history_matches_rebuild(tmp_path: Path) -> None:
+    target = tmp_path / "service-history.json"
+    service_history.build(target)
+    tracked = explorer.TARGET / "service-history.json"
+    assert json.loads(target.read_text()) == json.loads(tracked.read_text())

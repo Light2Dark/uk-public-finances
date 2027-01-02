@@ -1,5 +1,10 @@
+from contextlib import closing
+
 import duckdb
 import pytest
+from openpyxl import load_workbook
+
+from public_finances import paths
 
 pytestmark = pytest.mark.data
 
@@ -20,12 +25,13 @@ def test_budget_controls(results: duckdb.DuckDBPyConnection) -> None:
         select budget, max(official_gbp) filter(where department='Total for all departments')
         from reconciliation group by budget
     """).fetchall()
-    assert {name: official for name, official in rows} == {
+    expected = {
         "Resource DEL": 496670000000,
         "Capital DEL": 127532000000,
         "Resource Departmental AME": 562894000000,
         "Capital Departmental AME": 59752000000,
     }
+    assert {name: official for name, official in rows} == expected
     assert results.sql("""
         with detail as (
             select budget, sum(amount_gbp) as total
@@ -41,6 +47,19 @@ def test_budget_controls(results: duckdb.DuckDBPyConnection) -> None:
         select count(*), count(distinct (department, budget))
         from reconciliation
     """).fetchall() == [(100, 100)]
+    controls = {
+        "Resource DEL": 8,
+        "Capital DEL": 30,
+        "Resource Departmental AME": 19,
+        "Capital Departmental AME": 37,
+    }
+    with closing(load_workbook(paths.RAW / "chapter1.xlsx", data_only=True)) as book:
+        sheet = book["Table_1_1"]
+        workbook_controls = {
+            budget: int(str(sheet[f"F{row}"].value)) * 1_000_000
+            for budget, row in controls.items()
+        }
+    assert {name: official for name, official in rows} == workbook_controls
 
 
 def test_missing_is_not_zero(results: duckdb.DuckDBPyConnection) -> None:

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from openpyxl.utils import coordinate_to_tuple
 
+from public_finances import paths
 from public_finances.workbook import export
 
 
@@ -12,7 +13,7 @@ def test_master_references_match_published_millions(tmp_path: Path) -> None:
     index = json.loads((tmp_path / "index.json").read_text())
     assert len(index) == 65
     seen = set()
-    with Path("ons_2025_26.csv").open() as source:
+    with paths.ONS_SNAPSHOT.open() as source:
         for record in csv.DictReader(source):
             sheet, cell = record["source_cell"].split("!")
             assert sheet in index

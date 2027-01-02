@@ -17,10 +17,18 @@ USER_AGENT = (
 )
 ATTEMPTS = 3
 
+
+@dataclass(frozen=True)
+class ManualSource:
+    release: str
+    publication_date: str
+    mapping: str
+
+
 MANUAL_SOURCES = {
-    "capital": {"release": "2026-12", "publication_date": "2026-12-22"},
-    "mod": {"release": "2026-07", "publication_date": "2026-07-15"},
-    "reserve": {"release": "2026-09", "publication_date": "2026-09-29"},
+    "capital": ManualSource("2026-12", "2026-12-22", "ons_capital_2025_26.csv"),
+    "mod": ManualSource("2026-07", "2026-07-15", "mod_operations_2025_26.csv"),
+    "reserve": ManualSource("2026-09", "2026-09-29", "scotland_reserve.csv"),
 }
 
 
@@ -36,10 +44,17 @@ class Source:
 
     def __post_init__(self) -> None:
         date.fromisoformat(self.publication_date)
-        if not re.fullmatch(r"[0-9a-f]{64}", self.sha256) or not self.url.startswith(
-            "https://"
+        digests = [self.sha256]
+        if self.archive_sha256 is not None:
+            digests.append(self.archive_sha256)
+        if not self.url.startswith("https://") or not all(
+            re.fullmatch(r"[0-9a-f]{64}", digest) for digest in digests
         ):
             raise ValueError(f"Invalid source: {self.url}")
+
+    @property
+    def digest(self) -> str:
+        return self.archive_sha256 or self.sha256
 
     def verify(self, content: bytes, *, archive: bool = False) -> None:
         expected = (
@@ -47,6 +62,10 @@ class Source:
         )
         if hashlib.sha256(content).hexdigest() != expected:
             raise ValueError(f"Checksum mismatch for {self.url}")
+
+
+def source_path(raw: Path, name: str, source: Source) -> Path:
+    return raw / (name + Path(source.url).suffix)
 
 
 def registry() -> dict[str, Source]:
@@ -94,17 +113,10 @@ def _resolve_source(name: str, source: Source, path: Path, cached: Path) -> byte
     return content
 
 
-def _materialize(source: Source, path: Path, cached: Path, content: bytes) -> None:
-    if source.archive:
-        if not path.exists() or path.read_bytes() != content:
-            path.write_bytes(content)
-    elif path.exists():
-        source.verify(path.read_bytes())
-    else:
+def _materialize(path: Path, cached: Path, content: bytes) -> None:
+    if not path.exists() or path.read_bytes() != content:
         path.write_bytes(content)
-    if cached.exists():
-        source.verify(cached.read_bytes(), archive=bool(source.archive))
-    else:
+    if not cached.exists() or cached.read_bytes() != content:
         cached.write_bytes(content)
 
 
@@ -114,11 +126,10 @@ def fetch(raw: Path) -> None:
     archive.mkdir(exist_ok=True)
     manifest = {}
     for name, source in registry().items():
-        path = raw / (name + Path(source.url).suffix)
-        digest = source.archive_sha256 or source.sha256
-        cached = archive / digest
+        path = source_path(raw, name, source)
+        cached = archive / source.digest
         content = _resolve_source(name, source, path, cached)
-        _materialize(source, path, cached, content)
+        _materialize(path, cached, content)
         manifest[name] = {
             **asdict(source),
             "bytes": path.stat().st_size,
