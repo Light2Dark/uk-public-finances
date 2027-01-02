@@ -1,0 +1,44 @@
+[oscar_r12]
+title = "Monthly Forecast Outturn R12 2025-26"
+filename = "MFO_R12_25-26.xlsx"
+url = "https://assets.publishing.service.gov.uk/media/6b16dab450b5854d96d52f75/MFO_R12_25-26.xlsx"
+sha256 = "3dd371027a0f030b4af98b75aeb8a0835da6c63b97e8753af7eee7fc1629c92f"
+size = 55610938
+retrieved = "2027-01-02"
+note = "Monthly OSCAR return; linked from the November 2026 OSCAR annual release page"
+
+[oscar_r13]
+title = "Monthly Forecast Outturn R13 2025-26"
+filename = "MFO_R13_25-26.xlsx"
+url = "https://assets.publishing.service.gov.uk/media/6b16dac450b5854d96d52f76/MFO_R13_25-26.xlsx"
+sha256 = "270dee1d002ffe65a2acc4bd5b1458bf7500e1f8708a36a613a38a2bba4ce7c6"
+size = 56246196
+retrieved = "2027-01-02"
+note = "Monthly OSCAR return; linked from the November 2026 OSCAR annual release page"
+
+[scotland_accounts]
+title = "Scottish Government Consolidated Accounts year ended 31 March 2026"
+filename = "scottish-government-consolidated-accounts-2025-26.pdf"
+url = "https://www.gov.scot/binaries/content/documents/govscot/publications/corporate-report/2026/11/scottish-government-consolidated-accounts-year-ended-31-march-2026/documents/scottish-government-consolidated-accounts-year-ended-31-march-2026/scottish-government-consolidated-accounts-year-ended-31-march-2026/govscot%3Adocument/scottish-government-consolidated-accounts-year-ended-31-march-2026.pdf"
+sha256 = "eb886fcb7c974f9ab2f2842208236f5c66cdabe534cdaae452c449f1fae66993"
+size = 8125066
+retrieved = "2027-01-02"
+note = "Financial Performance: Outturn against Budget, page 13"
+
+[ukea]
+title = "ONS United Kingdom Economic Accounts"
+filename = "ukea.csv"
+url = "https://www.ons.gov.uk/file?uri=/economy/grossdomesticproductgdp/datasets/unitedkingdomeconomicaccounts/current/ukea.csv"
+sha256 = "4513a8a33ba5122a9c03735861be26558b1efad2cbb61c6a7ee10bfe1eebb6c0"
+size = 11855259
+retrieved = "2027-01-02"
+note = "Release date 22 December 2026; CDID series NMER, NMES, NMFE, NPPD, NMFG"
+
+[esa11]
+title = "ONS ESA Table 11 central government annual expenditure"
+filename = "esatable11centralgovernment.xlsx"
+url = "https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/publicspending/datasets/esatable11annualexpenditureofcentralgovernment/current/esatable11centralgovernment.xlsx"
+sha256 = "1de1e5d91531bea990826cf7ed28ff16db7ac7c876621fc264ab2e1930306105"
+size = 515163
+retrieved = "2027-01-02"
+note = "Published 23 April 2026; sheets cover calendar years 1995 to 2024"

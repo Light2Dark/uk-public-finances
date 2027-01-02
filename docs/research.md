@@ -7,7 +7,7 @@ The reconstructed departmental budgets exceed the November Treasury totals by **
 - [Department boundaries](#department-boundaries-and-unallocated-provision) and [programme coverage](#programme-coverage-and-stopping-point)
 - [Spending classifications](#connecting-function-and-economic-category) and [explorer checks](#explorer-accuracy-checks)
 - [Publication revisions](#release-comparisons-for-202526) and the [current capital calculation](#revised-capital-comparison-and-coverage-sensitivity)
-- [Service comparisons](#service-comparison-results) and [five-year adjustments](#five-year-service-adjustments)
+- [Service comparisons](#service-comparison-results), [five-year adjustments](#five-year-service-adjustments) and [reproducing external checks](#reproducing-external-checks)
 
 ## Where the reconciliation stands
 
@@ -44,7 +44,7 @@ Two pitfalls from the initial investigation matter for this next step.
 1. OSCAR current expenditure of £1,080.375bn includes £179.556bn from local government. Comparing the central portion (£900.819bn) with ONS central current spending (£1,096.332bn) leaves £195.513bn. Setting aside ONS interest and depreciation leaves £54.251bn to investigate. This is a separate comparison from departmental DEL and AME.
 2. The 6,898 OSCAR rows with `NA_AGGREGATE_LONG_NAME = 'n/a'` net to £331.239bn. They include devolved transfers, pension liabilities, revaluations and lending. Preserve them without treating the net amount as additional spending.
 
-For receipts and borrowing, the pipeline uses a pinned extract of [ONS Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110). PSA1 and PSA6L imply £1,232.306bn receipts plus £130.691bn borrowing equals £1,362.997bn expenditure. PSA6D–F cover central government only. The live workbook changes monthly.
+For receipts and borrowing, the pipeline uses a pinned extract of [ONS Appendix A](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinancesappendixatables110). PSA1 and PSA6L imply £1,232.306bn receipts plus £130.691bn borrowing equals £1,362.997bn expenditure. PSA6D–F cover central government only. The live workbook changes monthly; on 2 January 2027 it matched the registry's recorded SHA-256 (see [Reproducing external checks](#reproducing-external-checks)).
 
 ## Department boundaries and unallocated provision
 
@@ -52,7 +52,7 @@ Reversing £31.620m resource and £1.630m capital transfers from Cabinet Office 
 
 [Budgeting guidance](https://www.gov.uk/government/publications/consolidated-budgeting-guidance-2025-to-2026/consolidated-budgeting-guidance-2025-26) describes voted DEL reserves. Scottish X075A523 is departmental AME. Its £785.775m cannot be removed by analogy. Excluding just goods and services and fixed investment would leave −£12.242m resource and +£30.613m capital. This is a sensitivity test only (`scotland_sensitivity.csv`).
 
-The [monthly OSCAR returns](https://www.gov.uk/government/publications/oscar-annual-release-november-2026) changed materially from R12 to R13. Comparing R13 with annual outturn across 223 Scottish segment and economic budget combinations found no difference above £6,000. Revisit Scotland after final outturn, expected in [spring 2027](https://www.parliament.scot/-/media/files/committees/session-7/social-justice-housing-and-local-government-committee/correspondence/2026/publication-of-scotlands-economic-and-fiscal-forecasts--december-2026.pdf#page=32). Until then prioritise programme breakdowns over further speculative adjustments.
+The [monthly OSCAR returns](https://www.gov.uk/government/publications/oscar-annual-release-november-2026) changed materially from R12 to R13. Summing SCT075 months P01–P12 by `(SEGMENT_L4_CODE, ECONOMIC_BUDGET_CODE)` and comparing with annual outturn, R12 differs on 195 of 241 combinations by up to £191,107,000 (net −£39,172,000), while R13 differs on 18 of 239 by at most £6,000 (net −£1,000); 221 of 239 R13 combinations match exactly. See [Reproducing external checks](#reproducing-external-checks). Revisit Scotland after final outturn, expected in [spring 2027](https://www.parliament.scot/-/media/files/committees/session-7/social-justice-housing-and-local-government-committee/correspondence/2026/publication-of-scotlands-economic-and-fiscal-forecasts--december-2026.pdf#page=32). Until then prioritise programme breakdowns over further speculative adjustments.
 
 ## Programme coverage and stopping point
 
@@ -70,7 +70,7 @@ Use the classification that answers the question. For 2025–26, [Treasury CRA](
 
 [July PESA chapter 5](https://www.gov.uk/government/statistics/public-expenditure-statistical-analyses-2026) directly cross-tabulates function with current and capital spending (5.4) and gross current and capital procurement (5.5 and 5.6). Across the ten functions the procurement controls are £344.254bn current and £117.018bn capital. The ten displayed functions sum to £344.253bn and £117.019bn, each £1m from its control at published precision. Health has £136.163bn and £14.234bn respectively. These are gross measures. Defence capital procurement (£23.873bn) exceeds net capital spending (£23.391bn). A positive-only breakdown of the net figure would misrepresent it. Use the July controls for this view.
 
-[ONS central government ESA Table 11](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicspending/datasets/esatable11annualexpenditureofcentralgovernment) directly cross-tabulates COFOG and national accounts transactions, including D1 compensation. Its latest sheet when checked was calendar 2024. Use it for historical comparisons only. Applying its proportions to financial year 2025–26 would introduce estimates.
+[ONS central government ESA Table 11](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicspending/datasets/esatable11annualexpenditureofcentralgovernment) directly cross-tabulates COFOG and national accounts transactions, including D1 compensation. In the edition checked on 2 January 2027 (published 23 April 2026), the latest sheet covers calendar 2024. Use it for historical comparisons only. Applying its proportions to financial year 2025–26 would introduce estimates. See [Reproducing external checks](#reproducing-external-checks).
 
 For an observed 2025–26 breakdown, group raw OSCAR rows by COFOG_L0_LONG_NAME and ESA_CODE or PESA_ECONOMIC_GROUP_CODE. Retain the organisation type, counterparty sector, accounting boundary and unmatched codes. For example, agency staff (£4.575bn) sit in departmental PAY but ESA-P2 intermediate consumption. Use ESA-D11 plus ESA-D121 for compensation. Do not join OSCAR X segments to CRA S programmes by amount or similar names. These records are accounting aggregates, not individual payments.
 
@@ -125,11 +125,11 @@ The December [ONS public sector finances time series](https://www.ons.gov.uk/eco
 | ANMY inventories and valuables | −9 | 2 | −24 | 15 | −16 | 699.232 | 0 | −715.232 |
 | MS5Z | 14,110 | 15,433 | 19,509 | 29,373 | 78,425 | 75,463.239 | 400 | +2,561.761 |
 
-PSA6F note 50 includes valuables. OSCAR uses GDFCF and INVENTORIES here, with no separate valuables line. F33 applies only to fixed investment. The offset locates the discrepancy but cannot establish that inventory records are erroneous. The [UK Economic Accounts](https://www.ons.gov.uk/economy/grossdomesticproductgdp/datasets/unitedkingdomeconomicaccounts) give NMER £78,200m (NMES £78,002m, NMFE £135m, NPPD £63m). Adding NMFG £91m still leaves £134m against MS5Z. Do not mix those series with the public finance components or apply K2 again.
+PSA6F note 50 includes valuables. OSCAR uses GDFCF and INVENTORIES here, with no separate valuables line. F33 applies only to fixed investment. The offset locates the discrepancy but cannot establish that inventory records are erroneous. The [UK Economic Accounts](https://www.ons.gov.uk/economy/grossdomesticproductgdp/datasets/unitedkingdomeconomicaccounts) (release of 22 December 2026) give NMER £78,200m (NMES £78,002m, NMFE £135m, NPPD £63m) across 2025 Q2 to 2026 Q1. Adding NMFG £91m still leaves £134m against MS5Z. Do not mix those series with the public finance components or apply K2 again. See [Reproducing external checks](#reproducing-external-checks).
 
 ### Scottish outturn
 
-The [Scottish consolidated accounts](https://www.gov.scot/publications/scottish-government-consolidated-accounts-year-ended-31-march-2026/) report underspends of £350m resource and £241m capital. These compare expenditure with authorised budgets inside the consolidation boundary. The provisional reserve calculation covers a different set of bodies and excludes AME and ring-fenced non-cash items. Neither measure reconciles OSCAR with Treasury controls. The combined differences remain £320.366m resource and £238.233m capital. The £25m opposite entries in X075A501 and X075A400 (rows 13409 and 13291) involve a non-budget reserve and do not justify reducing DEL. A matching breakdown by budget boundary is still needed.
+The [Scottish consolidated accounts](https://www.gov.scot/publications/scottish-government-consolidated-accounts-year-ended-31-march-2026/) report underspends of £350m resource and £241m capital on page 13 (operating budget £61,156m; capital budget £3,024m). These compare expenditure with authorised budgets inside the consolidation boundary. The provisional reserve calculation covers a different set of bodies and excludes AME and ring-fenced non-cash items. Neither measure reconciles OSCAR with Treasury controls. The combined differences remain £320.366m resource and £238.233m capital. The £25m opposite entries in X075A501 and X075A400 (rows 13409 and 13291) involve a non-budget reserve and do not justify reducing DEL. A matching breakdown by budget boundary is still needed. See [Reproducing external checks](#reproducing-external-checks).
 
 ### Revised capital comparison and coverage sensitivity
 
@@ -201,3 +201,22 @@ ESC066 SUB040300 removes the signed net of X066A099 ESA-P2 other purchases. Othe
 HOF034 SUB030101 adds selected X034A149 income excluded from current services. Use P131 in 2021–22, no change in 2022–23, D59 and D61R in the next two years and D29 row 29204 only in 2025–26. Another D29 entry on row 19771 would overcorrect by £26.258m. No single 2023–24 record in this subfunction matches the remaining £20.721m in magnitude. The [ONS classification](https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/bulletins/publicsectorfinances/august2020) distinguishes compulsory taxes, premium service fees and health contributions. It does not document these specific CRA adjustments.
 
 Across the ten observations the absolute gap falls from £19,966.039m to £35.012m. Treat these as retrospective comparisons. Revisit when a fresh release or direct Treasury reconciliation is available.
+
+## Reproducing external checks
+
+The external research sources used in these notes are pinned separately from the build sources in [sources/research-2025-26.toml](../sources/research-2025-26.toml). The registry records the exact URL, filename, byte count, SHA-256 checksum and retrieval date for each file. From the repository root:
+
+```sh
+uv sync --locked
+uv run finances fetch
+uv run python -m public_finances.research
+```
+
+The command downloads missing files into `data/research/`, verifies every pinned checksum, and checks the research claims against the raw inputs. It does not change any build output. The checks are:
+
+- **Monthly OSCAR R12 and R13** (`MFO_R12_25-26.xlsx`, `MFO_R13_25-26.xlsx`): filter `ORGANISATION_CODE = SCT075`, sum `AMOUNT` (thousands of pounds) by `(SEGMENT_L4_CODE, ECONOMIC_BUDGET_CODE)` across all monthly rows, and compare with the annual `P00` outturn workbook. R12 differs on 195 of 241 combinations by up to £191,107,000 (net −£39,172,000); R13 differs on 18 of 239 by at most £6,000 (net −£1,000), with 221 exact matches.
+- **Scottish consolidated accounts** (`scottish-government-consolidated-accounts-2025-26.pdf`): page 13 reports an operating budget of £61,156m, a capital budget of £3,024m, an underspend of £350m against the resource budget and an underspend of £241m against the capital budget. The £591m total underspend equals the sum of the two.
+- **UK Economic Accounts** (`ukea.csv`, release date 22 December 2026): the `CDID` columns NMER, NMES, NMFE, NPPD and NMFG summed over `2025 Q2` to `2026 Q1` equal £78,200m, £78,002m, £135m, £63m and £91m respectively. NMER equals NMES + NMFE + NPPD, and adding NMFG leaves a £134m residual against MS5Z (£78,425m) in [ons_2025_26.csv](../ons_2025_26.csv).
+- **ONS ESA Table 11** (`esatable11centralgovernment.xlsx`, published 23 April 2026): the workbook contains calendar-year sheets 1995 to 2024, and the 2024 sheet is labelled as calendar-year data. This is the edition checked on 2 January 2027; the "latest" claim is point-in-time.
+- **Live ONS workbook** (optional): `uv run python -m public_finances.research --live` downloads the URL in [sources/2025-26.toml](../sources/2025-26.toml) and compares its SHA-256 with the recorded `sha256`. On 2 January 2027 it matched (`ab921c83329b0dc1168fa48e282052606826a6cbea237a9ecd0be4601a509340`, 1,710,758 bytes). The live URL changes monthly, so this check is expected to fail after a new ONS edition; the pinned archive remains the reproducible input for the build.
+
