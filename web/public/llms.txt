@@ -14,9 +14,11 @@
 - [ONS extract (CSV)](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/ons_2025_26.csv) — match series and source_cell to amount_gbp. For example, trace public sector net borrowing excluding public sector banks to REC1!B64.
 - [Archived November 2026 Appendix A (XLSX)](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sources/archive/ons-2026-11.xlsx) — use this edition to reproduce the extract. The live ONS download changes.
 - [Source registry (TOML)](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sources/2025-26.toml) — edition details, download URLs and checksums.
+- [Manual source registry (TOML)](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/sources/manual-2025-26.toml) — pinned editions, URLs, checksums and references for manual extracts.
 - [Methodology](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/methodology.md) — accounting identities, evidence categories and rounding tolerances.
 - [Dataset guide](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/datasets.md) — report selection, filters and worked queries.
 - [Research notes](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/research.md) — mapping decisions and unresolved comparisons.
+- [Verification guide](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/verification.md) — release checklist and verification log.
 - [Build instructions and source code](https://github.com/Light2Dark/uk-public-finances) — run `uv run finances run` from the repository root to regenerate reports and inspect `data/uk/2025-26/quality.md`.
 
 ## Official sources by question
