@@ -13,13 +13,14 @@ select department, budget, cofog_l0_long_name as spending_function,
        sum(amount_gbp)::bigint as amount_gbp
 from classified join oscar using(source_row)
 where treatment='mapped' group by all
-order by abs(sum(amount_gbp)) desc, segment_l4_code, account;
+order by abs(sum(amount_gbp)) desc, segment_l4_code, account, department, budget,
+         spending_function, programme, economic_category;
 
 create unique index segment on programmes(segment_code);
 create table programme_summary as
 select cofog_function, subfunction, count(*) as segments,
        sum(amount_gbp)::bigint as amount_gbp
-from programmes group by all order by abs(sum(amount_gbp)) desc;
+from programmes group by all order by abs(sum(amount_gbp)) desc, cofog_function, subfunction;
 
 create table financing as
 select category, label, series, source_cell, amount_gbp,

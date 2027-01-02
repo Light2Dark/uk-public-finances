@@ -5,6 +5,8 @@ from pathlib import Path
 import duckdb
 from openpyxl import load_workbook
 
+from public_finances.models import YEAR
+
 OSCAR_COLUMNS = 91
 OSCAR_AMOUNT_COLUMN = 89
 
@@ -24,7 +26,14 @@ def import_oscar(db: duckdb.DuckDBPyConnection, raw: Path) -> None:
             ):
                 raise ValueError("Unexpected OSCAR columns")
             writer.writerow(["source_row", *headers])
+            period = YEAR.replace("-", "")
             for index, row in enumerate(rows, 2):
+                if (
+                    len(row) != OSCAR_COLUMNS
+                    or str(row[0]) != period
+                    or str(row[1]) != period
+                ):
+                    raise ValueError("Unexpected OSCAR period or row width")
                 writer.writerow([index, *row])
             staging.flush()
             db.execute(
