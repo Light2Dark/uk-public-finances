@@ -1,6 +1,6 @@
 # Data calculation video
 
-The animated walkthrough embedded on the **Data calculation** section of the Methodology page.
+The animated walkthrough embedded on the **Data calculation** section of the About page.
 
 - Source: `video/data-calculation.html` — deterministic timeline with `window.renderAt(seconds)`.
 - Output: `web/public/video/data-calculation.mp4` and `web/public/video/data-calculation-poster.jpg`.

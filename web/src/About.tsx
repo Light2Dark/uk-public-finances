@@ -350,7 +350,7 @@ const guideSections = [
   ["reference", "Technical reference"],
 ] as const;
 
-export default function Methodology() {
+export default function About() {
   const [jump, setJump] = useState("");
   const reconciliation = useRef<HTMLDetailsElement>(null);
   function showReconciliation() {
@@ -363,7 +363,7 @@ export default function Methodology() {
     panel.scrollIntoView();
   }
   return (
-    <article className="methodology mx-auto mt-0 mb-8 max-w-3xl leading-7 lg:my-16">
+    <article className="about mx-auto mt-0 mb-8 max-w-3xl leading-7 lg:my-16">
       <label className="-mx-4 flex min-h-11 items-center gap-3 px-4 text-sm lg:hidden">
         <span className="shrink-0 text-slate-500">Jump to</span>
         <select

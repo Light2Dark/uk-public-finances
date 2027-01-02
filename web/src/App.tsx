@@ -1,6 +1,7 @@
 import { Moon, Sun } from "lucide-react";
 import { lazy, useId, useMemo, Suspense, useLayoutEffect, useState, useRef } from "react";
 
+import About from "./About";
 import {
   diagram,
   scopes,
@@ -15,7 +16,6 @@ import { FlowList } from "./FlowList";
 import { Inspector } from "./Inspector";
 import { datasets } from "./library";
 import { GitHubMark, LogoMark } from "./Logo";
-import Methodology from "./Methodology";
 import { readLocation } from "./navigation";
 import { AccountSearch } from "./search/AccountSearch";
 import Sources from "./Sources";
@@ -49,8 +49,8 @@ function pageOf(hash: string) {
   if (hash.startsWith("#/workbook/")) {
     return "workbook";
   }
-  if (hash === "#/methodology") {
-    return "methodology";
+  if (hash === "#/about") {
+    return "about";
   }
   return hash.startsWith("#/sources") ? "sources" : "explorer";
 }
@@ -62,20 +62,20 @@ export function App() {
   const { scope, by, params } = useMemo(() => readLocation(explorerHash), [explorerHash]);
   const currentPage = pageOf(hash);
   const workbook = currentPage === "workbook";
-  const methodology = currentPage === "methodology";
+  const about = currentPage === "about";
   const sources = currentPage === "sources";
   const libraryPage = sources ? (hash.split("?")[0] ?? "") : "";
   const sourceOpen = datasets.some((source) => libraryPage === "#/sources/" + source.id);
   const exploring = currentPage === "explorer";
   const scroll = useRef(new Map<string, number>());
-  const page = exploring ? "explorer" : methodology ? "guide" : workbook ? "workbook" : libraryPage;
-  const [visitedGuide, setVisitedGuide] = useState(methodology);
+  const page = exploring ? "explorer" : about ? "about" : workbook ? "workbook" : libraryPage;
+  const [visitedAbout, setVisitedAbout] = useState(about);
   const [visitedCatalogue, setVisitedCatalogue] = useState(sources);
   useLayoutEffect(() => {
     function navigate() {
       scroll.current.set(page, window.scrollY);
-      if (location.hash === "#/methodology") {
-        setVisitedGuide(true);
+      if (location.hash === "#/about") {
+        setVisitedAbout(true);
       }
       if (location.hash.startsWith("#/sources")) {
         setVisitedCatalogue(true);
@@ -87,7 +87,7 @@ export function App() {
     }
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
-  }, [page, hash, exploring, methodology]);
+  }, [page, hash, exploring, about]);
   useLayoutEffect(() => {
     window.scrollTo(0, scroll.current.get(page) ?? 0);
   }, [page]);
@@ -122,11 +122,11 @@ export function App() {
             Sources
           </a>
           <a
-            href="#/methodology"
-            aria-current={methodology ? "page" : undefined}
+            href="#/about"
+            aria-current={about ? "page" : undefined}
             className="underline-offset-8 aria-[current=page]:text-teal-700 aria-[current=page]:underline"
           >
-            How it works
+            About
           </a>
           <span className="self-center text-xs text-slate-500 min-[24rem]:hidden">2025–26</span>
         </nav>
@@ -172,9 +172,9 @@ export function App() {
           <Workbook hash={hash} />
         </Suspense>
       )}
-      {visitedGuide && (
-        <div hidden={!methodology}>
-          <Methodology />
+      {visitedAbout && (
+        <div hidden={!about}>
+          <About />
         </div>
       )}
       <div hidden={!exploring}>

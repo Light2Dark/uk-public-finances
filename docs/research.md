@@ -164,7 +164,7 @@ For WAG090, restrict to subfunction and spending type pairs where submitted reco
 
 For SCT075, CRA capital totals £4,900.469m including £796.655m of public corporations. Compare only the £4,103.814m central government amount with £4,339.648m OSCAR TES CAPITAL. SUBUN0100 has no CRA match. Omitting its £207.620m reduces the excess to £28.214m. This strengthens the sensitivity case, but CRA may redistribute unallocated expenditure and its spending on services differs from ONS formation. Neither check proves exclusion from MS5Z.
 
-Methodology offers independent tests across all seven groups and the separate capital estimate. Both start off. The Welsh filter uses department, Submitted status and FINAL OUTTURN type. The Scottish test is limited to X075A523 capital departmental AME GDFCF. Source records, Sankey flows and Treasury adjustments remain unchanged.
+The About page offers independent tests across all seven groups and the separate capital estimate. Both start off. The Welsh filter uses department, Submitted status and FINAL OUTTURN type. The Scottish test is limited to X075A523 capital departmental AME GDFCF. Source records, Sankey flows and Treasury adjustments remain unchanged.
 
 ## Current spending and publication rules
 
@@ -192,7 +192,7 @@ At department and function level, 178 groups have £154.663906bn of absolute dif
 
 ## Five-year service adjustments
 
-Run `uv run finances fetch` then `uv run python -m public_finances.service_history` to rebuild the comparison from the November 2026 OSCAR and CRA workbooks. This uses revised history from one release, not five contemporaneous vintages. Methodology lists the contributing rows, signed changes and workbook links. OSCAR less CRA is positive when OSCAR is higher. No adjustments feed the Sankey or the seven-group national accounts comparison.
+Run `uv run finances fetch` then `uv run python -m public_finances.service_history` to rebuild the comparison from the November 2026 OSCAR and CRA workbooks. This uses revised history from one release, not five contemporaneous vintages. The About page lists the contributing rows, signed changes and workbook links. OSCAR less CRA is positive when OSCAR is higher. No adjustments feed the Sankey or the seven-group national accounts comparison.
 
 | Year | Electricity gap £m | Remaining £m | Immigration gap £m | Remaining £m |
 |---|---:|---:|---:|---:|
