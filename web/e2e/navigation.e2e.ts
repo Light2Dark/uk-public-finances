@@ -140,7 +140,7 @@ test("leaving the explorer closes an open search popover", async ({ page }) => {
 
 test("the verification prompt stays sized across hidden resizes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/#/methodology");
+  await page.goto("/#/about");
   const field = page.getByLabel("Verification prompt");
   await expect(field).toBeVisible();
   expect((await field.boundingBox())?.height ?? 0).toBeGreaterThan(100);
@@ -150,9 +150,7 @@ test("the verification prompt stays sized across hidden resizes", async ({ page 
   await expect(page.getByRole("heading", { name: "Sources", exact: true })).toBeVisible();
   await page.setViewportSize({ width: 320, height: 568 });
   await page.waitForTimeout(200);
-  await page.evaluate(() => {
-    location.hash = "#/methodology";
-  });
+  await page.getByRole("link", { name: "About", exact: true }).click();
   await expect(field).toBeVisible();
   await expect.poll(async () => (await field.boundingBox())?.height ?? 0).toBeGreaterThan(100);
   await expect

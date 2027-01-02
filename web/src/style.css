@@ -221,38 +221,38 @@ dd {
   @apply bg-teal-100 font-semibold text-teal-950 outline-2 -outline-offset-2 outline-teal-700;
 }
 
-.methodology h2 {
+.about h2 {
   @apply mt-8 mb-2 text-xl leading-snug font-semibold tracking-tight;
 }
-.methodology p + p {
+.about p + p {
   @apply mt-3;
 }
-.methodology p a {
+.about p a {
   @apply text-teal-800;
 }
-.methodology a {
+.about a {
   @apply underline decoration-current/40 underline-offset-4 hover:decoration-current;
 }
 
-.methodology > section {
+.about > section {
   @apply mt-12;
 }
-.methodology > section:first-of-type {
+.about > section:first-of-type {
   @apply mt-0;
 }
-.methodology > label + section > h2 {
+.about > label + section > h2 {
   @apply mt-6;
 }
-.methodology > section > h2 {
+.about > section > h2 {
   @apply mb-4 font-brand text-2xl sm:text-3xl;
 }
-.methodology > section > details {
+.about > section > details {
   @apply border-b border-slate-200 pb-4;
 }
-.methodology > section > details > summary {
+.about > section > details > summary {
   @apply cursor-pointer pt-4 font-medium text-teal-800;
 }
-.methodology > section > details[open] > summary {
+.about > section > details[open] > summary {
   @apply mb-3;
 }
 .theme-light-image {
@@ -457,25 +457,25 @@ body:has(.account-search[open]) {
     display: block;
     min-height: 1.25rem;
   }
-  .methodology {
+  .about {
     overflow-wrap: anywhere;
   }
-  .methodology > section {
+  .about > section {
     margin-top: 2rem;
   }
-  .methodology summary {
+  .about summary {
     padding-block: 0.6rem;
   }
-  .methodology .select-trigger {
+  .about .select-trigger {
     max-width: 100%;
   }
-  .methodology label {
+  .about label {
     min-height: 44px;
   }
-  .methodology dl > div {
+  .about dl > div {
     flex-wrap: wrap;
   }
-  .methodology dd {
+  .about dd {
     margin-left: auto;
   }
   .comparison,
