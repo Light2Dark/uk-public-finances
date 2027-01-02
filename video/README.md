@@ -4,6 +4,8 @@ The animated walkthrough embedded on the **Data calculation** section of the Met
 
 - Source: `video/data-calculation.html` — deterministic timeline with `window.renderAt(seconds)`.
 - Output: `web/public/video/data-calculation.mp4` and `web/public/video/data-calculation-poster.jpg`.
+- The 59-second timeline covers the calculation, the build checks, and the differences left visible.
+- `window.DURATION` in the HTML is the single source of truth; `render.mjs` reads it.
 - Requires: Node 26+, Google Chrome, and `ffmpeg`.
 
 Rebuild:

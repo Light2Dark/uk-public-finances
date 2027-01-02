@@ -785,7 +785,181 @@
         color: var(--muted);
         font-size: 25px;
       }
+      .check-row strong {
+        display: block;
+        font-size: 27px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+      .check-row small {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 19px;
+        line-height: 1.25;
+      }
 
+      /* Build gate */
+      .gate-card {
+        width: 560px;
+        height: 438px;
+        flex-shrink: 0;
+        border: 2px solid var(--line);
+        border-radius: 24px;
+        background: linear-gradient(180deg, #17283a, var(--panel));
+        padding: 30px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .gate-top {
+        text-align: center;
+      }
+      .gate-number {
+        margin-top: 6px;
+        font-size: 82px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: var(--text);
+      }
+      .gate-sub {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 22px;
+      }
+      .gate-rule {
+        height: 1px;
+        margin: 24px 0 14px;
+        background: var(--line);
+      }
+      .gate-outcome {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 9px 0;
+      }
+      .gate-mark {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        border: 2px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .gate-outcome.pass .gate-mark {
+        border-color: rgba(94, 234, 212, 0.75);
+        background: rgba(94, 234, 212, 0.1);
+        color: var(--teal);
+      }
+      .gate-outcome.stop .gate-mark {
+        border-color: rgba(255, 143, 130, 0.75);
+        background: rgba(255, 143, 130, 0.1);
+        color: #ff8f82;
+      }
+      .gate-outcome strong {
+        display: block;
+        font-size: 23px;
+        line-height: 1.2;
+      }
+      .gate-outcome span.sub {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 19px;
+        line-height: 1.25;
+      }
+
+      /* Differences */
+      .diff-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 26px;
+        align-items: center;
+        height: 100%;
+      }
+      .diff-card {
+        height: 360px;
+        border: 1px solid var(--line);
+        border-top: 3px solid var(--line);
+        border-radius: 20px;
+        background: var(--panel);
+        padding: 28px 32px;
+        display: flex;
+        flex-direction: column;
+      }
+      .diff-card.tone-teal {
+        border-top-color: var(--teal);
+      }
+      .diff-card.tone-purple {
+        border-top-color: var(--purple);
+      }
+      .diff-card.tone-amber {
+        border-top-color: var(--amber);
+      }
+      .diff-kind {
+        font-size: 21px;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .tone-teal .diff-kind {
+        color: var(--teal);
+      }
+      .tone-purple .diff-kind {
+        color: var(--purple);
+      }
+      .tone-amber .diff-kind {
+        color: var(--amber);
+      }
+      .diff-big {
+        margin-top: 20px;
+        font-size: 76px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.045em;
+      }
+      .diff-label {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 22px;
+      }
+      .diff-stat {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .diff-stat strong {
+        flex-shrink: 0;
+        min-width: 150px;
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+      .diff-stat span {
+        color: var(--muted);
+        font-size: 19px;
+        line-height: 1.25;
+      }
+      .diff-rule {
+        height: 1px;
+        margin: 22px 0 16px;
+        background: var(--line);
+      }
+      .diff-card p {
+        margin: 0;
+        color: #c3d2e2;
+        font-size: 20px;
+        line-height: 1.4;
+      }
     </style>
   </head>
   <body>
@@ -948,21 +1122,21 @@
           <div class="caption">Every matching record is added once, with deductions kept negative.</div>
         </section>
 
-        <section class="scene" data-scene="verify">
+        <section class="scene" data-scene="validate">
           <div class="scene-head">
-            <h2>Check the totals</h2>
+            <h2>Check every total before publishing</h2>
           </div>
           <div class="scene-body">
             <div class="verify-layout">
               <div class="checks-card">
-                <div class="checks-head caps">Checks</div>
+                <div class="checks-head caps">24 SQL assertions</div>
                 <div class="check-row" data-check="0">
                   <span class="tick">
                     <svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M5 12.5l4.5 4.5L19 7.5" />
                     </svg>
                   </span>
-                  <span>Amounts converted to pounds</span>
+                  <span><strong>Identities balance</strong><small>Receipts + borrowing = spending</small></span>
                 </div>
                 <div class="check-row" data-check="1">
                   <span class="tick">
@@ -970,7 +1144,7 @@
                       <path d="M5 12.5l4.5 4.5L19 7.5" />
                     </svg>
                   </span>
-                  <span>Matching records grouped by code</span>
+                  <span><strong>Nothing missing or duplicated</strong><small>109 ONS observations · 30,080 OSCAR rows</small></span>
                 </div>
                 <div class="check-row" data-check="2">
                   <span class="tick">
@@ -978,7 +1152,7 @@
                       <path d="M5 12.5l4.5 4.5L19 7.5" />
                     </svg>
                   </span>
-                  <span>Deductions kept negative</span>
+                  <span><strong>Units and rounding hold</strong><small>× £1,000 exact · £500k per rounded control</small></span>
                 </div>
                 <div class="check-row" data-check="3">
                   <span class="tick">
@@ -986,21 +1160,114 @@
                       <path d="M5 12.5l4.5 4.5L19 7.5" />
                     </svg>
                   </span>
-                  <span>Totals checked against published tables</span>
+                  <span><strong>Controls match the detail</strong><small>CRA · budgets · supplements · Scotland</small></span>
+                </div>
+              </div>
+              <div class="gate-card">
+                <div class="gate-top">
+                  <div class="caps">Before staging</div>
+                  <div class="gate-number">24</div>
+                  <div class="gate-sub">assertions must pass</div>
+                </div>
+                <div class="gate-rule"></div>
+                <div class="gate-outcome pass" data-gate="pass">
+                  <span class="gate-mark">✓</span>
+                  <div><strong>All pass</strong><span class="sub">Stage 27 datasets</span></div>
+                </div>
+                <div class="gate-outcome stop" data-gate="stop">
+                  <span class="gate-mark">×</span>
+                  <div><strong>Any fail</strong><span class="sub">Stop and replace nothing</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="caption">Missing controls, duplicate keys, wrong signs or out-of-tolerance gaps stop the build.</div>
+        </section>
+
+        <section class="scene" data-scene="differences">
+          <div class="scene-head">
+            <h2>Keep differences visible</h2>
+          </div>
+          <div class="scene-body">
+            <div class="diff-grid">
+              <div class="diff-card tone-teal">
+                <div class="diff-kind">Within rounding</div>
+                <div class="diff-big">£0.5m</div>
+                <div class="diff-label">bound per rounded control</div>
+                <div class="diff-rule"></div>
+                <p><strong>66 of 87</strong> comparable controls pass.</p>
+              </div>
+              <div class="diff-card tone-purple">
+                <div class="diff-kind">Boundary or timing</div>
+                <div class="diff-stat"><strong>£488m</strong><span>submitted OSCAR entries</span></div>
+                <div class="diff-stat"><strong>£358m</strong><span>Scottish reserve additions</span></div>
+                <div class="diff-rule"></div>
+                <p>Welsh confirmed entries leave residuals within £241k.</p>
+              </div>
+              <div class="diff-card tone-amber">
+                <div class="diff-kind">Still unresolved</div>
+                <div class="diff-stat"><strong>£245m</strong><span>goods and services gap</span></div>
+                <div class="diff-stat"><strong>~£200m</strong><span>Scottish gap beyond reserve</span></div>
+                <div class="diff-stat"><strong>~£16m</strong><span>smaller residuals</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="caption">Each difference is classed by what the published data can support.</div>
+        </section>
+
+        <section class="scene" data-scene="publish">
+          <div class="scene-head">
+            <h2>Publish the checks and the caveats</h2>
+          </div>
+          <div class="scene-body">
+            <div class="verify-layout">
+              <div class="checks-card">
+                <div class="checks-head caps">quality.md</div>
+                <div class="check-row" data-report="0">
+                  <span class="tick">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  </span>
+                  <span><strong>27 datasets pass structural checks</strong></span>
+                </div>
+                <div class="check-row" data-report="1">
+                  <span class="tick">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  </span>
+                  <span><strong>Evidence and status recorded</strong></span>
+                </div>
+                <div class="check-row" data-report="2">
+                  <span class="tick">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  </span>
+                  <span><strong>Net residual +£1.030bn shown</strong></span>
+                </div>
+                <div class="check-row" data-report="3">
+                  <span class="tick">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  </span>
+                  <span><strong>Unresolved gaps recorded</strong></span>
                 </div>
               </div>
               <div class="verify-card">
-                <div class="verify-badge" id="verify-badge">
+                <div class="verify-badge" id="publish-badge">
                   <svg viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
                 </div>
-                <div class="verify-total" id="verify-total">£146.0bn</div>
-                <div class="verify-label">Checked and ready to use</div>
+                <div class="verify-total" id="publish-total">27</div>
+                <div class="verify-label" id="publish-label">datasets · quality.md · catalog.json</div>
               </div>
             </div>
           </div>
-          <div class="caption">If a difference remains, it is reported separately rather than hidden.</div>
+          <div class="caption">Every Explorer figure links to its records, and every remaining difference is shown separately.</div>
         </section>
 
       </main>
@@ -1109,15 +1376,38 @@
       const totalExact = el("#total-exact");
       const totalCard = el(".total-card");
 
-      // Verify rows
-      const checkRows = all(".check-row").map((row, index) => ({
+      // Validate rows
+      const validateScene = el('[data-scene="validate"]');
+      const validateCard = el(".checks-card", validateScene);
+      const validateRows = all(".check-row", validateScene).map((row, index) => ({
         row,
         tick: el(".tick", row),
         mark: el(".tick svg", row),
         index,
       }));
-      const verifyBadge = el("#verify-badge");
-      const verifyCard = el(".verify-card");
+      const gateCard = el(".gate-card", validateScene);
+      const gateNumber = el(".gate-number", validateScene);
+      const gatePass = el('[data-gate="pass"]', validateScene);
+      const gateStop = el('[data-gate="stop"]', validateScene);
+      const gateStopMark = el(".gate-mark", gateStop);
+
+      // Differences
+      const diffScene = el('[data-scene="differences"]');
+      const diffCards = all(".diff-card", diffScene);
+
+      // Publish
+      const publishScene = el('[data-scene="publish"]');
+      const publishCard = el(".checks-card", publishScene);
+      const publishRows = all(".check-row", publishScene).map((row, index) => ({
+        row,
+        tick: el(".tick", row),
+        mark: el(".tick svg", row),
+        index,
+      }));
+      const publishResultCard = el(".verify-card", publishScene);
+      const publishBadge = el("#publish-badge");
+      const publishTotal = el("#publish-total");
+      const publishLabel = el("#publish-label");
 
       const tb = regions.slice(0, 12).reduce((s, [, v]) => s + v, 0);
       if (tb !== totalThousands || totalThousands !== 146005027) {
@@ -1125,12 +1415,14 @@
       }
 
       const SCENES = [
-        { id: "title", start: 0, end: 3.0 },
-        { id: "collect", start: 3.0, end: 9.0 },
-        { id: "standardise", start: 9.0, end: 16.5 },
-        { id: "classify", start: 16.5, end: 24.0 },
-        { id: "reconcile", start: 24.0, end: 32.5 },
-        { id: "verify", start: 32.5, end: 39.0 },
+        { id: "title", start: 0, end: 3.0, step: -1 },
+        { id: "collect", start: 3.0, end: 9.0, step: 0 },
+        { id: "standardise", start: 9.0, end: 16.5, step: 1 },
+        { id: "classify", start: 16.5, end: 24.0, step: 2 },
+        { id: "reconcile", start: 24.0, end: 32.5, step: 3 },
+        { id: "validate", start: 32.5, end: 41.5, step: 4 },
+        { id: "differences", start: 41.5, end: 51.5, step: 4 },
+        { id: "publish", start: 51.5, end: 59.0, step: 4 },
       ].map((scene) => ({ ...scene, node: el(`[data-scene="${scene.id}"]`) }));
 
       const titleScene = {
@@ -1227,10 +1519,10 @@
           totalValue.style.transform = `scale(${1 + 0.025 * pulse})`;
           totalCard.style.borderColor = `rgba(196,165,255,${0.35 + 0.4 * pulse})`;
         },
-        verify(u) {
-          reveal(el(".checks-card"), clamp((u - 0.1) / 0.55), { dy: 20 });
-          checkRows.forEach(({ row, tick, mark, index }) => {
-            const p = clamp((u - (0.5 + index * 0.55)) / 0.42);
+        validate(u) {
+          reveal(validateCard, clamp((u - 0.1) / 0.55), { dy: 20 });
+          validateRows.forEach(({ row, tick, mark, index }) => {
+            const p = clamp((u - (0.5 + index * 0.62)) / 0.42);
             const e = outCubic(p);
             row.style.opacity = String(clamp(p * 1.35));
             row.style.transform = `translateY(${(1 - e) * 12}px)`;
@@ -1239,24 +1531,77 @@
             mark.style.opacity = String(e);
             mark.style.transform = `scale(${lerp(0.45, 1, e)})`;
           });
-          reveal(verifyCard, clamp((u - 0.25) / 0.55), { dy: 22 });
-          const badge = clamp((u - 2.65) / 0.5);
+          reveal(gateCard, clamp((u - 0.25) / 0.55), { dy: 22 });
+          const numP = outCubic(clamp((u - 1.5) / 0.55));
+          gateNumber.style.opacity = String(clamp(numP * 1.4));
+          gateNumber.style.transform = `translateY(${(1 - numP) * 10}px)`;
+          reveal(gatePass, clamp((u - 2.55) / 0.5), { dy: 10 });
+          reveal(gateStop, clamp((u - 3.25) / 0.5), { dy: 10 });
+          const stopPulse = Math.sin(Math.PI * clamp((u - 4.1) / 1.5));
+          gateStopMark.style.transform = `scale(${1 + 0.12 * stopPulse})`;
+          gateCard.style.borderColor =
+            stopPulse > 0
+              ? `rgba(255,143,130,${0.32 + 0.42 * stopPulse})`
+              : "var(--line)";
+        },
+        differences(u) {
+          diffCards.forEach((card, index) => {
+            const p = clamp((u - (0.2 + index * 0.55)) / 0.55);
+            const e = outCubic(p);
+            card.style.opacity = String(clamp(p * 1.35));
+            card.style.transform = `translateY(${(1 - e) * 22}px) scale(${lerp(0.985, 1, e)})`;
+            const items = all(".diff-kind, .diff-big, .diff-label, .diff-stat, .diff-rule, p", card);
+            items.forEach((item, itemIndex) => {
+              const ip = clamp((u - (0.55 + index * 0.55 + itemIndex * 0.2)) / 0.42);
+              item.style.opacity = String(clamp(ip * 1.35));
+              item.style.transform = `translateY(${(1 - outCubic(ip)) * 10}px)`;
+            });
+          });
+          const pulse = Math.sin(Math.PI * clamp((u - 5.2) / 1.6));
+          diffCards[2].style.boxShadow = `0 0 0 ${8 * pulse}px rgba(255,196,108,${0.08 * pulse})`;
+        },
+        publish(u) {
+          reveal(publishCard, clamp((u - 0.1) / 0.55), { dy: 20 });
+          publishRows.forEach(({ row, tick, mark, index }) => {
+            const p = clamp((u - (0.45 + index * 0.58)) / 0.42);
+            const e = outCubic(p);
+            row.style.opacity = String(clamp(p * 1.35));
+            row.style.transform = `translateY(${(1 - e) * 12}px)`;
+            tick.style.borderColor = `rgba(94,234,212,${lerp(0.2, 0.95, e)})`;
+            tick.style.background = `rgba(94,234,212,${0.12 * e})`;
+            mark.style.opacity = String(e);
+            mark.style.transform = `scale(${lerp(0.45, 1, e)})`;
+          });
+          reveal(publishResultCard, clamp((u - 0.25) / 0.55), { dy: 22 });
+          const badge = clamp((u - 2.95) / 0.5);
           const badgeE = outCubic(badge);
-          verifyBadge.style.opacity = String(clamp(badge * 1.5));
-          verifyBadge.style.transform = `scale(${lerp(0.6, 1, badgeE)})`;
-          el("#verify-total").style.opacity = String(clamp((u - 2.75) / 0.5));
-          el("#verify-total").style.transform = `translateY(${(1 - outCubic(clamp((u - 2.75) / 0.5))) * 10}px)`;
-          verifyCard.style.borderColor = u > 2.7 ? "rgba(94,234,212,0.55)" : "var(--line)";
+          publishBadge.style.opacity = String(clamp(badge * 1.5));
+          publishBadge.style.transform = `scale(${lerp(0.6, 1, badgeE)})`;
+          const totalP = clamp((u - 3.05) / 0.5);
+          publishTotal.style.opacity = String(clamp(totalP * 1.35));
+          publishTotal.style.transform = `translateY(${(1 - outCubic(totalP)) * 10}px)`;
+          const labelP = clamp((u - 3.35) / 0.5);
+          publishLabel.style.opacity = String(clamp(labelP * 1.35));
+          publishLabel.style.transform = `translateY(${(1 - outCubic(labelP)) * 8}px)`;
+          publishResultCard.style.borderColor =
+            u > 2.95 ? "rgba(94,234,212,0.55)" : "var(--line)";
         },
       };
 
-      function updateSteps(sceneIndex, fraction) {
-        const active = sceneIndex <= 0 ? -1 : sceneIndex - 1;
-        const raw = active < 0 ? 0 : active + fraction;
-        const fill = clamp(raw / 4);
+      function updateSteps(active, fraction) {
+        const fill = active < 0 ? 0 : clamp((active + fraction) / (stepLabels.length - 1));
         el("#track-fill").style.width = `${fill * 100}%`;
         stepRefs.forEach((step, index) => {
-          const state = active < 0 ? "future" : index < active ? "done" : index === active ? "active" : "future";
+          const finalDone =
+            active === stepLabels.length - 1 && fraction >= 0.999 && index === active;
+          const state =
+            active < 0
+              ? "future"
+              : index < active || finalDone
+                ? "done"
+                : index === active
+                  ? "active"
+                  : "future";
           step.node.className = "node" + (state === "future" ? "" : " " + state);
           step.text.className = "label" + (state === "future" ? "" : " " + state);
           const label = state === "done" ? "✓" : String(index + 1);
@@ -1267,9 +1612,8 @@
       }
 
       window.renderAt = function renderAt(seconds) {
-        const t = clamp(seconds, 0, 39);
-        let activeScene = 0;
-        SCENES.forEach((scene, index) => {
+        const t = clamp(seconds, 0, 59);
+        SCENES.forEach((scene) => {
           const fadeIn = scene.id === "title" ? clamp(t / 0.5) : clamp((t - scene.start) / 0.42);
           const fadeOut = clamp((scene.end - t) / 0.32);
           const opacity = t >= scene.start && t <= scene.end ? Math.min(fadeIn, fadeOut) : 0;
@@ -1277,15 +1621,23 @@
           scene.node.style.opacity = String(opacity);
           scene.node.classList.toggle("show", opacity > 0 && scene.id === "title");
           if (t >= scene.start && t <= scene.end) {
-            activeScene = index;
             const u = t - scene.start;
             updates[scene.id](u);
-            const fraction = clamp(u / (scene.end - scene.start));
-            updateSteps(index, fraction);
+            if (scene.step >= 0) {
+              const stepScenes = SCENES.filter((item) => item.step === scene.step);
+              const first = stepScenes[0];
+              const last = stepScenes[stepScenes.length - 1];
+              updateSteps(
+                scene.step,
+                clamp((t - first.start) / (last.end - first.start)),
+              );
+            } else {
+              updateSteps(-1, 0);
+            }
           }
         });
       };
-      window.DURATION = 39;
+      window.DURATION = 59;
       window.FPS = 30;
       window.ready = document.fonts.ready.then(() => {
         window.renderAt(1.6);
