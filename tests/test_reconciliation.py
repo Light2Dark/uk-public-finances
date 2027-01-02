@@ -34,8 +34,8 @@ def test_budget_controls(results: duckdb.DuckDBPyConnection) -> None:
             select budget, calculated_gbp from reconciliation
             where department = 'Total for all departments'
         )
-        select count(*) from detail join totals using (budget)
-        where detail.total <> totals.calculated_gbp
+        select count(*) from detail full join totals using (budget)
+        where detail.total is distinct from totals.calculated_gbp
     """).fetchall() == [(0,)]
     assert results.sql("""
         select count(*), count(distinct (department, budget))

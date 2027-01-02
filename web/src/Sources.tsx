@@ -181,10 +181,12 @@ function TableView({
   if (selectedColumn > 0) {
     fields.unshift(...fields.splice(selectedColumn, 1));
   }
-  const total = recordTotal(rows, source.id, sheet);
   const showTotal =
-    total !== undefined &&
-    (filters.length > 0 || params.has("org") || params.has("group") || Boolean(query));
+    filters.length > 0 || params.has("org") || params.has("group") || Boolean(query);
+  const total = useMemo(
+    () => (showTotal ? recordTotal(rows, source.id, sheet) : undefined),
+    [rows, source.id, sheet, showTotal],
+  );
   return (
     <>
       {missingTarget && (
