@@ -235,7 +235,7 @@ dd {
 .about > section:first-of-type {
   @apply mt-0;
 }
-.about > label + section > h2 {
+.about > div + section > h2 {
   @apply mt-6;
 }
 .about > section > h2 {
