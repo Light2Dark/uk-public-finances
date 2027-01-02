@@ -80,12 +80,12 @@ export function App() {
   return (
     <main className="mx-auto px-4 md:px-8 lg:px-12 xl:px-20">
       <header className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-slate-200 py-5">
-        <div className="flex items-center gap-2.5">
+        <a href="#/" className="flex items-center gap-2.5 hover:text-teal-800">
           <LogoMark className="h-7 w-7" />
           <span className="font-brand text-[1.3125rem] leading-none font-semibold tracking-[-0.008em]">
             UK Public Finances
           </span>
-        </div>
+        </a>
         <nav className="flex flex-wrap gap-5 text-sm font-medium">
           <a
             href={
