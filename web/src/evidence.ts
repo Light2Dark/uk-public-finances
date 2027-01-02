@@ -1,5 +1,7 @@
 import type { Route } from "./accounts";
+import { columnName } from "./columns";
 import { sheetLink } from "./library";
+import { craAmountColumn } from "./schema";
 import economic from "./spending/economic.json";
 
 export const craSheet = "CRA 2026 database";
@@ -18,24 +20,23 @@ type Evidence = {
   method: string;
   links: { label: string; url: string }[];
 };
+const economicCells = new Set(economic.map((row) => row.cell));
+function single(
+  provenance: Evidence["provenance"],
+  label: string,
+  url: string,
+  method: string = provenance,
+): Evidence {
+  return { provenance, method, links: [{ label, url }] };
+}
 export function evidence(route: Route): Evidence {
   const { item } = route;
-  const single = (
-    provenance: Evidence["provenance"],
-    label: string,
-    url: string,
-    method: string = provenance,
-  ) => ({
-    provenance,
-    method,
-    links: [{ label, url }],
-  });
   if (item.dimension) {
     return single(
       "Calculated",
       "View contributing records",
       recordLink(route),
-      "Sum of signed 2025–26 records in column S, multiplied by £1,000.",
+      `Sum of signed 2025–26 records in column ${columnName(craAmountColumn)}, multiplied by £1,000.`,
     );
   }
   if (item.cell) {
@@ -58,7 +59,7 @@ export function evidence(route: Route): Evidence {
       ],
     };
   }
-  if (economic.some((r) => r.cell === item.id)) {
+  if (economicCells.has(item.id)) {
     return single("Published", "Table 10 · " + item.id, sheetLink("tes", "Table_10!" + item.id));
   }
   if (item.id === "adjustments" || item.id === "rounding") {

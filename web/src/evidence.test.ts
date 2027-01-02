@@ -7,7 +7,7 @@ import { diagram, classifications, scopes } from "./diagram";
 import { craSheet, evidence, recordLink } from "./evidence";
 import { dataset, type Dataset } from "./library";
 import { craAmountColumn, oscarAmountColumn } from "./schema";
-import { filterRows, loadRecordSets, recordTotal, type Grid } from "./sourceRows";
+import { filterRows, loadRecordSets, needsRecordSets, recordTotal, type Grid } from "./sourceRows";
 import bridge from "./spending/bridge.json";
 import { comparisonBase } from "./spending/capital";
 import history from "./spending/service-history.json";
@@ -112,6 +112,7 @@ test("unknown record selections never fall back to the full workbook", async () 
     filterRows(sample, new URLSearchParams("group=missing"), "oscar", "", "", recordSets),
   ).toEqual([]);
   expect(filterRows(sample, new URLSearchParams("org=ESC066"), "oscar", "")).toEqual([]);
+  expect(needsRecordSets("oscar_2024-25", new URLSearchParams("group=MS5Z"))).toBe(true);
 });
 
 test("Treasury links resolve to the published parent adjustments and individual components", () => {
@@ -136,9 +137,7 @@ test("the guide's Treasury cell contributes to the State Pension branch", () => 
   const records = filterRows(data, query, "cra", craSheet);
   expect(Number(data[10955]?.[craAmountColumn])).toBe(21248579);
   expect(records.some(({ row }) => row === data[10955])).toBe(true);
-  expect(records.reduce((sum, { row }) => sum + Number(row[craAmountColumn]) * 1000, 0)).toBe(
-    route.item.value,
-  );
+  expect(recordTotal(records, "cra", craSheet)).toBe(route.item.value);
 });
 
 test("reconciliation distinguishes published adjustments from calculated differences", () => {

@@ -2,14 +2,13 @@ import { parseCell } from "./columns";
 import metadata from "./workbook-data/metadata.json";
 
 export const workbookUrl = "#/workbook/ons-" + metadata.release;
-export const published = new Date(metadata.publicationDate).toLocaleDateString("en-GB", {
-  dateStyle: "long",
-  timeZone: "UTC",
-});
 
 export function sourceUrl(reference: string) {
   const [sheet, cell] = reference.split("!");
-  return `${workbookUrl}/${encodeURIComponent(sheet ?? "")}?cell=${cell}`;
+  if (!sheet || !cell) {
+    throw new Error("Invalid source reference: " + reference);
+  }
+  return `${workbookUrl}/${encodeURIComponent(sheet)}?cell=${cell}`;
 }
 
 export function resolveSource(hash: string, sheets: readonly string[]) {

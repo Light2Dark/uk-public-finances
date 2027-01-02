@@ -41,7 +41,7 @@ export function resolveView(model: Diagram, params: URLSearchParams) {
   return { route, focus, open, routes, diagram: groups.size ? { ...model, right, routes } : model };
 }
 
-export type SelectionView = {
+type SelectionView = {
   model: Diagram;
   classification: Classification;
   params: URLSearchParams;

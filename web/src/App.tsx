@@ -44,17 +44,27 @@ function ThemeToggle() {
   );
 }
 
+function pageOf(hash: string) {
+  if (hash.startsWith("#/workbook/")) {
+    return "workbook";
+  }
+  if (hash === "#/methodology") {
+    return "methodology";
+  }
+  return hash.startsWith("#/sources") ? "sources" : "explorer";
+}
+
 const Workbook = lazy(() => import("./Workbook"));
 export function App() {
   const [hash, setHash] = useState(location.hash);
   const [explorerHash, setExplorerHash] = useState(hash);
   const { scope, by, params } = useMemo(() => readLocation(explorerHash), [explorerHash]);
-  const workbook = hash.startsWith("#/workbook/");
-  const methodology = hash === "#/methodology";
-
-  const sources = hash.startsWith("#/sources");
+  const currentPage = pageOf(hash);
+  const workbook = currentPage === "workbook";
+  const methodology = currentPage === "methodology";
+  const sources = currentPage === "sources";
   const libraryPage = sources ? (hash.split("?")[0] ?? "") : "";
-  const exploring = !workbook && !methodology && !sources;
+  const exploring = currentPage === "explorer";
   const scroll = useRef(new Map<string, number>());
   const page = exploring ? "explorer" : methodology ? "guide" : workbook ? "workbook" : libraryPage;
   const [visitedGuide, setVisitedGuide] = useState(methodology);
@@ -72,11 +82,7 @@ export function App() {
       if (location.hash.startsWith("#/sources")) {
         setVisitedCatalogue(true);
       }
-      if (
-        !location.hash.startsWith("#/sources") &&
-        !location.hash.startsWith("#/workbook/") &&
-        location.hash !== "#/methodology"
-      ) {
+      if (pageOf(location.hash) === "explorer") {
         setExplorerHash(location.hash);
       }
       setHash(location.hash);

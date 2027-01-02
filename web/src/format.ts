@@ -1,28 +1,32 @@
-export const money = (n: number) =>
-  n === 0
-    ? "£0"
-    : (n < 0 ? "−" : "") +
-      "£" +
-      (Math.abs(n) / (Math.abs(n) < 1e9 ? 1e6 : 1e9)).toLocaleString("en-GB", {
-        maximumFractionDigits: 3,
-      }) +
-      (Math.abs(n) < 1e9 ? "m" : "bn");
+const sign = (value: number) => (value < 0 ? "−" : "");
+const number = (value: number, options?: Intl.NumberFormatOptions) =>
+  Math.abs(value).toLocaleString("en-GB", options);
+
+export const money = (value: number) => {
+  if (value === 0) {
+    return "£0";
+  }
+  const billions = Math.abs(value) >= 1e9;
+  const digits = number(value / (billions ? 1e9 : 1e6), {
+    maximumFractionDigits: 3,
+  });
+  return `${sign(value)}£${digits}${billions ? "bn" : "m"}`;
+};
 
 export const exactPounds = (value: number) =>
-  value.toLocaleString("en-GB", {
-    style: "currency",
-    currency: "GBP",
-    maximumFractionDigits: 0,
-  });
+  `${sign(value)}£${number(value, { maximumFractionDigits: 0 })}`;
 
-export const poundsMillions = (amount: number) =>
-  "£" + (amount / 1e6).toLocaleString("en-GB", { maximumFractionDigits: 3 }) + "m";
+export const poundsMillions = (value: number) =>
+  `${sign(value)}£${number(value / 1e6, { maximumFractionDigits: 3 })}m`;
 
-export const numberMillions = (amount: number) =>
-  (amount / 1e6).toLocaleString("en-GB", {
+export const numberMillions = (value: number) =>
+  (value / 1e6).toLocaleString("en-GB", {
     minimumFractionDigits: 3,
     maximumFractionDigits: 3,
   });
 
-export const poundsBillions = (amountInMillions: number) =>
-  "£" + (amountInMillions / 1000).toFixed(3) + "bn";
+export const poundsBillions = (value: number) =>
+  `${sign(value)}£${number(value / 1e9, {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+  })}bn`;

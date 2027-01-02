@@ -9,7 +9,13 @@ export const craSource =
   "HM Treasury · Country and Regional Analysis · " + publishedOn(editions.cra);
 
 export function branches(dimensions: string[], data = services, prefix = "cra") {
-  const fields = dimensions.map((name) => data.fields.indexOf(name));
+  const fields = dimensions.map((name) => {
+    const index = data.fields.indexOf(name);
+    if (index < 0) {
+      throw Error("Unknown source classification field: " + name);
+    }
+    return index;
+  });
   function branch(records: number[][], depth: number, parent: string): Item[] {
     const axis = fields[depth];
     if (axis === undefined) {

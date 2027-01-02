@@ -2,7 +2,8 @@ import { Search } from "lucide-react";
 import { useMemo, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { rows } from "./accounts";
-import { columnName, parseCell } from "./columns";
+import { gridColumns, parseCell } from "./columns";
+import { exactPounds } from "./format";
 import { dataset } from "./library";
 import { useCompact } from "./Mobile";
 import { searchWorkbook, type Figure } from "./search/workbook";
@@ -68,12 +69,25 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
   const [failed, setFailed] = useState(false);
   const target = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    let active = true;
     const load = loaders[`./workbook-data/${sheet}.json`];
     if (load) {
-      void load()
-        .then(setWorksheet)
-        .catch(() => setFailed(true));
+      void load().then(
+        (result) => {
+          if (active) {
+            setWorksheet(result);
+          }
+        },
+        () => {
+          if (active) {
+            setFailed(true);
+          }
+        },
+      );
     }
+    return () => {
+      active = false;
+    };
   }, [sheet]);
   useLayoutEffect(() => {
     target.current?.scrollIntoView({ block: "center", inline: "center" });
@@ -91,9 +105,7 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
     return <TableLoading label="Loading worksheet…" />;
   }
   const data = worksheet.rows;
-  const columns = Array.from({ length: Math.max(...data.map((row) => row.length)) }, (_, i) =>
-    columnName(i),
-  );
+  const columns = gridColumns(data);
   const numericColumns = columns.map(
     (_, j) => j > 0 && data.some((row) => typeof row[j] === "number"),
   );
@@ -114,7 +126,7 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
             {x < 0 || x >= columns.length || !data[y]
               ? "Cell unavailable"
               : record
-                ? `${record.label} · ${record.series} · £${number.format(Number(record.amount_gbp))}`
+                ? `${record.label} · ${record.series} · ${exactPounds(Number(record.amount_gbp))}`
                 : String(value ?? "Empty cell")}
           </div>
         </details>
@@ -289,9 +301,7 @@ export default function Workbook({ hash }: { hash: string }) {
                     >
                       <span className="flex justify-between gap-2 text-sm font-medium">
                         <span>{item.name}</span>
-                        <span className="shrink-0 text-teal-800">
-                          {item.amount < 0 ? "−" : ""}£{number.format(Math.abs(item.amount))}
-                        </span>
+                        <span className="shrink-0 text-teal-800">{exactPounds(item.amount)}</span>
                       </span>
                       <span className="text-slate-500">
                         {item.context} · {item.series} · {item.ref}

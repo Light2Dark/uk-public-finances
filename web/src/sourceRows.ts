@@ -32,7 +32,7 @@ export function sourceKind(id: Dataset, sheet: string) {
 }
 
 export function needsRecordSets(id: Dataset, params: URLSearchParams) {
-  return id === "oscar" && params.has("group");
+  return id.startsWith("oscar") && params.has("group");
 }
 
 export function recordTotal(
