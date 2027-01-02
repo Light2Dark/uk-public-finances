@@ -75,19 +75,23 @@ export function Dropdown({
                 key={option.value}
                 value={option.value}
                 textValue={option.label}
-                className="relative block cursor-pointer rounded-md py-1.5 pr-3 pl-9 outline-none select-none data-highlighted:bg-teal-50 data-[state=checked]:text-teal-800"
+                className="select-item relative flex cursor-pointer items-center gap-2 rounded-md py-1.5 pr-3 pl-2 outline-none select-none data-highlighted:bg-teal-50 data-[state=checked]:text-teal-800"
               >
-                <Select.ItemIndicator className="absolute top-2 left-3">
-                  <Check size={16} />
-                </Select.ItemIndicator>
-                <Select.ItemText className={option.description ? "font-medium" : undefined}>
-                  {option.label}
-                </Select.ItemText>
-                {option.description && (
-                  <span className="block text-xs leading-4 text-slate-500">
-                    {option.description}
-                  </span>
-                )}
+                <span className="flex size-4 shrink-0 justify-center">
+                  <Select.ItemIndicator>
+                    <Check size={16} />
+                  </Select.ItemIndicator>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <Select.ItemText className={option.description ? "font-medium" : undefined}>
+                    {option.label}
+                  </Select.ItemText>
+                  {option.description && (
+                    <span className="block text-xs leading-4 text-slate-500">
+                      {option.description}
+                    </span>
+                  )}
+                </span>
               </Select.Item>
             ))}
             {note && (

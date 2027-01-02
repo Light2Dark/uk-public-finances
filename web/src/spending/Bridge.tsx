@@ -11,6 +11,7 @@ import capital from "./capital.json";
 import { editions, publishedOn } from "./editions";
 import { reconcile } from "./model";
 
+const fields = ["Category / ONS series", "OSCAR", "Table 8", "ONS", "Unresolved"];
 const display = (n: number) => (Math.abs(n) < 1e6 ? exactPounds(n) : money(n));
 export function Bridge() {
   const [edition, setEdition] = useState<"earlier" | "control">("earlier");
@@ -38,7 +39,7 @@ export function Bridge() {
         functions.
       </p>
       <div className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           ONS publication{" "}
           <Dropdown
             ariaLabel="ONS publication"
@@ -86,10 +87,10 @@ export function Bridge() {
         <strong title={exactPounds(absolute)}>{display(absolute)}</strong>
       </p>
       <div className="overflow-auto">
-        <table className="w-full text-right text-sm tabular-nums">
+        <table className="comparison w-full text-right text-sm tabular-nums">
           <thead>
             <tr>
-              {["Category / ONS series", "OSCAR", "Table 8", "ONS", "Unresolved"].map((x) => (
+              {fields.map((x) => (
                 <th className="p-2 first:text-left" key={x}>
                   {x}
                 </th>
@@ -120,6 +121,7 @@ export function Bridge() {
                 </td>
                 {[base(r), r.adjustment, r[edition], difference(r)].map((v, i) => (
                   <td
+                    data-label={fields[i + 1]}
                     key={i}
                     className="p-2 whitespace-nowrap last:font-semibold"
                     title={exactPounds(v)}
@@ -153,7 +155,7 @@ export function Bridge() {
                     {i === 1 && (
                       <details className="text-xs">
                         <summary className="cursor-pointer py-1 text-teal-700">{r.cell}</summary>
-                        <dl className="w-56 space-y-2 py-2 text-left whitespace-normal">
+                        <dl className="w-56 max-w-full space-y-2 py-2 text-left whitespace-normal">
                           {r.components.map((component) => (
                             <div key={component.cell} className="flex justify-between gap-3">
                               <dt>

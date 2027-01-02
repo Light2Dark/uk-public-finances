@@ -1,8 +1,15 @@
+import { useState } from "react";
+
 import { numberMillions } from "../format";
 import { oscarLink, sheetLink } from "../library";
 import history from "./service-history.json";
 
+const fields = ["Year", "OSCAR", "Regional", "Gap", "Adjustment", "Unresolved"];
+const years = [...new Set(history.map((row) => row.year))].sort();
+
 export function ServiceHistory() {
+  const [year, setYear] = useState("");
+  const visible = history.filter((row) => !year || row.year === year);
   return (
     <div>
       <p className="mb-3 text-sm">
@@ -13,6 +20,19 @@ export function ServiceHistory() {
         The gap is the OSCAR amount minus the regional figure. Adding the signed adjustment gives
         the unresolved difference. These tests leave the Explorer totals unchanged.
       </p>
+      <label className="my-4 flex items-center gap-4 text-sm">
+        Financial year
+        <select
+          className="min-h-11 rounded-md border border-slate-300 px-3 text-base"
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
+        >
+          <option value="">All years</option>
+          {years.map((y) => (
+            <option key={y}>{y}</option>
+          ))}
+        </select>
+      </label>
       {(["ESC066", "HOF034"] as const).map((org) => (
         <details key={org} className="my-3 rounded-lg border border-slate-300 p-4 text-sm">
           <summary className="cursor-pointer font-semibold">
@@ -26,10 +46,10 @@ export function ServiceHistory() {
               : "For immigration and citizenship (SUB030101), test selected immigration receipts from X034A149. The matching income codes change by year. In 2025–26 only row 29204 matches. These retrospective matches do not establish a general rule."}
           </p>
           <div className="overflow-auto">
-            <table className="w-full text-right whitespace-nowrap tabular-nums">
+            <table className="comparison w-full text-right whitespace-nowrap tabular-nums">
               <thead>
                 <tr>
-                  {["Year", "OSCAR", "Regional", "Gap", "Adjustment", "Unresolved"].map((title) => (
+                  {fields.map((title) => (
                     <th className="p-1 first:text-left" key={title}>
                       {title}
                     </th>
@@ -37,7 +57,7 @@ export function ServiceHistory() {
                 </tr>
               </thead>
               <tbody>
-                {history
+                {visible
                   .filter((item) => item.org === org)
                   .map((item) => {
                     const gap = item.oscar - item.cra;
@@ -47,7 +67,11 @@ export function ServiceHistory() {
                         <th className="p-1 text-left">{item.year}</th>
                         {[item.oscar, item.cra, gap, adjustment, gap + adjustment].map(
                           (value, i) => (
-                            <td className="p-1 last:font-semibold" key={i}>
+                            <td
+                              data-label={fields[i + 1]}
+                              className="p-1 last:font-semibold"
+                              key={i}
+                            >
                               {numberMillions(value)}
                             </td>
                           ),
@@ -60,7 +84,7 @@ export function ServiceHistory() {
           </div>
           <details className="mt-3">
             <summary className="cursor-pointer">Source rows and signed adjustments</summary>
-            {history
+            {visible
               .filter((item) => item.org === org)
               .map((item) => (
                 <p key={item.year} className="my-2">

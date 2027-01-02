@@ -4,6 +4,7 @@ import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState
 import { columnName } from "./columns";
 import { craSheet } from "./evidence";
 import { datasets, sheetLink, type dataset } from "./library";
+import { useCompact } from "./Mobile";
 import { craDimensions } from "./schema";
 import {
   filterRows,
@@ -31,13 +32,13 @@ function Catalogue() {
     <article className="mx-auto my-10 max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-semibold tracking-tight">Sources</h1>
-        <label className="flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm focus-within:border-teal-600">
+        <label className="flex w-full items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm focus-within:border-teal-600 sm:w-auto">
           <Search />
           <input
             type="search"
             placeholder="Find a dataset or publisher"
             aria-label="Find a dataset or publisher"
-            className="w-56 outline-none"
+            className="min-w-0 flex-1 outline-none sm:w-56"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -50,9 +51,15 @@ function Catalogue() {
           {matches
             .filter((s) => s.publisher === publisher)
             .map((s) => (
-              <div key={s.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
+              <div
+                key={s.id}
+                className="relative flex flex-wrap items-center justify-between gap-1 py-4 sm:gap-4"
+              >
                 <div>
-                  <a href={sheetLink(s.id)} className="font-semibold hover:underline">
+                  <a
+                    href={sheetLink(s.id)}
+                    className="font-semibold after:absolute after:inset-0 hover:underline"
+                  >
                     {s.title}
                   </a>
                   <p className="my-1 text-sm text-slate-600">
@@ -63,9 +70,9 @@ function Catalogue() {
                     </span>
                   </p>
                 </div>
-                <a href={sheetLink(s.id)} className={link + " text-sm font-medium"}>
+                <span aria-hidden className={link + " text-sm font-medium"}>
                   View data →
-                </a>
+                </span>
               </div>
             ))}
         </section>
@@ -73,12 +80,14 @@ function Catalogue() {
     </article>
   );
 }
-const rowHeight = 32;
+
 const overscan = 8;
 const initialRows = 60;
 const columnWidth = 184;
 const rowNumberWidth = 52;
 function TableView({
+  mode,
+  setMode,
   data,
   source,
   sheet,
@@ -87,6 +96,8 @@ function TableView({
   query,
   recordSets,
 }: {
+  mode: "table" | "record" | undefined;
+  setMode: (mode: "table" | "record") => void;
   data: Grid;
   source: Source;
   sheet: string;
@@ -95,6 +106,8 @@ function TableView({
   query: string;
   recordSets?: RecordSets | undefined;
 }) {
+  const compact = useCompact();
+  const rowHeight = compact ? 44 : 32;
   const cell = params.get("cell")?.toUpperCase() ?? "";
   const scrollRef = useRef<HTMLDivElement>(null);
   const target = useRef<HTMLAnchorElement>(null);
@@ -114,6 +127,8 @@ function TableView({
   const cellPrefix = sheetLink(source.id) + "?" + cellParams.toString() + "&cell=";
   const rowNumber = Number(cell.replace(/^[A-Z]+/, ""));
   const targetIndex = useMemo(() => rows.findIndex((r) => r.n === rowNumber), [rows, rowNumber]);
+  const recordView = mode ? mode === "record" : compact && targetIndex >= 0;
+  const selectedRow = rows[targetIndex];
   const initialStart = targetIndex >= 0 ? Math.max(0, targetIndex - 20) : 0;
   const [range, setRange] = useState(() => ({
     start: initialStart,
@@ -124,12 +139,12 @@ function TableView({
       return;
     }
     scrollRef.current.scrollTop = Math.max(0, (targetIndex - 4) * rowHeight);
-  }, [targetIndex]);
+  }, [targetIndex, recordView, rowHeight]);
   useEffect(() => {
     if (cell) {
       target.current?.scrollIntoView({ block: "nearest", inline: "center" });
     }
-  }, [cell]);
+  }, [cell, recordView]);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   function syncRange() {
     const scroller = scrollRef.current;
@@ -158,9 +173,12 @@ function TableView({
   const topHeight = start * rowHeight;
   const bottomHeight = Math.max(0, (rows.length - end) * rowHeight);
   const tableWidth = rowNumberWidth + columns.length * columnWidth;
-  const missingTarget =
-    Boolean(cell) &&
-    (!columns.includes(cell.replace(/\d+$/, "")) || !rows.some((r) => r.n === rowNumber));
+  const selectedColumn = columns.indexOf(cell.replace(/\d+$/, ""));
+  const missingTarget = Boolean(cell) && (selectedColumn < 0 || !selectedRow);
+  const fields = columns.map((column, index) => ({ column, index }));
+  if (selectedColumn > 0) {
+    fields.unshift(...fields.splice(selectedColumn, 1));
+  }
   return (
     <>
       {missingTarget && (
@@ -169,95 +187,170 @@ function TableView({
         </p>
       )}
       {(params.has("org") || params.has("group") || filters.length > 0) && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 text-sm">
-          {(params.has("org") || params.has("group")) && (
-            <span>
-              Filtered records · {params.get("org") ?? params.get("group")}{" "}
-              {params.has("welsh") ? "· Welsh submissions excluded" : ""}
-              {params.has("scottish") ? "· Scottish capital provision excluded" : ""}
-            </span>
-          )}
-          {filters.map(([key]) => (
-            <span key={key} className="rounded bg-teal-50 px-2 py-1 text-teal-800">
-              {key} · {params.get(key)}
-            </span>
-          ))}
-          <a className={link} href={sheetLink(source.id, sheet)}>
-            Clear filters
-          </a>
+        <details open={!compact} className="shrink-0 border-b border-slate-200 text-sm">
+          <summary className="cursor-pointer px-3 py-3 font-medium text-teal-800 lg:hidden">
+            Applied filters ({filters.length || 1})
+          </summary>
+          <div className="flex max-h-36 flex-wrap items-center gap-2 overflow-y-auto px-3 py-2 wrap-anywhere lg:max-h-none">
+            {(params.has("org") || params.has("group")) && (
+              <span>
+                Filtered records · {params.get("org") ?? params.get("group")}{" "}
+                {params.has("welsh") ? "· Welsh submissions excluded" : ""}
+                {params.has("scottish") ? "· Scottish capital provision excluded" : ""}
+              </span>
+            )}
+            {filters.map(([key]) => (
+              <span key={key} className="rounded bg-teal-50 px-2 py-1 text-teal-800">
+                {key} · {params.get(key)}
+              </span>
+            ))}
+            <a className={link} href={sheetLink(source.id, sheet)}>
+              Clear filters
+            </a>
+          </div>
+        </details>
+      )}
+      {rows.length === 0 && (
+        <output className="p-3 text-sm">
+          No matching rows. Try another search or clear the filters.
+        </output>
+      )}
+      {selectedRow && !missingTarget && (
+        <div className="flex shrink-0 items-center justify-between gap-2 px-2 text-sm">
+          <button
+            className="text-teal-800"
+            onClick={() => setMode(recordView ? "table" : "record")}
+          >
+            {recordView ? "Show table" : "Show record"}
+          </button>
+          <strong>Row {selectedRow.n}</strong>
+          <div className="flex">
+            {([-1, 1] as const).map((step) => {
+              const adjacent = rows[targetIndex + step];
+              return (
+                <button
+                  key={step}
+                  className="size-11 justify-center text-teal-800 disabled:opacity-30"
+                  disabled={!adjacent}
+                  aria-label={step < 0 ? "Previous row" : "Next row"}
+                  onClick={() => {
+                    if (adjacent) {
+                      location.hash = cellPrefix + cell.replace(/\d+$/, String(adjacent.n));
+                    }
+                  }}
+                >
+                  {step < 0 ? "←" : "→"}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
-      <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto">
-        <table className="ledger table-fixed" style={{ width: tableWidth, minWidth: "100%" }}>
-          <colgroup>
-            <col style={{ width: rowNumberWidth }} />
-            {columns.map((name) => (
-              <col key={name} style={{ width: columnWidth }} />
-            ))}
-          </colgroup>
-          <thead>
-            <tr>
-              <th className="left-0 z-20! overflow-hidden whitespace-nowrap">Row</th>
-              {columns.map((name, i) => (
-                <th key={name} className="overflow-hidden whitespace-nowrap">
-                  {name}
-                  {records && (
-                    <div className="truncate text-xs" title={String(data[0]?.[i] ?? "")}>
-                      {data[0]?.[i]}
-                    </div>
-                  )}
-                </th>
+      {recordView && selectedRow && !missingTarget ? (
+        <dl className="min-h-0 flex-1 divide-y divide-slate-200 overflow-auto text-sm">
+          {fields.map(({ column, index: i }) => {
+            const address = column + selectedRow.n;
+            const selected = address === cell;
+            return (
+              <div key={column} className={selected ? "bg-teal-50 px-3 py-2" : "px-3 py-2"}>
+                <dt className="text-xs wrap-anywhere text-slate-600">
+                  <a
+                    ref={selected ? target : null}
+                    href={cellPrefix + address}
+                    className="font-semibold text-teal-800 underline"
+                  >
+                    {address}
+                  </a>{" "}
+                  {records && data[0]?.[i]}
+                </dt>
+                <dd className="mt-1 text-left wrap-anywhere">
+                  {String(selectedRow.row[i] ?? "—")}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      ) : (
+        <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto">
+          <table className="ledger table-fixed" style={{ width: tableWidth, minWidth: "100%" }}>
+            <colgroup>
+              <col style={{ width: rowNumberWidth }} />
+              {columns.map((name) => (
+                <col key={name} style={{ width: columnWidth }} />
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {topHeight > 0 && (
-              <tr aria-hidden style={{ height: topHeight, pointerEvents: "none" }}>
-                <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
-                  {"\u00a0"}
-                </td>
+            </colgroup>
+            <thead>
+              <tr>
+                <th className="left-0 z-20! overflow-hidden whitespace-nowrap">Row</th>
+                {columns.map((name, i) => (
+                  <th key={name} className="overflow-hidden whitespace-nowrap">
+                    {name}
+                    {records && (
+                      <div className="truncate text-xs" title={String(data[0]?.[i] ?? "")}>
+                        {data[0]?.[i]}
+                      </div>
+                    )}
+                  </th>
+                ))}
               </tr>
-            )}
-            {visible.map(({ row, n }) => (
-              <tr key={n} style={{ height: rowHeight }}>
-                <th className="sticky left-0 overflow-hidden whitespace-nowrap">{n}</th>
-                {columns.map((name, i) => {
-                  const ref = name + n;
-                  const value = row[i];
-                  const selected = cell === ref;
-                  return (
-                    <td
-                      key={name}
-                      className={
-                        "overflow-hidden whitespace-nowrap" +
-                        (selected ? " bg-teal-100 ring-2 ring-teal-700 ring-inset" : "")
-                      }
+            </thead>
+            <tbody>
+              {topHeight > 0 && (
+                <tr aria-hidden style={{ height: topHeight, pointerEvents: "none" }}>
+                  <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
+                    {"\u00a0"}
+                  </td>
+                </tr>
+              )}
+              {visible.map(({ row, n }) => (
+                <tr key={n} style={{ height: rowHeight }}>
+                  <th className="sticky left-0 overflow-hidden whitespace-nowrap">
+                    <a
+                      className="block text-teal-800"
+                      aria-label={"Open row " + n}
+                      href={cellPrefix + "A" + n}
                     >
-                      {(value !== null && value !== undefined) || selected ? (
-                        <a
-                          ref={selected ? target : null}
-                          href={cellPrefix + ref}
-                          className="block truncate hover:underline"
-                          title={value === null || value === undefined ? ref : String(value)}
-                        >
-                          {String(value ?? "—")}
-                        </a>
-                      ) : null}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-            {bottomHeight > 0 && (
-              <tr aria-hidden style={{ height: bottomHeight, pointerEvents: "none" }}>
-                <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
-                  {"\u00a0"}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+                      {n}
+                    </a>
+                  </th>
+                  {columns.map((name, i) => {
+                    const ref = name + n;
+                    const value = row[i];
+                    const selected = cell === ref;
+                    return (
+                      <td
+                        key={name}
+                        className={
+                          "overflow-hidden whitespace-nowrap" +
+                          (selected ? " bg-teal-100 ring-2 ring-teal-700 ring-inset" : "")
+                        }
+                      >
+                        {(value !== null && value !== undefined) || selected ? (
+                          <a
+                            ref={selected ? target : null}
+                            href={cellPrefix + ref}
+                            className="block truncate hover:underline"
+                            title={value === null || value === undefined ? ref : String(value)}
+                          >
+                            {String(value ?? "—")}
+                          </a>
+                        ) : null}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+              {bottomHeight > 0 && (
+                <tr aria-hidden style={{ height: bottomHeight, pointerEvents: "none" }}>
+                  <td colSpan={columns.length + 1} style={{ border: 0, padding: 0 }}>
+                    {"\u00a0"}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
       <div className="border-t border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-600">
         <div className="flex items-center justify-end">
           <span className="tabular-nums">
@@ -284,6 +377,7 @@ function FilteredTableView({
   query: string;
 }) {
   const [recordSets, setRecordSets] = useState<RecordSets>();
+  const [mode, setMode] = useState<"table" | "record">();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let active = true;
@@ -317,6 +411,8 @@ function FilteredTableView({
   }
   return (
     <TableView
+      mode={mode}
+      setMode={setMode}
       key={params.toString() + ":" + query}
       data={data}
       source={source}
@@ -338,9 +434,29 @@ function SourceDetail({
   params: URLSearchParams;
 }) {
   const sheet = source.sheets[index] ?? "";
+  const [mode, setMode] = useState<"table" | "record">();
   const [data, setData] = useState<Grid>();
   const [failed, setFailed] = useState(false);
-  const [search, setSearch] = useState(params.get("search") ?? "");
+  const savedSearch = params.get("search") ?? "";
+  const [search, setSearch] = useState(savedSearch);
+  useEffect(() => {
+    function restoreSearch() {
+      const next = new URLSearchParams(location.hash.split("?")[1]);
+      setSearch(next.get("search") ?? "");
+    }
+    window.addEventListener("hashchange", restoreSearch);
+    return () => window.removeEventListener("hashchange", restoreSearch);
+  }, []);
+  function filter(value: string) {
+    setSearch(value);
+    const next = new URLSearchParams(params);
+    if (value) {
+      next.set("search", value);
+    } else {
+      next.delete("search");
+    }
+    history.replaceState(null, "", location.hash.split("?")[0] + "?" + next.toString());
+  }
   const query = useDeferredValue(search.trim().toLowerCase());
   const needsRecords = needsRecordSets(source.id, params);
   useEffect(() => {
@@ -401,7 +517,7 @@ function SourceDetail({
             className="w-72 outline-none"
             placeholder="Filter rows"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => filter(e.target.value)}
           />
         </label>
       }
@@ -438,6 +554,8 @@ function SourceDetail({
           />
         ) : (
           <TableView
+            mode={mode}
+            setMode={setMode}
             key={params.toString() + ":" + query}
             data={data}
             source={source}
@@ -454,9 +572,16 @@ function SourceDetail({
 export default function Sources({ hash }: { hash: string }) {
   const [path, query] = hash.split("?");
   const source = datasets.find((s) => path === "#/sources/" + s.id);
-  if (!source) {
-    return <Catalogue />;
-  }
+  return (
+    <>
+      <div hidden={!!source}>
+        <Catalogue />
+      </div>
+      {source && <DatasetView source={source} query={query} />}
+    </>
+  );
+}
+function DatasetView({ source, query }: { source: Source; query: string | undefined }) {
   const params = new URLSearchParams(query);
   const sheet = params.get("sheet") ?? (source.id === "cra" ? craSheet : (source.sheets[0] ?? ""));
   const index = source.sheets.findIndex((name) => name === sheet);

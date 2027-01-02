@@ -8,6 +8,8 @@ import { column, layout } from "./layout";
 import { useExpansion } from "./useExpansion";
 import { usePinchZoom, type ZoomAnchor } from "./usePinchZoom";
 type Props = {
+  compact: boolean;
+  selectedByUser: boolean;
   model: Diagram;
   focus?: Item | undefined;
   open: ReadonlySet<string>;
@@ -16,7 +18,7 @@ type Props = {
   reset: () => void;
 };
 
-export function Flow({ model, focus, open, route, choose, reset }: Props) {
+export function Flow({ compact, selectedByUser, model, focus, open, route, choose, reset }: Props) {
   const { total, receipts } = model;
   const view = useRef<HTMLDivElement>(null);
   const [manualZoom, setZoom] = useState<number>();
@@ -67,7 +69,8 @@ export function Flow({ model, focus, open, route, choose, reset }: Props) {
     [open, progress, model, focus, funding],
   );
   const fit = Math.max(0.001, Math.min((available - 4) / width, (space - 4) / height, 2));
-  const zoom = manualZoom === 0 ? fit : (manualZoom ?? Math.max(0.75, fit));
+  const defaultZoom = compact ? (available < 600 ? 0.7 : 0.8) : 0.75;
+  const zoom = manualZoom === 0 ? fit : (manualZoom ?? Math.max(defaultZoom, fit));
   const selected = route.item;
   const anchor = useRef<ZoomAnchor | null>(null);
   // Recenter before the pinch effect consumes the pending anchor.
@@ -81,31 +84,57 @@ export function Flow({ model, focus, open, route, choose, reset }: Props) {
     }
     const pos = positions.find((p) => p.item === selected);
     if (!pos && focus === selected) {
-      el.scrollLeft = funding ? el.scrollWidth : 0;
-      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+      el.scrollLeft = (compact ? !funding : funding) ? el.scrollWidth : 0;
+      el.scrollTop = compact ? 0 : (el.scrollHeight - el.clientHeight) / 2;
       return;
     }
     if (!pos) {
       return;
     }
+    if (compact && !selectedByUser) {
+      el.scrollLeft = center * zoom - el.clientWidth / 2;
+      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+      return;
+    }
     const targetX = pos.x + pos.direction * (90 + (pos.expanded * column) / 2);
-    el.scrollLeft = (progress.size ? targetX : center) * zoom - el.clientWidth / 2;
+    el.scrollLeft =
+      (compact
+        ? pos.x + pos.direction * (pos.expanded > 0.5 ? -90 : 90)
+        : progress.size
+          ? targetX
+          : center) *
+        zoom -
+      el.clientWidth / 2;
     const mid = height / 2;
-    const target = progress.size
-      ? pos.y
-      : Math.max(pos.y - space / (2 * zoom) + 34, Math.min(mid, pos.y + space / (2 * zoom) - 34));
+    const target =
+      compact || progress.size
+        ? pos.y
+        : Math.max(pos.y - space / (2 * zoom) + 34, Math.min(mid, pos.y + space / (2 * zoom) - 34));
     el.scrollTop = target * zoom - el.clientHeight / 2;
-  }, [selected, zoom, positions, center, height, progress, available, space, focus, funding]);
+  }, [
+    selected,
+    zoom,
+    positions,
+    center,
+    height,
+    progress,
+    available,
+    space,
+    focus,
+    funding,
+    compact,
+    selectedByUser,
+  ]);
   usePinchZoom(view, anchor, zoom, setZoom);
   return (
-    <div className="relative min-w-0">
+    <div className="flow-panel relative min-w-0">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center pb-2 text-xs font-medium">
         <button
           className="justify-self-start"
           aria-pressed={manualZoom === 0}
           onClick={() => setZoom(0)}
         >
-          Fit to screen
+          {compact ? "Fit" : "Fit to screen"}
         </button>
         <div className="col-start-2 flex items-center gap-1">
           <button
@@ -126,7 +155,7 @@ export function Flow({ model, focus, open, route, choose, reset }: Props) {
       </div>
       <div
         ref={view}
-        className="h-[clamp(380px,calc(100dvh-420px),760px)] cursor-grab touch-pan-x touch-pan-y overflow-auto select-none active:cursor-grabbing"
+        className="flow-canvas h-[clamp(380px,calc(100dvh-420px),760px)] cursor-grab touch-pan-x touch-pan-y overflow-auto select-none active:cursor-grabbing"
         onPointerDown={(e) => {
           drag.current = null;
           if (e.pointerType === "mouse") {

@@ -4,6 +4,7 @@ import { useMemo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { rows } from "./accounts";
 import { columnName, parseCell } from "./columns";
 import { dataset } from "./library";
+import { useCompact } from "./Mobile";
 import { searchWorkbook, type Figure } from "./search/workbook";
 import { resolveSource, sourceUrl, workbookUrl } from "./source";
 import { publishedOn } from "./spending/editions";
@@ -61,6 +62,8 @@ function Master({ accounts }: { accounts: Figure[] }) {
 }
 
 function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
+  const compact = useCompact();
+  const [pinned, setPinned] = useState(false);
   const [worksheet, setWorksheet] = useState<Sheet>();
   const [failed, setFailed] = useState(false);
   const target = useRef<HTMLButtonElement>(null);
@@ -74,7 +77,7 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
   }, [sheet]);
   useLayoutEffect(() => {
     target.current?.scrollIntoView({ block: "center", inline: "center" });
-  }, [worksheet, cell]);
+  }, [worksheet, cell, pinned]);
   if (failed || !loaders[`./workbook-data/${sheet}.json`]) {
     return (
       <PanelNotice tone="error" title="Unable to open this worksheet.">
@@ -101,17 +104,32 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
   const record = rows.find((row) => row.source_cell === sheet + "!" + cell);
   return (
     <>
-      <div className="flex items-center gap-4 border-b border-slate-200 py-2 text-sm">
+      <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 text-sm">
         <strong className="px-3 text-teal-800">{cell}</strong>
-        <span className="max-h-20 overflow-auto">
-          {x < 0 || x >= columns.length || !data[y]
-            ? "Cell unavailable"
-            : record
-              ? `${record.label} · ${record.series} · £${number.format(Number(record.amount_gbp))}`
-              : String(value ?? "Empty cell")}
-        </span>
+        <details key={cell} open={!compact} className="min-w-0 flex-1">
+          <summary className="cursor-pointer truncate py-3 lg:hidden">
+            {record?.label ?? String(value ?? "Empty cell")}
+          </summary>
+          <div className="max-h-32 overflow-auto pb-2 wrap-anywhere lg:pt-2">
+            {x < 0 || x >= columns.length || !data[y]
+              ? "Cell unavailable"
+              : record
+                ? `${record.label} · ${record.series} · £${number.format(Number(record.amount_gbp))}`
+                : String(value ?? "Empty cell")}
+          </div>
+        </details>
+        <button
+          className="shrink-0 text-xs text-teal-800 md:hidden"
+          aria-pressed={pinned}
+          onClick={() => setPinned(!pinned)}
+        >
+          {pinned ? "Unpin A" : "Pin A"}
+        </button>
       </div>
-      <div className="min-h-0 flex-1 scroll-pt-9 scroll-pl-48 overflow-auto md:scroll-pl-68">
+      <div
+        data-pinned={pinned}
+        className="worksheet min-h-0 flex-1 scroll-pt-9 scroll-pl-48 overflow-auto md:scroll-pl-68"
+      >
         <table className="ledger original">
           <thead>
             <tr>
@@ -236,6 +254,7 @@ export default function Workbook({ hash }: { hash: string }) {
                 if (e.key === "Enter" && query && first && !e.nativeEvent.isComposing) {
                   location.hash = sourceUrl(first);
                   setInput("");
+                  e.currentTarget.blur();
                 }
               }}
             />
