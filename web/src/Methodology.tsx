@@ -208,12 +208,14 @@ const steps: Step[] = [
       <>
         We add the <a href={recordLink(example)}>contributing records</a> once each. They total{" "}
         {money(example.item.value)} for this programme; deductions are kept negative. For 2025–26,
-        66 of 87 comparable departmental controls are within rounding of November Treasury figures,
-        leaving a net residual of £1.030bn.
+        66 of 87 comparable departmental controls are within rounding of November Treasury figures.
+        The four published national totals leave a net residual of £1.030bn; summing the 87
+        departmental controls gives £1.029bn because Treasury’s rounded total rows differ from the
+        sum of rounded department rows by £1m.
       </>
     ),
     detail: {
-      summary: "How the £1.030bn residual is classified",
+      summary: "What remains in the departmental residual",
       sections: [
         {
           label: "Within rounding",
@@ -222,31 +224,46 @@ const steps: Step[] = [
               We set a rounding tolerance of £500,000 per rounded control. Treasury publishes
               controls in whole millions, so a difference of up to £500,000 from one control row is
               fine. Where a department has two control rows, the tolerance is £1m. 66 of 87
-              comparable controls fall within tolerance.
+              comparable controls fall within tolerance. The four published national total rows
+              leave £1.030bn; the sum of the 87 departmental controls is £1.029bn.
             </>
           ),
         },
         {
-          label: "Boundary or timing",
+          label: "Sensitivities, not deductions",
           body: (
             <>
-              <p>
-                Some discrepancies are explained due to timing of publications rather than a
-                mathematical error.
-              </p>
+              <p>These tests are sensitivity scenarios, not adjustments to the baseline.</p>
               <ul className="mt-1 list-disc space-y-1 pl-4">
                 <li>
-                  <strong>£488m</strong> of submitted OSCAR entries, mostly Welsh Government
-                  (confirmed-only residuals are within £241k).
+                  <strong>£488m</strong> of net submitted OSCAR entries, mostly Welsh Government.
+                  Excluding them moves all four Welsh controls within £241k, but changes the
+                  total-row residual after supplements to +£542m and leaves other controls
+                  unresolved; Education resource DEL worsens from −£0.370m to −£4.537m.
                 </li>
                 <li>
-                  <strong>£358m</strong> of Scottish reserve additions, the nearest published match.
+                  <strong>£358m</strong> of provisional Scottish reserve additions are the nearest
+                  published match, but they do not establish a common accounting boundary. No
+                  reserve amount is deducted.
                 </li>
                 <li>
-                  <strong>£66m gross</strong> across six departments matching Machinery of
-                  Government transfers and unallocated provision.
+                  <strong>£66m gross</strong> of Machinery of Government transfers and unallocated
+                  provision across six departments nets to £0 across those departments. This is a
+                  separate scenario, excluded from the baseline.
                 </li>
               </ul>
+            </>
+          ),
+        },
+        {
+          label: "Separate national-accounts check",
+          body: (
+            <>
+              The seven-group comparison of central government national-accounts spending against
+              OSCAR plus Treasury Table 8 adjustments is a separate reconciliation. Its{" "}
+              <strong>£245m</strong> goods-and-services gap covers only part of central government
+              spending and is not part of the departmental residual above. It must not be added to
+              the £1.030bn.
             </>
           ),
         },
@@ -254,19 +271,18 @@ const steps: Step[] = [
           label: "Still unresolved",
           body: (
             <>
-              <ul className="list-disc space-y-1 pl-4">
+              <ul className="mt-1 list-disc space-y-1 pl-4">
                 <li>
-                  <strong>£245m</strong> in central government goods and services.
+                  <strong>~£200m</strong> of the Scottish gap beyond the provisional reserve
+                  additions.
                 </li>
                 <li>
-                  <strong>~£200m</strong> of the Scottish gap beyond the reserve.
-                </li>
-                <li>
-                  <strong>~£16m</strong> in smaller residuals.
+                  <strong>~£16m</strong> in smaller departmental residuals.
                 </li>
               </ul>
               <p className="mt-2">
-                We do not zero these errors away, but we mention them in the quality report.
+                We do not zero these differences away, but we record them in the quality report. The
+                separate national-accounts goods-and-services gap also remains unresolved.
               </p>
             </>
           ),
@@ -278,9 +294,10 @@ const steps: Step[] = [
     name: "Verify",
     body: (
       <>
-        We run 24 SQL assertions on the staged data: accounting identities balance, records and
-        totals are complete, units and rounding stay inside tolerance, and controls match the
-        detail. Any failure stops the build before published files are replaced.
+        We run 24 staging validation assertions and 5 reconciliation guards (29 SQL assertions in
+        total): accounting identities balance, records and totals are complete, units and rounding
+        stay inside tolerance, and controls match the detail. Any failure stops the build before
+        published files are replaced.
       </>
     ),
   },

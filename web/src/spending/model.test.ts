@@ -45,9 +45,14 @@ test("capital coverage stays separate from the mapped budget comparison", () => 
   expect(formation?.base).toBe(75912490000);
   const { estimate } = capitalScenario({ welsh: false, scottish: false });
   expect(capitalControl - capitalScenario({ welsh: true, scottish: false }).estimate).toBe(
-    -184872000,
+    -655759000,
   );
-  expect(capitalControl - capitalScenario({ welsh: true, scottish: true }).estimate).toBe(22748000);
-  expect(estimate).toBe(78688145000);
-  expect(capitalControl - estimate).toBe(-263145000);
+  expect(capitalControl - capitalScenario({ welsh: false, scottish: true }).estimate).toBe(
+    -529441000,
+  );
+  expect(capitalControl - capitalScenario({ welsh: true, scottish: true }).estimate).toBe(
+    -448139000,
+  );
+  expect(estimate).toBe(79162061000);
+  expect(capitalControl - estimate).toBe(-737061000);
 });

@@ -2,7 +2,9 @@
   "inventories": 699232000,
   "valuables": 26852000,
   "disposals": -449251000,
-  "removal": -1200000000,
+  "publishedRemoval": -1200000000,
+  "removal": -726084000,
+  "removalExcludingWelshSubmitted": -729113000,
   "replacement": -16000000,
   "supplements": [
     {
