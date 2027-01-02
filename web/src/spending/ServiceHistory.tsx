@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { Dropdown } from "../Dropdown";
 import { numberMillions } from "../format";
 import { oscarLink, sheetLink } from "../library";
 import history from "./service-history.json";
@@ -22,8 +23,8 @@ const comparisons = {
 } as const;
 
 export function ServiceHistory() {
-  const [year, setYear] = useState("");
-  const visible = history.filter((row) => !year || row.year === year);
+  const [year, setYear] = useState("all");
+  const visible = history.filter((row) => year === "all" || row.year === year);
   return (
     <div>
       <p className="mb-3 text-sm">
@@ -34,19 +35,18 @@ export function ServiceHistory() {
         The gap is the OSCAR amount minus the regional figure. Adding the signed adjustment gives
         the unresolved difference. These tests leave the Explorer totals unchanged.
       </p>
-      <label className="my-4 flex items-center gap-4 text-sm">
-        Financial year
-        <select
-          className="min-h-11 rounded-md border border-slate-300 px-3 text-base"
+      <div className="my-4 flex items-center gap-4 text-sm">
+        <label htmlFor="service-history-year">Financial year</label>
+        <Dropdown
+          id="service-history-year"
           value={year}
-          onChange={(e) => setYear(e.target.value)}
-        >
-          <option value="">All years</option>
-          {years.map((y) => (
-            <option key={y}>{y}</option>
-          ))}
-        </select>
-      </label>
+          onValueChange={setYear}
+          options={[
+            { value: "all", label: "All years" },
+            ...years.map((y) => ({ value: y, label: y })),
+          ]}
+        />
+      </div>
       {Object.entries(comparisons).map(([org, { title, description, subfunction }]) => {
         const items = visible.filter((item) => item.org === org);
         const query = "?org=" + org + "&sub=" + subfunction;

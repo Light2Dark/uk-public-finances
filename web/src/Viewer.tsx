@@ -1,6 +1,8 @@
 import { Download, ExternalLink } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { Dropdown } from "./Dropdown";
+
 export function SourceViewer({
   title,
   actions,
@@ -27,7 +29,7 @@ export function SourceViewer({
         )}
       </div>
       {(actions || publication) && (
-        <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 py-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 pb-1">
           {publication && (
             <a
               className="flex items-center gap-1.5 text-sm text-teal-800 underline-offset-4 hover:underline"
@@ -87,26 +89,21 @@ export function SheetTabs({
   }, [active]);
   return (
     <>
-      <label className="flex min-h-11 shrink-0 items-center gap-3 bg-slate-50 px-2 text-sm lg:hidden">
-        Worksheet
-        <select
-          aria-label="Worksheet"
-          className="h-11 min-w-0 flex-1 text-base font-medium text-teal-800"
+      <div className="flex min-h-11 shrink-0 items-center gap-3 bg-slate-50 px-2 text-sm lg:hidden">
+        <span className="shrink-0">Worksheet</span>
+        <Dropdown
+          ariaLabel="Worksheet"
           value={active}
-          onChange={(e) => {
-            const tab = tabs.find((t) => t.name === e.target.value);
+          onValueChange={(value) => {
+            const tab = tabs.find((t) => t.name === value);
             if (tab) {
               location.hash = tab.href;
             }
           }}
-        >
-          {tabs.map((tab) => (
-            <option key={tab.name} value={tab.name}>
-              {tab.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={tabs.map((tab) => ({ value: tab.name, label: tab.name }))}
+          className="min-w-0 flex-1"
+        />
+      </div>
       <nav
         aria-label="Worksheets"
         className="hidden shrink-0 overflow-x-auto bg-slate-50 text-sm lg:flex"

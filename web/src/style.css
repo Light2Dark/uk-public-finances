@@ -181,12 +181,6 @@ dd {
 .ledger:not(.original) :last-child:is(td, th) {
   @apply text-right;
 }
-.ledger .row-pin {
-  box-shadow: 6px 0 10px -7px rgba(8, 34, 55, 0.55);
-}
-:root[data-theme="dark"] .ledger .row-pin {
-  box-shadow: 6px 0 10px -7px rgba(0, 0, 0, 0.8);
-}
 .original td {
   @apply p-0;
 }
@@ -227,7 +221,8 @@ dd {
 .about p + p {
   @apply mt-3;
 }
-.about p a {
+.about p a,
+.about li a {
   @apply text-teal-800;
 }
 .about a {
