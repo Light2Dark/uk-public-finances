@@ -17,18 +17,30 @@ def test_conservation(results: duckdb.DuckDBPyConnection) -> None:
 
 def test_budget_controls(results: duckdb.DuckDBPyConnection) -> None:
     rows = results.sql("""
-        select budget, max(official_gbp) filter(where department='Total for all departments'),
-        sum(calculated_gbp) filter(where department!='Total for all departments'),
-        max(calculated_gbp) filter(where department='Total for all departments')
+        select budget, max(official_gbp) filter(where department='Total for all departments')
         from reconciliation group by budget
     """).fetchall()
-    assert {name: official for name, official, _, _ in rows} == {
+    assert {name: official for name, official in rows} == {
         "Resource DEL": 496670000000,
         "Capital DEL": 127532000000,
         "Resource Departmental AME": 562894000000,
         "Capital Departmental AME": 59752000000,
     }
-    assert all(detail == total for _, _, detail, total in rows)
+    assert results.sql("""
+        with detail as (
+            select budget, sum(amount_gbp) as total
+            from classified where budget is not null group by budget
+        ), totals as (
+            select budget, calculated_gbp from reconciliation
+            where department = 'Total for all departments'
+        )
+        select count(*) from detail join totals using (budget)
+        where detail.total <> totals.calculated_gbp
+    """).fetchall() == [(0,)]
+    assert results.sql("""
+        select count(*), count(distinct (department, budget))
+        from reconciliation
+    """).fetchall() == [(100, 100)]
 
 
 def test_missing_is_not_zero(results: duckdb.DuckDBPyConnection) -> None:

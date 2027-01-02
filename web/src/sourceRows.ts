@@ -1,6 +1,12 @@
 import { craSheet } from "./evidence";
 import type { Dataset } from "./library";
-import { craAmountColumn, craDimensions, craSegmentColumn, craSpendingTypeColumn } from "./schema";
+import {
+  craAmountColumn,
+  craDimensions,
+  craSegmentColumn,
+  craSpendingTypeColumn,
+  oscarAmountColumn,
+} from "./schema";
 type Cell = string | number | boolean | null;
 export type Grid = Cell[][];
 export type RecordSets = Readonly<Record<string, readonly number[]>>;
@@ -27,6 +33,26 @@ export function sourceKind(id: Dataset, sheet: string) {
 
 export function needsRecordSets(id: Dataset, params: URLSearchParams) {
   return id === "oscar" && params.has("group");
+}
+
+export function recordTotal(
+  rows: readonly { row: Cell[] }[],
+  id: Dataset,
+  sheet: string,
+): number | undefined {
+  const { isCra, oscar } = sourceKind(id, sheet);
+  const column = isCra ? craAmountColumn : oscar ? oscarAmountColumn : undefined;
+  if (column === undefined) {
+    return undefined;
+  }
+  return rows.reduce((total, { row }) => {
+    const value = row[column];
+    if (value === null || value === undefined || value === "") {
+      return total;
+    }
+    const amount = Number(value);
+    return Number.isFinite(amount) ? total + amount * 1000 : total;
+  }, 0);
 }
 
 export function filterRows(

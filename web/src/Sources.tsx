@@ -3,6 +3,7 @@ import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState
 
 import { columnName } from "./columns";
 import { craSheet } from "./evidence";
+import { exactPounds } from "./format";
 import { datasets, sheetLink, type dataset } from "./library";
 import { useCompact } from "./Mobile";
 import { craDimensions } from "./schema";
@@ -10,6 +11,7 @@ import {
   filterRows,
   loadRecordSets,
   needsRecordSets,
+  recordTotal,
   sourceKind,
   type Grid,
   type RecordSets,
@@ -179,6 +181,10 @@ function TableView({
   if (selectedColumn > 0) {
     fields.unshift(...fields.splice(selectedColumn, 1));
   }
+  const total = recordTotal(rows, source.id, sheet);
+  const showTotal =
+    total !== undefined &&
+    (filters.length > 0 || params.has("org") || params.has("group") || Boolean(query));
   return (
     <>
       {missingTarget && (
@@ -214,6 +220,16 @@ function TableView({
         <output className="p-3 text-sm">
           No matching rows. Try another search or clear the filters.
         </output>
+      )}
+      {showTotal && total !== undefined && (
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <span className="text-slate-600">
+            Sum of {rows.length.toLocaleString("en-GB")} matching records
+          </span>
+          <strong className="text-slate-900 tabular-nums" title={exactPounds(total)}>
+            {exactPounds(total)}
+          </strong>
+        </div>
       )}
       {selectedRow && !missingTarget && (
         <div className="flex shrink-0 items-center justify-between gap-2 px-2 text-sm">
