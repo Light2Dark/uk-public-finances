@@ -81,7 +81,13 @@ export function Statement({ model }: { model: Diagram }) {
       return (
         <Fragment key={item.id}>
           <tr className="hover:bg-slate-50">
-            <th scope="row" colSpan={open ? 4 : 1} className="font-normal" style={indent}>
+            {/* Zero max-width makes an auto-laid-out leaf column shrink instead of following nowrap text. */}
+            <th
+              scope="row"
+              colSpan={open ? 4 : 1}
+              className={`${item.children.length ? "" : "max-w-0"} font-normal`}
+              style={indent}
+            >
               {item.children.length ? (
                 <button
                   className={`w-full text-left font-semibold hover:bg-transparent! ${open ? "pt-4" : ""}`}
@@ -92,23 +98,29 @@ export function Statement({ model }: { model: Diagram }) {
                   {statementName(item)}
                 </button>
               ) : (
-                <div className="py-1.5 pr-2 pl-3 lg:pl-7">
-                  {statementName(item)}{" "}
+                <div className="flex min-w-0 items-center gap-2 py-1.5 pr-2 pl-3 lg:items-baseline lg:pl-7">
+                  <span className="min-w-0 truncate" title={statementName(item)}>
+                    {statementName(item)}
+                  </span>
                   {!item.cell &&
                     references.get(item.id)?.map((link) => (
                       <a
                         href={link.url}
                         key={link.url}
-                        className="ml-2 text-xs text-teal-800 underline"
+                        title={link.label}
+                        aria-label={
+                          link.shortLabel && link.shortLabel !== link.label ? link.label : undefined
+                        }
+                        className="shrink-0 text-xs whitespace-nowrap text-teal-800 underline"
                       >
-                        {link.label}
+                        {link.shortLabel ?? link.label}
                       </a>
                     ))}
                   {item.cell && (
                     <a
                       href={sourceUrl(item.cell)}
                       title={item.sourceLabel}
-                      className="inline-block text-xs text-teal-800 hover:underline lg:ml-2"
+                      className="shrink-0 text-xs whitespace-nowrap text-teal-800 hover:underline"
                     >
                       {item.id} · {item.cell}
                     </a>
@@ -176,7 +188,7 @@ export function Statement({ model }: { model: Diagram }) {
                 <th
                   key={label}
                   scope="col"
-                  className={`w-[18%] text-right whitespace-nowrap ${label === "Total" ? "" : "hidden lg:table-cell"}`}
+                  className={`w-24 text-right whitespace-nowrap ${label === "Total" ? "" : "hidden lg:table-cell"}`}
                 >
                   <span className="hidden lg:inline">{label} · </span>
                   {unit === 1 ? "£" : unit === 1e6 ? "£m" : "£bn"}
