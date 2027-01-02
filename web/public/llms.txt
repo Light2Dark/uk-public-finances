@@ -18,7 +18,7 @@
 - [Methodology](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/methodology.md) — accounting identities, evidence categories and rounding tolerances.
 - [Dataset guide](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/datasets.md) — report selection, filters and worked queries.
 - [Research notes](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/research.md) — mapping decisions and unresolved comparisons.
-- [Verification guide](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/verification.md) — release checklist and verification log.
+- [Verification guide](https://raw.githubusercontent.com/Light2Dark/uk-public-finances/main/docs/verification.md) — release checklist.
 - [Build instructions and source code](https://github.com/Light2Dark/uk-public-finances) — run `uv run finances run` from the repository root to regenerate reports and inspect `data/uk/2025-26/quality.md`.
 
 ## Official sources by question

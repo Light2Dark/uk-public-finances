@@ -12,15 +12,3 @@ Use this checklist for each release. Keep the build reproducible, check the sour
 6. **Mapping decisions.** Review department mappings, budget classifications, supplements and reserved judgements. Record any change in [methodology](methodology.md#approved-mapping-decisions) and add a test for it.
 7. **Fresh eyes.** Give the website or `/llms.txt` and the original publications to someone else, or to an agent without access to the pipeline, and ask them to reproduce selected headline figures. Do not treat the site and its own extract as independent evidence.
 8. **Website checks.** From `web/`, run `pnpm run check`, `pnpm test` and `pnpm build`. Check changed views in a browser, including filters, scopes and double-counting limits.
-9. **Sign-off.** Add the date, commit, checks run, residual notes and any open limitations below.
-
-## Verification log
-
-### 2025–26 release
-
-- **Verified:** 2027-01-02
-- **Commit:** based on `64bc9d6` plus verification follow-up commits
-- **Checks:** clean build deterministic; all registered and manual source hashes confirmed; all 27 datasets independently recomputed cell-for-cell with zero mismatches; published-control differences reproduced; mapping decisions approved; historical OSCAR years consistent; 57 Python tests, 60 web tests, web check and build passed.
-- **Approved decisions:** all eight mapping/classification options A; recorded in [methodology](methodology.md#approved-mapping-decisions).
-- **Limitations:** browser-level Playwright end-to-end tests were not run in the verification environment; an external fresh-eyes review is still recommended before publication.
-- **Sign-off:** pending.
