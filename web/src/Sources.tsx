@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { columnName } from "./columns";
+import { gridColumns, parseCell } from "./columns";
 import { craSheet } from "./evidence";
 import { exactPounds } from "./format";
 import { datasets, sheetLink, type dataset } from "./library";
@@ -127,7 +127,8 @@ function TableView({
     cellParams.set("search", query);
   }
   const cellPrefix = sheetLink(source.id) + "?" + cellParams.toString() + "&cell=";
-  const rowNumber = Number(cell.replace(/^[A-Z]+/, ""));
+  const position = parseCell(cell);
+  const rowNumber = position ? position.row + 1 : -1;
   const targetIndex = useMemo(() => rows.findIndex((r) => r.n === rowNumber), [rows, rowNumber]);
   const recordView = mode ? mode === "record" : compact && targetIndex >= 0;
   const selectedRow = rows[targetIndex];
@@ -175,8 +176,9 @@ function TableView({
   const topHeight = start * rowHeight;
   const bottomHeight = Math.max(0, (rows.length - end) * rowHeight);
   const tableWidth = rowNumberWidth + columns.length * columnWidth;
-  const selectedColumn = columns.indexOf(cell.replace(/\d+$/, ""));
-  const missingTarget = Boolean(cell) && (selectedColumn < 0 || !selectedRow);
+  const selectedColumn = position?.column ?? -1;
+  const missingTarget =
+    Boolean(cell) && (selectedColumn < 0 || columns[selectedColumn] === undefined || !selectedRow);
   const fields = columns.map((column, index) => ({ column, index }));
   if (selectedColumn > 0) {
     fields.unshift(...fields.splice(selectedColumn, 1));
@@ -379,69 +381,6 @@ function TableView({
     </>
   );
 }
-function FilteredTableView({
-  data,
-  source,
-  sheet,
-  params,
-  columns,
-  query,
-}: {
-  data: Grid;
-  source: Source;
-  sheet: string;
-  params: URLSearchParams;
-  columns: string[];
-  query: string;
-}) {
-  const [recordSets, setRecordSets] = useState<RecordSets>();
-  const [mode, setMode] = useState<"table" | "record">();
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let active = true;
-    void loadRecordSets().then(
-      (sets) => {
-        if (active) {
-          setRecordSets(sets);
-        }
-      },
-      () => {
-        if (active) {
-          setFailed(true);
-        }
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, []);
-  if (failed) {
-    return (
-      <PanelNotice tone="error" title="Filtered records could not load.">
-        <a className={link} href={sheetLink(source.id, sheet)}>
-          Show all rows
-        </a>
-      </PanelNotice>
-    );
-  }
-  if (!recordSets) {
-    return <TableLoading label="Loading filtered records…" />;
-  }
-  return (
-    <TableView
-      mode={mode}
-      setMode={setMode}
-      key={params.toString() + ":" + query}
-      data={data}
-      source={source}
-      sheet={sheet}
-      params={params}
-      columns={columns}
-      query={query}
-      recordSets={recordSets}
-    />
-  );
-}
 function SourceDetail({
   source,
   index,
@@ -477,10 +416,31 @@ function SourceDetail({
   }
   const query = useDeferredValue(search.trim().toLowerCase());
   const needsRecords = needsRecordSets(source.id, params);
+  const [recordSets, setRecordSets] = useState<RecordSets>();
+  const [recordsFailed, setRecordsFailed] = useState(false);
+  if (!needsRecords && recordsFailed) {
+    setRecordsFailed(false);
+  }
   useEffect(() => {
-    if (needsRecords) {
-      void loadRecordSets().catch(() => {});
+    if (!needsRecords) {
+      return;
     }
+    let active = true;
+    void loadRecordSets().then(
+      (sets) => {
+        if (active) {
+          setRecordSets(sets);
+        }
+      },
+      () => {
+        if (active) {
+          setRecordsFailed(true);
+        }
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, [needsRecords]);
   useEffect(() => {
     if (index < 0) {
@@ -509,15 +469,7 @@ function SourceDetail({
     });
     return () => controller.abort();
   }, [source, index]);
-  const columns = useMemo(
-    () =>
-      data
-        ? Array.from({ length: data.reduce((n, row) => Math.max(n, row.length), 0) }, (_, i) =>
-            columnName(i),
-          )
-        : [],
-    [data],
-  );
+  const columns = useMemo(() => (data ? gridColumns(data) : []), [data]);
   return (
     <SourceViewer
       title={source.title}
@@ -561,15 +513,14 @@ function SourceDetail({
           </PanelNotice>
         ) : !data ? (
           <TableLoading label="Loading worksheet…" />
-        ) : needsRecords ? (
-          <FilteredTableView
-            data={data}
-            source={source}
-            sheet={sheet}
-            params={params}
-            columns={columns}
-            query={query}
-          />
+        ) : needsRecords && recordsFailed ? (
+          <PanelNotice tone="error" title="Filtered records could not load.">
+            <a className={link} href={sheetLink(source.id, sheet)}>
+              Show all rows
+            </a>
+          </PanelNotice>
+        ) : needsRecords && !recordSets ? (
+          <TableLoading label="Loading filtered records…" />
         ) : (
           <TableView
             mode={mode}
@@ -581,6 +532,7 @@ function SourceDetail({
             params={params}
             columns={columns}
             query={query}
+            recordSets={needsRecords ? recordSets : undefined}
           />
         )}
       </TableFrame>

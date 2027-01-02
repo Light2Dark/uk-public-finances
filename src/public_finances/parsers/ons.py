@@ -2,6 +2,7 @@
 
 import csv
 import warnings
+from contextlib import closing
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -39,38 +40,46 @@ LINES = [
 def extract(source: Path, target: Path, *, edition: Source | None = None) -> None:
     selected = edition or registry()["ons"]
     selected.verify(source.read_bytes(), archive=selected.archive_sha256 is not None)
+    records: list[list[str | int]] = []
     with warnings.catch_warnings():
         # ONS defines a print range on an unrelated sheet that openpyxl cannot render.
         warnings.filterwarnings(
             "ignore", message=r"Print area cannot be set to Defined name: PSA4_1\[.*"
         )
-        book = load_workbook(source, read_only=True, data_only=True)
+        with closing(load_workbook(source, read_only=True, data_only=True)) as book:
+            for sheet, columns, flow, category in LINES:
+                rows = list(book[sheet].iter_rows(max_row=70, values_only=True))
+                index = next(
+                    (
+                        i
+                        for i, row in enumerate(rows)
+                        if row[0] == "Apr 2025 to Mar 2026"
+                    ),
+                    None,
+                )
+                if index is None:
+                    raise ValueError(f"Missing period row in {sheet}")
+                for col in columns:
+                    j = ord(col) - 65
+                    value = rows[index][j]
+                    if not isinstance(value, int):
+                        raise TypeError(f"Unexpected amount in {sheet} {col}")
+                    records.append(
+                        [
+                            flow,
+                            category,
+                            str(rows[4][j]).split("\n")[0].strip(),
+                            str(rows[5][j]).strip(),
+                            f"{sheet}!{col}{index + 1}",
+                            value * 1000000,
+                        ]
+                    )
     with target.open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(
             ["flow", "category", "label", "series", "source_cell", "amount_gbp"]
         )
-        for sheet, columns, flow, category in LINES:
-            rows = list(book[sheet].iter_rows(max_row=70, values_only=True))
-            index = next(
-                i for i, row in enumerate(rows) if row[0] == "Apr 2025 to Mar 2026"
-            )
-            for col in columns:
-                j = ord(col) - 65
-                value = rows[index][j]
-                if not isinstance(value, int):
-                    raise TypeError(f"Unexpected amount in {sheet} {col}")
-                writer.writerow(
-                    [
-                        flow,
-                        category,
-                        str(rows[4][j]).split("\n")[0].strip(),
-                        str(rows[5][j]).strip(),
-                        f"{sheet}!{col}{index + 1}",
-                        value * 1000000,
-                    ]
-                )
-    book.close()
+        writer.writerows(records)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,11 @@
 import { routes, rows } from "../accounts";
+import { parseCell } from "../columns";
 import { index, sheets } from "../worksheet";
 import { aliases, normalize } from "./search";
 
-const byCell = new Map(routes.map(({ item }) => [item.cell, item]));
+const byCell = new Map(
+  routes.flatMap(({ item }) => (item.cell ? [[item.cell, item] as const] : [])),
+);
 const pounds = new Intl.NumberFormat("en-GB");
 
 const figures = rows.map((row) => {
@@ -71,12 +74,17 @@ function score(figure: Figure, raw: string, query: string, words: string[]) {
 }
 
 function directReference(raw: string, current: string) {
-  const match = /^(?:([\w ]+)!)?([a-s][1-9]\d{0,2})$/i.exec(raw);
-  if (!match) {
+  const parts = raw.split("!");
+  if (parts.length > 2) {
     return;
   }
-  const sheet = sheets.find((name) => name.toLowerCase() === (match[1] ?? current.toLowerCase()));
-  return sheet ? sheet + "!" + match[2]?.toUpperCase() : undefined;
+  const cell = (parts.length === 2 ? parts[1] : parts[0])?.toUpperCase() ?? "";
+  if (!parseCell(cell)) {
+    return;
+  }
+  const sheetName = parts.length === 2 ? (parts[0] ?? "").toLowerCase() : current.toLowerCase();
+  const sheet = sheets.find((name) => name.toLowerCase() === sheetName);
+  return sheet ? sheet + "!" + cell : undefined;
 }
 
 export function searchWorkbook(input: string, current = "Master") {

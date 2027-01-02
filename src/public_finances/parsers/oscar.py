@@ -5,6 +5,9 @@ from pathlib import Path
 import duckdb
 from openpyxl import load_workbook
 
+OSCAR_COLUMNS = 91
+OSCAR_AMOUNT_COLUMN = 89
+
 
 def import_oscar(db: duckdb.DuckDBPyConnection, raw: Path) -> None:
     workbook = load_workbook(raw / "oscar.xlsx", read_only=True, data_only=True)
@@ -14,9 +17,9 @@ def import_oscar(db: duckdb.DuckDBPyConnection, raw: Path) -> None:
             rows = iter(workbook.worksheets[0].values)
             headers = next(rows)
             if (
-                len(headers) != 91
-                or len(set(headers)) != 91
-                or headers[89] != "AMOUNT"
+                len(headers) != OSCAR_COLUMNS
+                or len(set(headers)) != OSCAR_COLUMNS
+                or headers[OSCAR_AMOUNT_COLUMN] != "AMOUNT"
                 or headers[0] != "YEAR_NO"
             ):
                 raise ValueError("Unexpected OSCAR columns")

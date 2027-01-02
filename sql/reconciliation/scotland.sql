@@ -34,6 +34,9 @@ where exists (select 1 from scotland_offsets
 
 -- Scottish Fiscal Framework Outturn Report 2026, table 19, additions only.
 -- Financial transactions sit inside Capital DEL, so the capital comparison includes them.
+create temp view reserve_mapping as
+select * from read_csv('mappings/scotland_reserve.csv', header=true);
+
 create table scotland as
 with reserve(del_budget, additions_gbp) as (
     select case "Table 19 provisional additions"
@@ -41,7 +44,7 @@ with reserve(del_budget, additions_gbp) as (
                when 'Capital' then 'Capital DEL'
                when 'Financial transactions' then 'Capital DEL'
            end, sum(GBP)::bigint
-    from read_csv('mappings/scotland_reserve.csv', header=true) group by 1
+    from reserve_mapping group by 1
 ), offsets as (
     select del_budget, ame_budget, sum(ame_gbp)::bigint as ame_offset_gbp
     from scotland_offsets group by all
@@ -59,8 +62,8 @@ join bridge a on a.department=d.department and a.budget=o.ame_budget
 order by o.del_budget;
 
 select error('Unknown or incomplete Scottish reserve categories')
-where (select count(*) from read_csv('mappings/scotland_reserve.csv', header=true)) <> 3
+where (select count(*) from reserve_mapping) <> 3
    or exists (
-       select 1 from read_csv('mappings/scotland_reserve.csv', header=true)
+       select 1 from reserve_mapping
        where "Table 19 provisional additions" not in ('Resource','Capital','Financial transactions')
    );

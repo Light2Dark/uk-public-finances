@@ -4,6 +4,7 @@ import csv
 import gzip
 import hashlib
 import json
+from contextlib import closing
 from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -11,7 +12,7 @@ from zipfile import ZipFile
 from openpyxl import load_workbook
 
 from public_finances import paths
-from public_finances.sources import MANUAL_SOURCES, fetch, registry
+from public_finances.sources import MANUAL_SOURCES, fetch, registry, source_path
 
 RAW = paths.RAW
 PUBLIC = paths.WEB_SOURCE_DATA
@@ -45,8 +46,7 @@ def worksheets(path: Path):
     if path.suffix == ".ods":
         yield from ods(path)
         return
-    book = load_workbook(path, read_only=True, data_only=True)
-    try:
+    with closing(load_workbook(path, read_only=True, data_only=True)) as book:
         for sheet in book:
             rows = []
             for cells in sheet.values:
@@ -55,8 +55,6 @@ def worksheets(path: Path):
                     values.pop()
                 rows.append(values)
             yield sheet.title, rows
-    finally:
-        book.close()
 
 
 def load_manifest(directory: Path, manifest: Path) -> list[str] | None:
@@ -93,8 +91,8 @@ def export() -> None:
     INDEX.parent.mkdir(parents=True, exist_ok=True)
     library = {}
     for key, source in registry().items():
-        path = RAW / (key + Path(source.url).suffix)
-        digest = source.archive_sha256 or source.sha256
+        path = source_path(RAW, key, source)
+        digest = source.digest
         directory = PUBLIC / digest
         directory.mkdir(exist_ok=True)
         manifest = directory / "sheets.json"
@@ -120,12 +118,8 @@ def export() -> None:
             "sha256": digest,
             "sheets": names,
         }
-    for key, name in [
-        ("capital", "ons_capital_2025_26"),
-        ("mod", "mod_operations_2025_26"),
-        ("reserve", "scotland_reserve"),
-    ]:
-        path = paths.MAPPINGS / f"{name}.csv"
+    for key, source in MANUAL_SOURCES.items():
+        path = paths.MAPPINGS / source.mapping
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         directory = PUBLIC / digest
         directory.mkdir(exist_ok=True)
@@ -134,8 +128,8 @@ def export() -> None:
         (directory / "0.bin").write_bytes(gzip.compress(data))
         (directory / path.name).write_bytes(path.read_bytes())
         library[key] = {
-            "date": MANUAL_SOURCES[key]["publication_date"],
-            "release": MANUAL_SOURCES[key]["release"],
+            "date": source.publication_date,
+            "release": source.release,
             "url": f"/source-data/{digest}/{path.name}",
             "sha256": digest,
             "sheets": ["Extract"],

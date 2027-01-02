@@ -3,6 +3,7 @@ import {
   group,
   left,
   line,
+  onsItem,
   right,
   rows,
   sum,
@@ -13,7 +14,7 @@ import { branches, craSource, services } from "./spending/branches";
 import controls from "./spending/controls.json";
 import economic from "./spending/economic.json";
 import { comparisonDates, editions, historicalSectors, publishedOn } from "./spending/editions";
-import { resolveFilters } from "./spending/model";
+import { matches, resolveFilters } from "./spending/model";
 
 export const scopes = ["Public sector", "Central government", "Local government"] as const;
 export const classifications = [
@@ -28,19 +29,11 @@ export type Scope = (typeof scopes)[number];
 export type Classification = (typeof classifications)[number];
 const pss = "Treasury PSS · " + publishedOn(editions.tes) + " · Table 10";
 function ons(flow: string, id: string, name?: string): Item {
-  const r = rows.find((x) => x.flow === flow && x.series === id);
-  if (!r?.source_cell || !r.label || !r.amount_gbp) {
+  const row = rows.find((x) => x.flow === flow && x.series === id);
+  if (!row?.label) {
     throw Error(id);
   }
-  return {
-    id,
-    name: name ?? r.label,
-    description: r.label,
-    cell: r.source_cell,
-    value: Number(r.amount_gbp),
-    sourceLabel: r.label,
-    children: [],
-  };
+  return onsItem(row, id, name ?? row.label, row.label);
 }
 function local(flow: string) {
   const titles: Record<string, string> = {
@@ -143,7 +136,12 @@ const revision = line(
   "ONS PSA6L · " + comparisonDates,
   changes,
 );
-function reconcile(items: Item[], adjustment: number, source: string, dataset: "tes" | "regions") {
+function reconcileTree(
+  items: Item[],
+  adjustment: number,
+  source: string,
+  dataset: "tes" | "regions",
+) {
   const residual = managed - adjustment - sum(items);
   if (Math.abs(residual) > 1e6) {
     throw Error("Service control mismatch");
@@ -184,9 +182,9 @@ function reconcile(items: Item[], adjustment: number, source: string, dataset: "
     ),
   ];
 }
-function tree(dimensions: string[], data = services) {
-  return reconcile(
-    branches(dimensions, data),
+function tree(dimensions: string[]) {
+  return reconcileTree(
+    branches(dimensions),
     controls["A.1a!F29"],
     craSource + " · A.1a",
     "regions",
@@ -220,7 +218,7 @@ function spendingBy(by: Classification) {
       if (!adjustment) {
         throw Error("Missing adjustments");
       }
-      return reconcile(
+      return reconcileTree(
         items.sort((a, b) => Math.abs(b.value) - Math.abs(a.value)),
         adjustment.amount,
         pss,
@@ -276,7 +274,7 @@ function matchingRows(route: Route) {
     item.dimension ? [item.dimension] : [],
   );
   const selections = resolveFilters(services, filters);
-  return services.rows.filter((row) => selections.every(({ field, code }) => row[field] === code));
+  return services.rows.filter((row) => matches(row, selections));
 }
 
 export function groupOptions(route: Route) {

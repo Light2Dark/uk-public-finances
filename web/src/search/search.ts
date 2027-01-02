@@ -26,7 +26,7 @@ export function makeScore(entries: readonly Route[]) {
           series: item.cell ? normalize(item.id) : undefined,
           description: normalize(item.description),
           sourceLabel: normalize(item.sourceLabel ?? ""),
-          aliases: aliases[item.id] ?? [],
+          aliases: (aliases[item.id] ?? []).map(normalize),
         },
       ];
     }),

@@ -41,6 +41,20 @@ export function group(id: string, name: string, children: Item[], source: string
   return line(id, name, sum(children), "Sum of the signed components below.", source, children);
 }
 
+export function onsItem(
+  row: (typeof rows)[number],
+  id: string,
+  name: string,
+  description: string,
+): Item {
+  const { source_cell: cell, label, amount_gbp } = row;
+  const value = Number(amount_gbp);
+  if (!cell || !label || !amount_gbp || !Number.isSafeInteger(value)) {
+    throw new Error("Invalid ONS series " + id);
+  }
+  return { id, name, description, value, cell, sourceLabel: label, children: [] };
+}
+
 function resolveAccount(account: Account): Item {
   const { name, description } = account;
   if (!name.trim() || !description.trim()) {
@@ -50,25 +64,11 @@ function resolveAccount(account: Account): Item {
     const children = account.children.map(resolveAccount);
     return { id: name, name, description, children, value: sum(children) };
   }
-  const id = account.series;
-  const row = accounts.find((r) => r.series === id);
-  if (
-    !row?.source_cell ||
-    !row.label ||
-    !row.amount_gbp ||
-    !Number.isSafeInteger(Number(row.amount_gbp))
-  ) {
-    throw new Error("Invalid ONS series " + id);
+  const row = accounts.find((r) => r.series === account.series);
+  if (!row) {
+    throw new Error("Invalid ONS series " + account.series);
   }
-  return {
-    id,
-    name,
-    description,
-    value: Number(row.amount_gbp),
-    cell: row.source_cell,
-    sourceLabel: row.label,
-    children: [],
-  };
+  return onsItem(row, account.series, name, description);
 }
 
 export const left = funding.map(resolveAccount);

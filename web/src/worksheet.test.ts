@@ -1,7 +1,7 @@
 import { expect, test } from "vite-plus/test";
 
 import { rows } from "./accounts";
-import { columnIndex, columnName, parseCell } from "./columns";
+import { columnIndex, columnName, gridColumns, parseCell } from "./columns";
 import { resolveSource, sourceUrl, workbookUrl } from "./source";
 import { displayNumber, loaders, sheets } from "./worksheet";
 
@@ -39,6 +39,9 @@ test("distinguishes Master from unknown links and supports spaces", () => {
   expect(resolveSource(sourceUrl("Cover Sheet!A1"), sheets)?.sheet).toBe("Cover Sheet");
   expect(resolveSource(sourceUrl("Missing!A1"), sheets)).toBeNull();
   expect(resolveSource(sourceUrl("PSA6A!B0"), sheets)).toBeNull();
+  expect(() => sourceUrl("Missing cell")).toThrow("Invalid source reference");
+  expect(gridColumns([["a"], ["b", "c"]])).toEqual(["A", "B"]);
+  expect(gridColumns([])).toEqual([]);
 });
 
 test("published precision is independent of the stored number", async () => {

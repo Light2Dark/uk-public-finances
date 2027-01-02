@@ -13,6 +13,9 @@ import { reconcile } from "./model";
 
 const fields = ["Category / ONS series", "OSCAR", "Table 8", "ONS", "Unresolved"];
 const display = (n: number) => (Math.abs(n) < 1e6 ? exactPounds(n) : money(n));
+function novemberRef(cell: string, component?: string) {
+  return "Table_8_" + cell.slice(1, 4) + "!" + (component ?? cell.slice(5));
+}
 export function Bridge() {
   const [edition, setEdition] = useState<"earlier" | "control">("earlier");
   const [excludeWelsh, setExcludeWelsh] = useState(false);
@@ -140,13 +143,7 @@ export function Bridge() {
                         {display(v)}
                       </a>
                     ) : i === 1 ? (
-                      <a
-                        className="underline"
-                        href={sheetLink(
-                          "november",
-                          "Table_8_" + r.cell.slice(1, 4) + "!" + r.cell.slice(5),
-                        )}
-                      >
+                      <a className="underline" href={sheetLink("november", novemberRef(r.cell))}>
                         {display(v)}
                       </a>
                     ) : (
@@ -160,10 +157,7 @@ export function Bridge() {
                             <div key={component.cell} className="flex justify-between gap-3">
                               <dt>
                                 <a
-                                  href={sheetLink(
-                                    "november",
-                                    "Table_8_" + r.cell.slice(1, 4) + "!" + component.cell,
-                                  )}
+                                  href={sheetLink("november", novemberRef(r.cell, component.cell))}
                                 >
                                   {component.cell} · {component.label}
                                 </a>

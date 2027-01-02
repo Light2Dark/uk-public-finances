@@ -31,6 +31,6 @@ The build fails on missing controls, duplicate keys, failed accounting identitie
 ## Reproduction and changes
 
 1. The CLI verifies the source registry and the SHA-256 archive in `data/archive/`. This archive is local. The November ONS workbook is also tracked because its public URL changes. Network access is needed for uncached Treasury, HMRC, DWP and September ONS files.
-2. Source-specific parsers under `src/public_finances/parsers/` read the workbooks. The manual MOD extract, department mapping and Scottish reserve extract live under `mappings/`. The reserve comparison is built in `sql/reconciliation/scotland.sql`. See [research notes](research.md) for its source.
+2. Source-specific parsers under `src/public_finances/parsers/` read the workbooks. The manual MOD extract, capital and department mappings, and Scottish reserve extract live under `mappings/`. The reserve comparison is built in `sql/reconciliation/scotland.sql`. See [research notes](research.md) for its source.
 3. SQL transformations produce separate accounting views. Reconciliation scripts compare them against appropriate controls. Validation runs before reports are staged and replaced. The quality report shows remaining differences.
 4. When updating an edition, preserve the old hashes and files. Check column names, periods, signs, units, totals and source references before changing expected counts or tests. Never accept a new checksum just to clear a failure.

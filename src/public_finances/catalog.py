@@ -2,6 +2,8 @@ from public_finances.models import Dataset
 from public_finances.models import Evidence as E
 from public_finances.models import Framework as F
 
+NO_CSV_DATASETS = frozenset({"oscar", "pesa", "classified", "november"})
+
 DATASETS = (
     Dataset(
         "service_comparison",
@@ -134,7 +136,7 @@ DATASETS = (
         "budget",
         "departments",
         E.DERIVED,
-        ("oscar", "annex", "november"),
+        ("oscar", "annex", "chapter1", "november"),
     ),
     Dataset(
         "supplements",
@@ -152,7 +154,7 @@ DATASETS = (
         "budget",
         "departments",
         E.MIXED,
-        ("mod", "november", "oscar"),
+        ("oscar", "annex", "chapter1", "mod", "november"),
     ),
     Dataset(
         "boundary_rows", 20, F.BUDGET, "budget", "departments", E.OBSERVED, ("oscar",)
@@ -164,7 +166,7 @@ DATASETS = (
         "budget",
         "departments",
         E.SCENARIO,
-        ("oscar", "november"),
+        ("oscar", "annex", "chapter1", "november"),
     ),
     Dataset(
         "scotland_offsets", 5, F.BUDGET, "budget", "Scotland", E.OBSERVED, ("oscar",)
@@ -176,7 +178,7 @@ DATASETS = (
         "budget",
         "Scotland",
         E.MIXED,
-        ("oscar", "november", "reserve"),
+        ("oscar", "annex", "chapter1", "november", "reserve"),
     ),
     Dataset(
         "scotland_sensitivity",
@@ -185,6 +187,6 @@ DATASETS = (
         "budget",
         "Scotland",
         E.SCENARIO,
-        ("oscar", "november"),
+        ("oscar", "annex", "chapter1", "november", "reserve"),
     ),
 )

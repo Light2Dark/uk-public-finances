@@ -26,3 +26,8 @@ export function parseCell(cell: string) {
   }
   return { column: columnIndex(letters), row: Number(digits) - 1 };
 }
+
+export function gridColumns(data: readonly (readonly unknown[])[]) {
+  const width = data.reduce((max, row) => Math.max(max, row.length), 0);
+  return Array.from({ length: width }, (_, index) => columnName(index));
+}

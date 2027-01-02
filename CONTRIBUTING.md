@@ -36,7 +36,7 @@ uv run pytest -m data
 uv run finances run
 ```
 
-Review `data/uk/2025-26/quality.md`. Keep published totals independent of the calculations they check. Keep hypothetical scenarios separate from the baseline.
+Review `data/uk/2025-26/quality.md`. Keep published totals independent of the calculations they check. Keep hypothetical scenarios separate from the baseline. To verify the external research notes, run `uv run python -m public_finances.research`; the optional `--live` flag checks the current ONS workbook against the recorded hash and is point-in-time.
 
 ### Add or update a source
 

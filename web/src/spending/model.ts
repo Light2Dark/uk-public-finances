@@ -1,9 +1,9 @@
-interface Snapshot {
+export interface Snapshot {
   fields: string[];
   labels: string[][];
   rows: number[][];
 }
-type Selection = { field: number; code: number };
+export type Selection = { field: number; code: number };
 export function decode(raw: string): Snapshot {
   const data: unknown = JSON.parse(raw);
   const strings = (v: unknown): v is string[] =>
@@ -38,17 +38,18 @@ export function decode(raw: string): Snapshot {
   }
   return { fields, labels, rows };
 }
-export function project(data: Snapshot, path: Selection[], field: number) {
-  const groups = new Map<number, { code: number; label: string; amount: number; count: number }>();
+export function matches(row: readonly number[], path: readonly Selection[]) {
+  return path.every((selection) => row[selection.field] === selection.code);
+}
+export function project(data: Snapshot, path: readonly Selection[], field: number) {
+  const groups = new Map<number, { code: number; label: string; amount: number }>();
   let total = 0;
-  const sources: number[] = [];
   for (const row of data.rows) {
-    if (!path.every((p) => row[p.field] === p.code)) {
+    if (!matches(row, path)) {
       continue;
     }
     const amount = row.at(-1) ?? 0;
     total += amount;
-    sources.push(row.at(-2) ?? 0);
     const code = row[field];
     if (code === undefined) {
       continue;
@@ -57,15 +58,12 @@ export function project(data: Snapshot, path: Selection[], field: number) {
       code,
       label: data.labels[field]?.[code] ?? "Unknown",
       amount: 0,
-      count: 0,
     };
     group.amount += amount;
-    group.count++;
     groups.set(code, group);
   }
   return {
     total,
-    sources,
     groups: [...groups.values()].sort(
       (a, b) => Math.abs(b.amount) - Math.abs(a.amount) || a.label.localeCompare(b.label),
     ),
@@ -81,9 +79,12 @@ export function resolveFilters(
 ): Selection[] {
   return selected.map(({ field, label }) => {
     const axis = data.fields.indexOf(field);
+    if (axis < 0) {
+      throw Error("Unknown source classification field: " + field);
+    }
     const code = data.labels[axis]?.indexOf(label) ?? -1;
     if (code < 0) {
-      throw Error("Missing source classification: " + label);
+      throw Error("Missing source classification label: " + label);
     }
     return { field: axis, code };
   });

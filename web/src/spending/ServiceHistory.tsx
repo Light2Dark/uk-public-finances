@@ -6,6 +6,20 @@ import history from "./service-history.json";
 
 const fields = ["Year", "OSCAR", "Regional", "Gap", "Adjustment", "Unresolved"];
 const years = [...new Set(history.map((row) => row.year))].sort();
+const comparisons = {
+  ESC066: {
+    title: "Electricity Settlements Company · recurring adjustment",
+    description:
+      "For energy (SUB040300), remove net purchases from the other goods and services purchase account in programme X066A099. The match recurs across five years. Treasury has not confirmed the reason.",
+    subfunction: "SUB040300",
+  },
+  HOF034: {
+    title: "Home Office · year-specific adjustments",
+    description:
+      "For immigration and citizenship (SUB030101), test selected immigration receipts from X034A149. The matching income codes change by year. In 2025–26 only row 29204 matches. These retrospective matches do not establish a general rule.",
+    subfunction: "SUB030101",
+  },
+} as const;
 
 export function ServiceHistory() {
   const [year, setYear] = useState("");
@@ -33,33 +47,26 @@ export function ServiceHistory() {
           ))}
         </select>
       </label>
-      {(["ESC066", "HOF034"] as const).map((org) => (
-        <details key={org} className="my-3 rounded-lg border border-slate-300 p-4 text-sm">
-          <summary className="cursor-pointer font-semibold">
-            {org === "ESC066"
-              ? "Electricity Settlements Company · recurring adjustment"
-              : "Home Office · year-specific adjustments"}
-          </summary>
-          <p className="my-3">
-            {org === "ESC066"
-              ? "For energy (SUB040300), remove net purchases from the other goods and services purchase account in programme X066A099. The match recurs across five years. Treasury has not confirmed the reason."
-              : "For immigration and citizenship (SUB030101), test selected immigration receipts from X034A149. The matching income codes change by year. In 2025–26 only row 29204 matches. These retrospective matches do not establish a general rule."}
-          </p>
-          <div className="overflow-auto">
-            <table className="comparison w-full text-right whitespace-nowrap tabular-nums">
-              <thead>
-                <tr>
-                  {fields.map((title) => (
-                    <th className="p-1 first:text-left" key={title}>
-                      {title}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {visible
-                  .filter((item) => item.org === org)
-                  .map((item) => {
+      {Object.entries(comparisons).map(([org, { title, description, subfunction }]) => {
+        const items = visible.filter((item) => item.org === org);
+        const query = "?org=" + org + "&sub=" + subfunction;
+        return (
+          <details key={org} className="my-3 rounded-lg border border-slate-300 p-4 text-sm">
+            <summary className="cursor-pointer font-semibold">{title}</summary>
+            <p className="my-3">{description}</p>
+            <div className="overflow-auto">
+              <table className="comparison w-full text-right whitespace-nowrap tabular-nums">
+                <thead>
+                  <tr>
+                    {fields.map((label) => (
+                      <th className="p-1 first:text-left" key={label}>
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item) => {
                     const gap = item.oscar - item.cra;
                     const adjustment = item.entries.reduce((sum, entry) => sum + entry.amount, 0);
                     return (
@@ -79,38 +86,18 @@ export function ServiceHistory() {
                       </tr>
                     );
                   })}
-              </tbody>
-            </table>
-          </div>
-          <details className="mt-3">
-            <summary className="cursor-pointer">Source rows and signed adjustments</summary>
-            {visible
-              .filter((item) => item.org === org)
-              .map((item) => (
+                </tbody>
+              </table>
+            </div>
+            <details className="mt-3">
+              <summary className="cursor-pointer">Source rows and signed adjustments</summary>
+              {items.map((item) => (
                 <p key={item.year} className="my-2">
-                  <a
-                    className="underline"
-                    href={
-                      oscarLink(item.year) +
-                      "?org=" +
-                      org +
-                      "&sub=" +
-                      (org === "ESC066" ? "SUB040300" : "SUB030101")
-                    }
-                  >
+                  <a className="underline" href={oscarLink(item.year) + query}>
                     OSCAR {item.year}
                   </a>{" "}
                   ·{" "}
-                  <a
-                    className="underline"
-                    href={
-                      sheetLink("cra") +
-                      "?org=" +
-                      org +
-                      "&sub=" +
-                      (org === "ESC066" ? "SUB040300" : "SUB030101")
-                    }
-                  >
+                  <a className="underline" href={sheetLink("cra") + query}>
                     Regional rows
                   </a>
                   {item.entries.map((entry) => (
@@ -125,12 +112,13 @@ export function ServiceHistory() {
                   {!item.entries.length && " · No adjustment"}
                 </p>
               ))}
-            <a className="underline" href={sheetLink("cra")}>
-              Regional database · November 2026
-            </a>
+              <a className="underline" href={sheetLink("cra")}>
+                Regional database · November 2026
+              </a>
+            </details>
           </details>
-        </details>
-      ))}
+        );
+      })}
     </div>
   );
 }

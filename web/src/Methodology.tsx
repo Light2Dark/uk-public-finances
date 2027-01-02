@@ -718,13 +718,13 @@ export default function Methodology() {
           <summary>Accounting definitions</summary>
           <p>
             The ONS <a href={sourceUrl("PSA6H_3!C" + (localRow + 1))}>local government account</a>{" "}
-            shows {poundsBillions(gross.expenditure)} in gross spending and{" "}
-            {poundsBillions(gross.revenue)} in revenue. The Explorer uses ONS’s national-accounts
-            net presentation for{" "}
+            shows {poundsBillions(gross.expenditure * 1e6)} in gross spending and{" "}
+            {poundsBillions(gross.revenue * 1e6)} in revenue. The Explorer uses ONS’s
+            national-accounts net presentation for{" "}
             <a href="#/spending?scope=Local+government">local government spending</a>,{" "}
-            {poundsBillions(local.total / 1e6)}, in which central-government grants, market output
-            and other transactions within and between public bodies are netted off. Net borrowing
-            stays at {poundsBillions(gross.borrowing)} in both accounts.
+            {poundsBillions(local.total)}, in which central-government grants, market output and
+            other transactions within and between public bodies are netted off. Net borrowing stays
+            at {poundsBillions(gross.borrowing * 1e6)} in both accounts.
           </p>
           <p>
             For public corporations, funded pension schemes and the Bank of England, we subtract net

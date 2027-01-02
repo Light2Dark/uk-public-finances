@@ -1,13 +1,12 @@
+import workbookIndex from "./workbook-data/index.json";
+
 export type Sheet = {
   rows: (number | string | null)[][];
   formats: Record<string, string>;
 };
 type Index = Record<string, Record<string, string>>;
 
-export const index =
-  Object.values(
-    import.meta.glob<Index>("./workbook-data/index.json", { eager: true, import: "default" }),
-  )[0] ?? {};
+export const index: Index = workbookIndex;
 export const loaders = import.meta.glob<Sheet>(
   [
     "./workbook-data/*.json",

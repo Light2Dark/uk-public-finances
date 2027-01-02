@@ -8,7 +8,7 @@ import { Dropdown } from "./Dropdown";
 import { evidence } from "./evidence";
 import { money } from "./format";
 import { sheetLink } from "./library";
-import { published, sourceUrl } from "./source";
+import { sourceUrl } from "./source";
 import { editions, publishedOn } from "./spending/editions";
 
 function share(value: number, total: number) {
@@ -317,7 +317,7 @@ export function Inspector({
             Country and Regional Analysis
           </p>
         ) : (
-          <p>{item.source ?? "ONS Appendix A · Published " + published}</p>
+          <p>{item.source ?? "ONS Appendix A · Published " + publishedOn(editions.ons)}</p>
         )}
         {item.revision && (
           <div className="mt-2 grid gap-2 tabular-nums">

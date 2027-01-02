@@ -2,6 +2,7 @@
 
 import csv
 import json
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -12,8 +13,14 @@ from openpyxl import load_workbook
 
 from public_finances import paths
 from public_finances.models import YEAR
+from public_finances.parsers.cra import (
+    CRA_AMOUNT_COLUMN,
+    CRA_REGION_COLUMN,
+    CRA_SEGMENT_COLUMN,
+)
 from public_finances.parsers.ons import extract
-from public_finances.sources import Source, registry
+from public_finances.parsers.oscar import OSCAR_AMOUNT_COLUMN
+from public_finances.sources import MANUAL_SOURCES, Source, registry, source_path
 
 
 class SectorReading(TypedDict):
@@ -54,10 +61,7 @@ class BridgeCategory:
 TARGET = paths.WEB_SPENDING
 DATA = paths.OUTPUT
 
-CRA_SEGMENT_COLUMN = 2
 CRA_SPENDING_TYPE_COLUMN = 9
-CRA_AMOUNT_COLUMN = 18
-OSCAR_AMOUNT_COLUMN = 89
 CRA_DIMENSIONS = {
     "Department": 0,
     "Organisation": 1,
@@ -65,7 +69,7 @@ CRA_DIMENSIONS = {
     "Function": 4,
     "Subfunction": 7,
     "Spending type": CRA_SPENDING_TYPE_COLUMN,
-    "Region": 12,
+    "Region": CRA_REGION_COLUMN,
     "Country": 13,
 }
 
@@ -75,6 +79,7 @@ TABLE_VIEWS = (
     ("classified", "classified"),
     ("central_accounts", "central_accounts"),
     ("supplements", "supplements"),
+    ("cra_controls", "cra_controls"),
 )
 EDITION_KEYS = ("ons_september", "ons", "november", "tes", "cra", "oscar")
 BRIDGE_CATEGORIES = (
@@ -118,7 +123,7 @@ BRIDGE_CATEGORIES = (
 CRA = """
 select cofog_function as "Function", subfunction as "Subfunction",
 department as Department, organisation as Organisation, programme as Programme,
-country as Country, replace(region, 'and The Humber', 'and the Humber') as Region, sector as Sector,
+country as Country, region as Region, sector as Sector,
 spending_type as "Spending type", identification as Identification,
 segment_code as Segment, source_row, amount_gbp from regional
 """
@@ -138,6 +143,8 @@ def snapshot(
     db: duckdb.DuckDBPyConnection, target: Path, name: str, query: str
 ) -> None:
     result = db.sql(query + " order by source_row")
+    if result.columns[-2:] != ["source_row", "amount_gbp"]:
+        raise ValueError(f"Unexpected {name} snapshot columns")
     fields = result.columns[:-2]
     dictionaries: list[dict[str, int]] = [{} for _ in fields]
     rows = []
@@ -160,7 +167,7 @@ def snapshot(
 def capital_scenario(
     db: duckdb.DuckDBPyConnection, removal: int, control: int, target: Path
 ) -> None:
-    with (paths.MAPPINGS / "ons_capital_2025_26.csv").open() as f:
+    with (paths.MAPPINGS / MANUAL_SOURCES["capital"].mapping).open() as f:
         quarters = list(csv.DictReader(f))
     if (
         [r["quarter"] for r in quarters] != ["2025 Q2", "2025 Q3", "2025 Q4", "2026 Q1"]
@@ -217,7 +224,7 @@ def read_historical(
     with TemporaryDirectory() as temp:
         earlier = Path(temp) / "earlier.csv"
         extract(
-            paths.RAW / "ons_september.xlsx",
+            source_path(paths.RAW, "ons_september", sources["ons_september"]),
             earlier,
             edition=sources["ons_september"],
         )
@@ -243,14 +250,10 @@ def load_views(db: duckdb.DuckDBPyConnection, output: Path) -> None:
         db.read_parquet(str(output / f"{table}.parquet")).create_view(view)
 
 
-def write_controls(
-    db: duckdb.DuckDBPyConnection, output: Path, target: Path
-) -> dict[str, int]:
-    controls = db.read_parquet(str(output / "cra_controls.parquet"))
-    values = {
-        cell: value
-        for cell, value in controls.project("source_cell, amount_gbp").fetchall()
-    }
+def write_controls(db: duckdb.DuckDBPyConnection, target: Path) -> dict[str, int]:
+    values = dict(
+        db.table("cra_controls").project("source_cell, amount_gbp").fetchall()
+    )
     if values["A.1a!F28"] + values["A.1a!F29"] != values["A.1a!F30"]:
         raise ValueError("Unbalanced CRA controls")
     (target / "controls.json").write_text(json.dumps(values, indent=2) + "\n")
@@ -287,12 +290,9 @@ def write_editions(
     )
 
 
-def write_economic(target: Path, values: dict[str, int]) -> None:
-    treasury = load_workbook(paths.RAW / "tes.xlsx", read_only=True, data_only=True)
-    try:
+def write_economic(target: Path, values: dict[str, int], path: Path) -> None:
+    with closing(load_workbook(path, read_only=True, data_only=True)) as treasury:
         table = list(treasury["Table_10"].values)
-    finally:
-        treasury.close()
     components = {*range(7, 17), 21, 22, 23}
     amounts: dict[int, int] = {}
     economic = []
@@ -336,8 +336,9 @@ def write_bridge(
     db: duckdb.DuckDBPyConnection,
     target: Path,
     previous: dict[str, int],
+    path: Path,
 ) -> None:
-    book = load_workbook(paths.RAW / "november.xlsx", read_only=True, data_only=True)
+    book = load_workbook(path, read_only=True, data_only=True)
     try:
         bridge: list[BridgeRow] = []
         record_sets: dict[str, list[int] | None] = {}
@@ -418,17 +419,21 @@ def export(output: Path | None = None, target: Path | None = None) -> None:
     target = TARGET if target is None else target
     target.mkdir(parents=True, exist_ok=True)
     sources = registry()
+    workbook_paths: dict[str, Path] = {}
     for name in ("tes", "november"):
-        sources[name].verify((paths.RAW / f"{name}.xlsx").read_bytes())
+        source = sources[name]
+        path = source_path(paths.RAW, name, source)
+        source.verify(path.read_bytes())
+        workbook_paths[name] = path
     previous, sectors = read_historical(sources)
     with duckdb.connect() as db:
         load_views(db, output)
-        values = write_controls(db, output, target)
+        values = write_controls(db, target)
         validate_sectors(sectors, values)
         write_editions(target, sources, sectors)
-        write_economic(target, values)
+        write_economic(target, values, workbook_paths["tes"])
         write_snapshots(db, target)
-        write_bridge(db, target, previous)
+        write_bridge(db, target, previous, workbook_paths["november"])
     write_schema(target)
 
 
