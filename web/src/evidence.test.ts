@@ -112,7 +112,9 @@ test("unknown record selections never fall back to the full workbook", async () 
     filterRows(sample, new URLSearchParams("group=missing"), "oscar", "", "", recordSets),
   ).toEqual([]);
   expect(filterRows(sample, new URLSearchParams("org=ESC066"), "oscar", "")).toEqual([]);
-  expect(needsRecordSets("oscar_2024-25", new URLSearchParams("group=MS5Z"))).toBe(true);
+  const group = new URLSearchParams("group=MS5Z");
+  expect(needsRecordSets("oscar_2024-25", group)).toBe(false);
+  expect(filterRows(sample, group, "oscar_2024-25", "", "", { MS5Z: [2] })).toEqual([]);
 });
 
 test("Treasury links resolve to the published parent adjustments and individual components", () => {

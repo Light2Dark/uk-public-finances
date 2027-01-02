@@ -32,7 +32,8 @@ export function sourceKind(id: Dataset, sheet: string) {
 }
 
 export function needsRecordSets(id: Dataset, params: URLSearchParams) {
-  return id.startsWith("oscar") && params.has("group");
+  // Bridge row numbers belong only to the current outturn workbook.
+  return id === "oscar" && params.has("group");
 }
 
 export function recordTotal(
