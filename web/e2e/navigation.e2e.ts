@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+test.beforeEach(async ({ context }) => {
+  // Keep test traffic out of production analytics.
+  await context.route("https://**/*", (route) => route.abort());
+});
+
 async function openAccount(page: Page) {
   await page.goto("/#/spending?view=list");
   const opener = page.getByRole("button", { name: /^Social protection/ });

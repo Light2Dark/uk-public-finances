@@ -8,6 +8,7 @@ export async function initAnalytics() {
   posthog.init(projectToken, {
     api_host: apiHost,
     defaults: "latest",
+    persistence: "memory",
     autocapture: false,
     capture_pageview: { path: true, search: true, hash: true },
     capture_pageleave: true,

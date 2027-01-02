@@ -12,6 +12,8 @@ Follow the [local setup instructions](README.md#run-locally). From `web/`, run t
 pnpm run check
 pnpm test
 pnpm build
+pnpm exec playwright install --only-shell chromium
+pnpm exec playwright test
 ```
 
 The [web guide](web/README.md) covers the diagram, source files and spending snapshots.
