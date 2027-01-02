@@ -55,7 +55,11 @@ def import_cra(db: duckdb.DuckDBPyConnection, raw: Path) -> None:
             value = row[18]
             if not isinstance(value, int):
                 raise TypeError(f"Invalid CRA amount in S{index}")
-            writer.writerow([index, *row[:14], value * 1000])
+            dimensions = list(row[:14])
+            dimensions[12] = str(dimensions[12]).replace(
+                "and The Humber", "and the Humber"
+            )
+            writer.writerow([index, *dimensions, value * 1000])
         staging.flush()
         db.execute(
             "create table regional_spending as select * replace(source_row::bigint as source_row,amount_gbp::bigint as amount_gbp) from read_csv(?,header=true,all_varchar=true)",

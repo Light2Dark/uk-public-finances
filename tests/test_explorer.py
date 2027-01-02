@@ -128,3 +128,13 @@ def test_service_history(results: duckdb.DuckDBPyConnection) -> None:
             ).fetchall() == [(item["oscar"], item["cra"])]
     assert len(residuals) == 10
     assert sum(abs(value) for value in residuals.values()) == 35_012_000
+
+
+@pytest.mark.data
+def test_regional_spending_uses_one_yorkshire_region(
+    results: duckdb.DuckDBPyConnection,
+) -> None:
+    assert results.sql("""
+        select count(distinct region), sum(amount_gbp), count(*)
+        from regional_spending where region like '%Yorkshire%'
+    """).fetchall() == [(1, 76_987_593_000, 1558)]

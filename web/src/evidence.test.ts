@@ -7,7 +7,7 @@ import { diagram, classifications, scopes } from "./diagram";
 import { craSheet, evidence, recordLink } from "./evidence";
 import { dataset, type Dataset } from "./library";
 import { craAmountColumn, oscarAmountColumn } from "./schema";
-import { filterRows, loadRecordSets, type Grid } from "./sourceRows";
+import { filterRows, loadRecordSets, recordTotal, type Grid } from "./sourceRows";
 import bridge from "./spending/bridge.json";
 import { comparisonBase } from "./spending/capital";
 import history from "./spending/service-history.json";
@@ -45,6 +45,7 @@ test("linked service rows reproduce deep and regional selections", () => {
       expect(results.reduce((n, r) => n + Number(r.row[craAmountColumn]) * 1000, 0)).toBe(
         route.item.value,
       );
+      expect(recordTotal(results, "cra", craSheet)).toBe(route.item.value);
     }
   }
 });
@@ -65,6 +66,7 @@ test("all seven OSCAR comparisons reproduce the linked records with either exclu
         expect(records.reduce((sum, r) => sum + Number(r.row[oscarAmountColumn]) * 1000, 0)).toBe(
           comparisonBase(row, { welsh, scottish }),
         );
+        expect(recordTotal(records, "oscar", "")).toBe(comparisonBase(row, { welsh, scottish }));
       }
     }
   }

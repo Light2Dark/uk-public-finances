@@ -26,6 +26,10 @@ def test_function_controls(results: duckdb.DuckDBPyConnection) -> None:
                sum(amount_gbp) filter (level in ('function','adjustment'))
         from spending_by_function
     """).fetchall() == [(1227648000000, 1360122000000)]
+    assert results.sql("""
+        select count(*) from spending_by_function
+        where spending_function ~ '\\(\\d+\\)$'
+    """).fetchall() == [(0,)]
 
 
 def test_boundary_scenario(results: duckdb.DuckDBPyConnection) -> None:
