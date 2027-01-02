@@ -39,4 +39,4 @@ Worksheet views show cached values. They omit live formulas and embedded charts.
 
 ## Configure analytics
 
-Production builds send anonymous pageviews to PostHog only when both `VITE_POSTHOG_PROJECT_TOKEN` and `VITE_POSTHOG_API_HOST` are set at build time. Local builds read `web/.env.local`. CI uses repository variables. The dev server sends no pageviews.
+Production builds send pageviews to PostHog only when both `VITE_POSTHOG_PROJECT_TOKEN` and `VITE_POSTHOG_API_HOST` are set at build time. The visitor ID lives in memory and resets on reload, so repeat visits can inflate unique visitor counts. Local builds read `web/.env.local`. CI uses repository variables. The dev server sends no pageviews.
