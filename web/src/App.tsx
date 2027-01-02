@@ -188,7 +188,7 @@ export function App() {
       </div>
       <footer className="mt-6 border-t border-slate-200 py-6 text-sm leading-relaxed text-slate-500">
         <p>
-          Contains public sector information licensed under the{" "}
+          Independent project. Contains public sector information licensed under the{" "}
           <a
             className="underline"
             href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
