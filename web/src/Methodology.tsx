@@ -230,10 +230,9 @@ const steps: Step[] = [
           ),
         },
         {
-          label: "Sensitivities, not deductions",
+          label: "Timing and boundary sensitivities, not deductions",
           body: (
             <>
-              <p>These tests are sensitivity scenarios, not adjustments to the baseline.</p>
               <ul className="mt-1 list-disc space-y-1 pl-4">
                 <li>
                   <strong>£488m</strong> of net submitted OSCAR entries, mostly Welsh Government.
@@ -294,10 +293,10 @@ const steps: Step[] = [
     name: "Verify",
     body: (
       <>
-        We run 24 staging validation assertions and 5 reconciliation guards (29 SQL assertions in
-        total): accounting identities balance, records and totals are complete, units and rounding
-        stay inside tolerance, and controls match the detail. Any failure stops the build before
-        published files are replaced.
+        We run staging validation assertions, reconciliation guards and SQL tests: accounting
+        identities balance, records and totals are complete, units and rounding stay inside
+        tolerance, and controls match the detail. Any failure stops the build before published files
+        are replaced.
       </>
     ),
   },
@@ -468,7 +467,7 @@ export default function Methodology() {
         </p>
       </section>
       <section id="consolidation" tabIndex={-1}>
-        <h2>Why the same £100 can appear as £200</h2>
+        <h2>Why adding accounts can double-count the same £100</h2>
         <p>
           Suppose central government gives a council £100, and the council pays that £100 to a local
           contractor.
@@ -646,11 +645,16 @@ export default function Methodology() {
           ))}
         </ol>
         <p>
-          The Explorer uses the later ONS total for headline spending. The Function, Economic
-          category, Geography, Department and Current / capital views use Treasury detail that still
-          sums to the earlier estimate; the Sector view uses the later ONS sector figures directly.
-          Rather than guessing which services changed, in the views that reconcile to Treasury we
-          keep the published detail and show the {money(-change.value)} gap under{" "}
+          Notice that the November ONS edition reports <strong>{money(model.total)}</strong>, while
+          the September edition reported <strong>{money(earlier)}</strong>. For the Explorer, we use
+          the later ONS total for headline spending. The Function, Economic category, Geography,
+          Department and Current / capital views use Treasury detail that still sums to the earlier
+          estimate; the Sector view uses the later ONS sector figures directly.
+        </p>
+        <p>
+          We resolve this discrepancy without guessing which services changed: in the views that
+          reconcile to Treasury, we keep the published detail and show the {money(-change.value)}{" "}
+          gap under{" "}
           <a href="#/spending?node=revision&open=revision">
             <strong>Reconciliation → Release difference</strong>
           </a>
@@ -711,11 +715,6 @@ export default function Methodology() {
       </section>
       <section id="checks" tabIndex={-1}>
         <h2>Check the work</h2>
-        <p>
-          Open <a href={explorer}>State Pension in the Explorer</a>. Under <strong>Source</strong>,
-          choose <strong>View contributing records</strong>. Compare the sum above the rows with the
-          figure in the diagram. The diagram rounds the amount for display.
-        </p>
         <p>
           You can also <a href="#/sources">browse all sources</a>, download the files or follow the{" "}
           <a href="https://github.com/Light2Dark/uk-public-finances#build-the-datasets">
