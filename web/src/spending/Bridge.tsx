@@ -11,7 +11,7 @@ import capital from "./capital.json";
 import { editions, publishedOn } from "./editions";
 import { reconcile } from "./model";
 
-const fields = ["Category / ONS series", "OSCAR", "Table 8", "ONS", "Unresolved"];
+const fields = ["Category / ONS series", "OSCAR", "Table 8 adjustment", "ONS", "Remaining gap"];
 const display = (n: number) => (Math.abs(n) < 1e6 ? exactPounds(n) : money(n));
 function novemberRef(cell: string, component?: string) {
   return "Table_8_" + cell.slice(1, 4) + "!" + (component ?? cell.slice(5));
@@ -29,23 +29,24 @@ export function Bridge() {
   const absolute = bridge.reduce((total, row) => total + Math.abs(difference(row)), 0);
 
   return (
-    <div>
-      <p className="mb-3 text-sm">
-        We compare seven categories of departmental spending recorded in OSCAR with the ONS
-        accounts. They cover part of central government spending, and the two sources may include
-        different activities.
+    <div className="text-sm">
+      <p>
+        We compare seven categories of central government spending in departmental accounts (OSCAR)
+        with ONS national accounts. They cover part of central government spending, and the two
+        sources may include different activities.
       </p>
-      <p className="text-sm">
-        The unresolved difference is the ONS figure minus the OSCAR amount and Treasury’s Table 8
-        adjustment. Treasury rounds these adjustments to the nearest £100m. Rounding could explain a
-        small gap, but it cannot confirm a match. We cannot assign these adjustments to individual
+      <p className="mt-2">
+        The remaining gap is the ONS figure minus OSCAR and Treasury’s Table 8 adjustment. Treasury
+        rounds each adjustment to the nearest £100m, so a small gap may come from rounding. Rounding
+        alone cannot confirm a match, and the adjustments cannot be assigned to individual
         functions.
       </p>
-      <div className="my-4 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
-          ONS publication{" "}
+
+      <div className="my-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          ONS edition
           <Dropdown
-            ariaLabel="ONS publication"
+            ariaLabel="ONS edition"
             value={edition}
             onValueChange={(next) => setEdition(next === "earlier" ? "earlier" : "control")}
             options={[
@@ -59,37 +60,13 @@ export function Bridge() {
         </div>
         <a href={earlier ? sheetLink("ons_september") : workbookUrl}>Open ONS workbook</a>
       </div>
-      <p className="text-sm">
-        Both editions cover April 2025 to March 2026. The earlier edition matches Treasury’s
-        national spending total. Changing this comparison leaves the Explorer on the later edition.
+      <p className="text-slate-600">
+        The September edition matches Treasury’s national total. The November edition is the later
+        ONS estimate used for headline spending in the Explorer. Switching only changes the
+        comparison below.
       </p>
-      <label className="mt-4 flex items-center gap-2 text-sm font-medium">
-        <input
-          type="checkbox"
-          checked={excludeWelsh}
-          onChange={(event) => setExcludeWelsh(event.target.checked)}
-        />
-        Exclude Welsh submitted final outturn
-      </label>
-      <label className="mt-2 flex items-center gap-2 text-sm font-medium">
-        <input
-          type="checkbox"
-          checked={excludeScottish}
-          onChange={(event) => setExcludeScottish(event.target.checked)}
-        />
-        Exclude Scottish capital provision (X075A523)
-      </label>
-      <p className="mt-2 text-sm">
-        These tests affect only the comparison and estimate below. Welsh submissions improve the
-        match to spending by service but worsen the match to budget totals. Scotland’s confirmed
-        building purchase has no direct match under unallocated spending in Treasury’s regional
-        data. Table 8 adjustments stay fixed.
-      </p>
-      <p className="my-3 text-sm" aria-live="polite">
-        Sum of absolute differences{" "}
-        <strong title={exactPounds(absolute)}>{display(absolute)}</strong>
-      </p>
-      <div className="overflow-auto">
+
+      <div className="mt-4 overflow-auto">
         <table className="comparison w-full text-right text-sm tabular-nums">
           <thead>
             <tr>
@@ -175,26 +152,61 @@ export function Bridge() {
           </tbody>
         </table>
       </div>
-      <p className="my-3 text-sm">
-        Capital formation uses capital budgets only. Table 8(c) F33 already includes a disposal
-        adjustment, so the {display(capital.disposals)} of resource entries is excluded. The full
-        OSCAR base before exclusions includes {display(capital.inventories)} of inventories and{" "}
-        {display(capital.valuables)} of valuables identified by ESA codes P52 and P53. Table 8(c)
-        F10 reports {display(capital.publishedRemoval)} for budget inventories and valuables, which
-        is {display(Math.abs(capital.publishedRemoval) - (capital.inventories + capital.valuables))}{" "}
-        more than the {display(capital.inventories + capital.valuables)} mapped in this
-        central-government base.
+      <p className="mt-3" aria-live="polite">
+        Combined size of gaps, ignoring direction:{" "}
+        <strong title={exactPounds(absolute)}>{display(absolute)}</strong>
       </p>
-      <details className="my-4 rounded-lg border border-slate-300 p-4 text-sm">
+
+      <details className="my-4 rounded-lg border border-slate-300 p-4">
+        <summary className="cursor-pointer font-semibold">Sensitivity scenarios</summary>
+        <p className="my-3">
+          These tests affect only the comparison below. Welsh submissions improve the match to
+          spending by service but worsen the match to budget totals. Scotland’s confirmed building
+          purchase has no direct match under unallocated spending in Treasury’s regional data. Table
+          8 adjustments stay fixed.
+        </p>
+        <label className="flex items-center gap-2 font-medium">
+          <input
+            type="checkbox"
+            checked={excludeWelsh}
+            onChange={(event) => setExcludeWelsh(event.target.checked)}
+          />
+          Exclude Welsh submitted final outturn
+        </label>
+        <label className="mt-2 flex items-center gap-2 font-medium">
+          <input
+            type="checkbox"
+            checked={excludeScottish}
+            onChange={(event) => setExcludeScottish(event.target.checked)}
+          />
+          Exclude Scottish capital provision (X075A523)
+        </label>
+      </details>
+
+      <details className="my-4 rounded-lg border border-slate-300 p-4">
+        <summary className="cursor-pointer font-semibold">Capital formation method</summary>
+        <p className="my-3">
+          Capital formation uses capital budgets only. Table 8(c) F33 already includes a disposal
+          adjustment, so the {display(capital.disposals)} of resource entries is excluded. Before
+          exclusions, the mapped OSCAR base includes {display(capital.inventories)} of inventories
+          and {display(capital.valuables)} of valuables identified by ESA codes P52 and P53. Table
+          8(c) F10 removes {display(Math.abs(capital.publishedRemoval))} for budget inventories and
+          valuables,{" "}
+          {display(Math.abs(capital.publishedRemoval) - (capital.inventories + capital.valuables))}{" "}
+          more than the {display(capital.inventories + capital.valuables)} mapped here.
+        </p>
+      </details>
+
+      <details className="my-4 rounded-lg border border-slate-300 p-4">
         <summary className="cursor-pointer font-semibold">
-          Capital formation · estimated coverage
+          Estimated capital formation coverage
         </summary>
         <p className="my-3">
-          This estimate always uses the ONS figures published on {publishedOn(editions.ons)}. It
+          This estimate uses the later ONS figures published on {publishedOn(editions.ons)}. It
           assumes all missing capital spending on defence operations and intelligence qualifies as
           capital formation, then replaces the mapped budget inventories and valuables with ONS
-          ANMY. The published budgets do not confirm the supplement assumption. The estimate leaves
-          the table and Explorer unchanged.
+          ANMY. The budgets do not confirm this assumption, and the estimate does not change the
+          table or Explorer.
         </p>
         <dl className="divide-y divide-slate-200 tabular-nums">
           {capitalSteps.map((step) => (
@@ -232,7 +244,8 @@ export function Bridge() {
           does not imply precision in the underlying estimates.
         </p>
       </details>
-      <a className="text-sm text-teal-700 underline" href={sheetLink("november", "Table_8_(b)")}>
+
+      <a className="text-teal-700 underline" href={sheetLink("november", "Table_8_(b)")}>
         Treasury budget tables · {publishedOn(editions.november)}
       </a>
     </div>
