@@ -64,6 +64,7 @@ def extract(source: Path, target: Path, *, edition: Source | None = None) -> Non
                     value = rows[index][j]
                     if not isinstance(value, int):
                         raise TypeError(f"Unexpected amount in {sheet} {col}")
+                    # Excel row 6 is the transaction code on REC1/REC2 and the dataset identifier elsewhere.
                     records.append(
                         [
                             flow,

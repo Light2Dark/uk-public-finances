@@ -1,9 +1,13 @@
 import re
 from contextlib import closing
+from decimal import Decimal
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 import duckdb
 import pytest
 from openpyxl import load_workbook
+from openpyxl.utils import column_index_from_string
 
 from public_finances import paths
 
@@ -137,3 +141,144 @@ def test_financing_components(results: duckdb.DuckDBPyConnection) -> None:
     """).fetchall()
         == []
     )
+
+
+def test_oscar_source_rows_match_workbook(
+    results: duckdb.DuckDBPyConnection,
+) -> None:
+    rows = results.sql(
+        "select source_row, year_no, amount from oscar order by source_row"
+    ).fetchall()
+    assert len(rows) == 30080
+    with closing(
+        load_workbook(paths.RAW / "oscar.xlsx", read_only=True, data_only=True)
+    ) as book:
+        workbook_rows = iter(book.worksheets[0].values)
+        headers = next(workbook_rows)
+        assert headers[89] == "AMOUNT"
+        count = 0
+        for index, raw in enumerate(workbook_rows, 2):
+            source_row, year_no, amount = rows[count]
+            assert source_row == index
+            assert year_no == str(raw[0]) == "202526"
+            assert amount == raw[89]
+            count += 1
+        assert count == len(rows)
+
+
+def test_cra_source_rows_match_workbook(
+    results: duckdb.DuckDBPyConnection,
+) -> None:
+    columns = (
+        "source_row, department, organisation, segment_code, programme, "
+        "cofog_function, hmt_function, cofog_subfunction, subfunction, "
+        "identification, spending_type, sector, allocated_by, region, country, amount_gbp"
+    )
+    actual = {
+        row[0]: row[1:]
+        for row in results.sql(f"select {columns} from regional_spending").fetchall()
+    }
+
+    def text(value):
+        return None if value is None or value == "" else str(value)
+
+    expected = {}
+    with closing(
+        load_workbook(paths.RAW / "cra.xlsx", read_only=True, data_only=True)
+    ) as book:
+        workbook_rows = iter(book["CRA 2026 database"].values)
+        headers = next(workbook_rows)
+        assert headers[18] == "2025-26"
+        for index, raw in enumerate(workbook_rows, 2):
+            amount = raw[18]
+            assert isinstance(amount, int)
+            expected[index] = (
+                text(raw[0]),
+                text(raw[1]),
+                text(raw[2]),
+                text(raw[3]),
+                text(raw[4]),
+                text(raw[5]),
+                text(raw[6]),
+                text(raw[7]),
+                text(raw[8]),
+                text(raw[9]),
+                text(raw[10]),
+                text(raw[11]),
+                text(raw[12]).replace("and The Humber", "and the Humber"),
+                text(raw[13]),
+                amount * 1000,
+            )
+    assert actual == expected
+    assert len(actual) == 20864
+
+
+def test_dwp_source_cells_match_workbook(
+    results: duckdb.DuckDBPyConnection,
+) -> None:
+    expected = {}
+    with closing(
+        load_workbook(paths.RAW / "dwp.xlsx", read_only=True, data_only=True)
+    ) as book:
+        rows = list(book["Table 1a"].iter_rows(max_row=80, values_only=True))
+    for index, row in enumerate(rows[4:], 5):
+        label = str(row[1]).strip()
+        if label.lower().startswith("of which"):
+            continue
+        amount = None if row[80] is None else round(Decimal(str(row[80])) * 1_000_000)
+        expected[f"Table 1a!CC{index}"] = (label, amount, index == 80)
+    actual = {
+        source_cell: (benefit, amount, is_total)
+        for source_cell, benefit, amount, is_total in results.sql(
+            "select source_cell, benefit, amount_gbp, is_total from benefits"
+        ).fetchall()
+    }
+    assert actual == expected
+    assert len(actual) == 63
+
+
+def test_hmrc_source_cells_match_ods(results: duckdb.DuckDBPyConnection) -> None:
+    with ZipFile(paths.RAW / "hmrc.ods") as archive:
+        root = ElementTree.fromstring(archive.read("content.xml"))
+    ns = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"
+    sheet = next(
+        table
+        for table in root.iter(ns + "table")
+        if table.get(ns + "name") == "Receipts_Annually"
+    )
+    rows = sheet.findall(".//{*}table-row")
+    labels = ["".join(cell.itertext()).strip() for cell in rows[5]]
+    values = ["".join(cell.itertext()).strip() for cell in rows[25]]
+    assert values[0] == "2025 to 2026"
+    assert len(labels) == len(values) == 48
+    actual = results.sql("select tax, source_cell, amount_gbp from tax_cash").fetchall()
+    assert len(actual) == 45
+    for tax, source_cell, amount in actual:
+        sheet_name, cell = source_cell.split("!")
+        assert sheet_name == "Receipts_Annually"
+        match = re.fullmatch(r"([A-Z]+)(\d+)", cell)
+        assert match
+        column, row = match.groups()
+        assert int(row) == 26
+        index = column_index_from_string(column) - 1
+        raw = values[index]
+        expected = None if raw == "[X]" else int(raw.replace(",", "")) * 1_000_000
+        assert tax == labels[index]
+        assert amount == expected
+
+
+def test_function_source_cells_match_workbook(
+    results: duckdb.DuckDBPyConnection,
+) -> None:
+    actual = results.sql(
+        "select source_cell, label, amount_gbp from spending_by_function"
+    ).fetchall()
+    assert len(actual) == 115
+    with closing(load_workbook(paths.RAW / "functions.xlsx", data_only=True)) as book:
+        sheet = book["5_2"]
+        for source_cell, label, amount in actual:
+            row = int(source_cell.removeprefix("5_2!G"))
+            raw = sheet[f"G{row}"].value
+            expected = None if raw == "-" else int(str(raw)) * 1_000_000
+            assert label == str(sheet[f"B{row}"].value).strip()
+            assert amount == expected

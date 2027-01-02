@@ -10,8 +10,8 @@
 | How closely do departments match Treasury totals? | [Reconciliation](#inspect-results), [bridge](#comparing-releases) and [supplemented](#supplemented-november-comparison) | Match the budget category. Use the bridge to separate July-to-November revisions from differences that remain in November. |
 | Where did spending go? | `programme_summary` → `programmes` → `regional_spending` | Filter by function and subfunction, then use segment_code for the underlying country and regional estimates. Include non-identifiable rows for UK totals. |
 | What did departments buy? | `programme_costs` | Departmental budget records (OSCAR) by segment, economic category and account. Include offsets. These codes have no assumed one-to-one link to CRA programmes. |
-| Which benefits were paid? | `benefits` | [DWP Table 1a](https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026), nominal outturn. Exclude is_total. A zero for Child Benefit reflects DWP coverage. Blank outturn rows remain present with null amounts. |
-| What did HMRC collect? | `tax_cash` | [HMRC annual receipts](https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk). Sum level=tax only. Detail overlaps parents. Blank amounts retain the source's [X] marker as null. |
+| Which benefits were paid? | `benefits` | [DWP Table 1a](https://www.gov.uk/government/publications/benefit-expenditure-and-caseload-tables-2026), nominal outturn. Exclude is_total. A zero for Child Benefit reflects DWP coverage. Rows starting "of which" are omitted; blank outturn rows remain present with null amounts. |
+| What did HMRC collect? | `tax_cash` | [HMRC annual receipts](https://www.gov.uk/government/statistics/hmrc-tax-and-nics-receipts-for-the-uk). Sum level=tax only. Detail overlaps parents. The source's "Total Paid Over" column is not a tax receipt and is not exported. Blank amounts retain the source's [X] marker as null. |
 | How was the deficit financed? | `financing` | ONS REC1 and REC2 reconcile borrowing to cash requirement. PSA8A_1 shows outstanding gross debt by instrument at year end. Exclude is_total and keep each category separate. |
 
 The [Country and Regional Analysis (CRA) database](https://www.gov.uk/government/statistics/country-and-regional-analysis-2026) includes current and capital segments. Its national totals are in `cra_controls`. DWP, HMRC and OSCAR are separate cross-checks. Adding DWP benefits or OSCAR departmental costs to CRA would double count spending; HMRC cash receipts are a separate cash-basis revenue measure and must not be added to spending totals.
@@ -34,12 +34,13 @@ WHERE department <> 'Total for all departments'
 ORDER BY abs(difference_gbp) DESC NULLS LAST;
 ```
 
-- `oscar` preserves 91 source fields and the Excel row number. AMOUNT is in thousands of pounds.
+- `oscar` preserves 91 source fields and the Excel row number. AMOUNT is in thousands of pounds. Source columns that are blank in this edition remain present as null.
 - `regional_spending` normalizes Treasury’s two Yorkshire-region spellings to `ENGLAND_Yorkshire and the Humber`.
-- `spending_by_function` uses canonical function keys without PESA footnote markers; `label` preserves the published row label.
+- `spending_by_function` uses canonical function keys without PESA footnote markers; `label` preserves the published row label. The non-data "derived as:" row is omitted.
 - `classified` assigns each source row one treatment. Join on source_row to inspect the original record.
 - `pesa` records Annex E cells and the corresponding Chapter 1 national control. The national control repeats across departments and must never be summed.
 - `reconciliation` compares calculated minus official amounts in pounds. National totals and department details overlap. Exclude totals when aggregating departments.
+- In ONS-derived reports with a `series` column (`central_accounts`, `local_accounts`, `financing`), `series` is the dataset identifier code except on `REC1` and `REC2`, where the source row holds the transaction code (for example `-B.9g`, `F.4`).
 
 ## Accounting choices
 
@@ -60,7 +61,7 @@ The committed UK [ONS Appendix A](https://www.ons.gov.uk/economy/governmentpubli
 
 ## Comparing releases
 
-`bridge.csv` joins the July baseline to [November Public Spending Statistics](https://www.gov.uk/government/statistics/public-spending-statistics-release-november-2026), budget tables 2–5. Both November releases cover 2025–26 but may have different data cutoffs. The source cells are recorded in the report and the individual observations in `november.parquet`.
+`bridge.csv` joins the July baseline to [November Public Spending Statistics](https://www.gov.uk/government/statistics/public-spending-statistics-release-november-2026), budget tables 2–5. Both November releases cover 2025–26 but may have different data cutoffs. The source cells are recorded in the report and the individual observations in `november.parquet`. The extract reads each table through its total row; post-total block grant memorandum rows and footnotes stay in the source workbook.
 
 For comparable rows, the July difference equals the published revision (November minus July) plus the remaining residual (OSCAR minus November). Allow £500,000 per independently rounded control, including both MHCLG resource rows. Exclude national totals when counting departments.
 

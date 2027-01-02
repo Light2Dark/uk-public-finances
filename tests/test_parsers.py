@@ -78,6 +78,27 @@ def test_wrong_oscar_header_with_correct_width(tmp_path: Path) -> None:
         import_oscar(db, tmp_path)
 
 
+def test_wrong_oscar_period(tmp_path: Path) -> None:
+    book = Workbook()
+    sheet = book.worksheets[0]
+    sheet.append(
+        [
+            "YEAR_NO",
+            "YEAR_SHORT_NAME",
+            *(f"COL{i}" for i in range(2, 89)),
+            "AMOUNT",
+            "DATA_EFFECTIVE_DATETIME",
+        ]
+    )
+    sheet.append(["202426", "202426", *(["x"] * 87), 123, ""])
+    book.save(tmp_path / "oscar.xlsx")
+    with (
+        duckdb.connect() as db,
+        pytest.raises(ValueError, match="Unexpected OSCAR period"),
+    ):
+        import_oscar(db, tmp_path)
+
+
 def test_wrong_cra_period(tmp_path: Path) -> None:
     book = Workbook()
     sheet = book.create_sheet("CRA 2026 database")

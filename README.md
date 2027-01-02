@@ -2,7 +2,7 @@
 
 Explore how much the UK government received, borrowed and spent from **April 2025 to March 2026**.
 
-[Datasets](docs/datasets.md) · [Methodology](docs/methodology.md) · [Research notes](docs/research.md) · [Contributing](CONTRIBUTING.md)
+[Datasets](docs/datasets.md) · [Methodology](docs/methodology.md) · [Research notes](docs/research.md) · [Verification](docs/verification.md) · [Contributing](CONTRIBUTING.md)
 
 ![The explorer shows how public spending on social protection breaks down into pensions, disability support and other services.](web/src/assets/explorer-light.png)
 
