@@ -103,6 +103,8 @@ Use all OSCAR rows with TES_CODE in ('TES CURRENT', 'TES CAPITAL'), including no
 - DWP Universal Credit gives £80.015731bn on TES rows X032A171 and X032A189 versus £79.335550bn in CRA S032A086 and £80.408301bn in DWP Table 1a. Report the source with the figure.
 - Adding CRA EU transactions (−£0.166171bn), including the visa receipt and excluding the two purchases would reduce absolute function differences to £8.855bn but worsen the net to −£5.881bn. Replacing ELA101 with CRA as well gives £2.987bn absolute and −£0.738bn net. This reuses the target data and cannot validate the reconstruction independently. None of these scenarios changes the baseline.
 
+The CRA State Pension segment `S032A044` totals £146,005.027m, £149.415m below DWP Table 1a's State Pension outturn of £146,154.442m and £61.186m above the OSCAR TES rows (`X032A090`, `X032A210`, `X032A211`, £145,943.841m). CRA starts from the OSCAR data used in July PESA and adds departmental revisions on an accruals basis; DWP Table 1a uses a Resource Accounting and Budgeting basis and treats non-contributory State Pension and Christmas Bonus separately. CRA minus DWP differences vary in sign and size across 2021–22 to 2025–26 (−£541m, −£744m, +£53m, +£1,087m and −£149m), so report each source's figure rather than forcing a reconciliation.
+
 ## Explorer accuracy checks
 
 The browser export uses the registered November TES workbook for Table 10. Its thirteen signed spending components total £1,230.168bn, £1m below the published services figure. The CRA programme shortfall is £117,000. Keep each difference visible before adding the corresponding accounting adjustments. The £2.601bn release difference then applies once to either Treasury presentation. Sector contributions already use ONS totals.
