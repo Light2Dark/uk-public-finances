@@ -5,6 +5,7 @@ import explorerDark from "./assets/explorer-dark.png";
 import explorerLight from "./assets/explorer-light.png";
 import { CalculationVideo } from "./CalculationVideo";
 import { diagram } from "./diagram";
+import { Dropdown } from "./Dropdown";
 import { craSheet, recordLink } from "./evidence";
 import { money, poundsBillions, poundsMillions } from "./format";
 import { sheetLink } from "./library";
@@ -206,7 +207,7 @@ const steps: Step[] = [
     body: (
       <>
         We download and archive the exact edition of each source workbook, recording its SHA-256
-        checksum so later changes can be detected.
+        checksum so the same figures can always be reproduced.
       </>
     ),
   },
@@ -343,7 +344,6 @@ const guideSections = [
   ["data", "Data sources"],
   ["calculation", "Data calculation"],
   ["scopes", "Scopes and groupings"],
-  ["consolidation", "Double counting"],
   ["revisions", "Spending revisions"],
   ["uncertainty", "Uncertainty"],
   ["checks", "Check the work"],
@@ -364,37 +364,31 @@ export default function About() {
   }
   return (
     <article className="about mx-auto mt-0 mb-8 max-w-3xl leading-7 lg:my-16">
-      <label className="-mx-4 flex min-h-11 items-center gap-3 px-4 text-sm lg:hidden">
+      <div className="-mx-4 flex min-h-11 items-center gap-3 px-4 text-sm lg:hidden">
         <span className="shrink-0 text-slate-500">Jump to</span>
-        <select
-          className="h-11 min-w-0 flex-1 bg-transparent text-base font-medium text-teal-800 outline-none"
+        <Dropdown
+          ariaLabel="Jump to"
           value={jump}
-          onChange={(event) => {
-            setJump(event.target.value);
-            document.getElementById(event.target.value)?.focus();
-            document.getElementById(event.target.value)?.scrollIntoView();
+          onValueChange={(value) => {
+            setJump(value);
+            document.getElementById(value)?.focus();
+            document.getElementById(value)?.scrollIntoView();
           }}
-        >
-          <option value="" disabled>
-            Choose a section
-          </option>
-          {guideSections.map(([id, title]) => (
-            <option key={id} value={id}>
-              {title}
-            </option>
-          ))}
-        </select>
-      </label>
+          placeholder="Choose a section"
+          options={guideSections.map(([value, label]) => ({ value, label }))}
+          className="min-w-0 flex-1"
+        />
+      </div>
       <section id="intro" tabIndex={-1}>
         <h2>What is this?</h2>
         <p>
           This site brings together official statistics to show how the UK’s public finances fit
-          together. It is a non-partisan site and does not make policy recommendations.
+          together. The goal is to break receipts, borrowing and spending down to the most detailed
+          line item the data supports, up to a sensible point. Figures are drawn from official
+          publications and mapped onto one framework.
         </p>
         <p>
-          The aim is to break receipts, borrowing and spending down to the most detailed line item
-          the data sensibly supports. Figures are drawn from official publications and mapped onto
-          one framework. The site is inspired by Hannah Ritchie’s{" "}
+          The site is inspired by Hannah Ritchie’s{" "}
           <a
             href="https://ukbynumbers.org/public-spending/"
             target="_blank"
@@ -406,7 +400,7 @@ export default function About() {
           <a href="https://cartobudget.fgfm.dev/" target="_blank" rel="noopener noreferrer">
             cartobudget
           </a>
-          .
+          . It is an independent project and non-partisan site.
         </p>
         <p>
           I’m{" "}
@@ -426,19 +420,30 @@ export default function About() {
           >
             GitHub
           </a>
-          . Please <a href="mailto:Sham9871@gmail.com">contact me</a> if there are issues.
+          . <a href="mailto:Sham9871@gmail.com">Contact me</a> if there are issues.
         </p>
       </section>
       <section id="data" tabIndex={-1}>
         <h2>Where does the data come from?</h2>
-        <p>
-          The <a href={sheetLink("ons")}>Office for National Statistics</a> provides headline
-          receipts, spending and borrowing. <a href="#/sources/cra">HM Treasury</a> provides
-          spending by function, department, geography and economic category, and departments report
-          programme-level records through <a href="#/sources/oscar">OSCAR</a>, Treasury’s system for
-          collecting departmental budgets and spending. <a href="#/sources/hmrc">HMRC</a> and{" "}
-          <a href="#/sources/dwp">DWP</a> tables are used to cross-check specific totals.
-        </p>
+        <ul className="my-3 list-disc space-y-1 pl-5">
+          <li>
+            <a href={sheetLink("ons")}>Office for National Statistics (ONS)</a> provides headline
+            receipts, spending and borrowing.
+          </li>
+          <li>
+            <a href="#/sources/cra">HM Treasury (HMT)</a> provides spending by function, department,
+            geography and economic category.
+          </li>
+          <li>
+            <a href="#/sources/oscar">Online System for Central Accounting and Reporting (OSCAR)</a>{" "}
+            provides programme-level records reported by departments.
+          </li>
+          <li>
+            <a href="#/sources/hmrc">HM Revenue and Customs (HMRC)</a> and{" "}
+            <a href="#/sources/dwp">Department for Work and Pensions (DWP)</a> tables are used to
+            cross-check specific totals.
+          </li>
+        </ul>
         <p>
           <a href="#/sources">Browse all sources</a> to inspect each dataset, download the editions
           used or open the original publications.
@@ -487,8 +492,46 @@ export default function About() {
         <h2>Why are there different scopes and different groupings</h2>
         <p>
           The Explorer can show spending for the public sector, central government or local
-          government. Each scope covers a different set of organisations and treats transfers
-          between them differently, so the same activity can appear in more than one scope.
+          government. The scopes overlap, so the same activity can appear in more than one.
+        </p>
+        <ul className="my-3 list-disc space-y-1 pl-5">
+          <li>
+            <strong>Central government</strong> — national departments and agencies.
+          </li>
+          <li>
+            <strong>Local government</strong> — councils.
+          </li>
+          <li>
+            <strong>Public sector</strong> — central and local government plus public corporations,
+            public sector pension schemes and the Bank of England, with transfers between public
+            bodies cancelled out.
+          </li>
+        </ul>
+        <p>
+          Our figures follow the{" "}
+          <a
+            href="https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/methodologies/publicsectorfinancesandgovernmentdeficitanddebtunderthemaastrichttreatyqmi"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ONS headline definition
+          </a>
+          , which excludes public sector banks because their balance sheets would distort debt and
+          borrowing. The last one, NatWest, was{" "}
+          <a
+            href="https://www.ons.gov.uk/news/statementsandletters/classificationreviewofthenatwestgroupplcanditssubsidiaries"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            reclassified to the private sector
+          </a>{" "}
+          with effect from 1 June 2024 (announced in August 2024).
+        </p>
+        <p>
+          Central government spending includes grants paid to councils. The ONS subtracts those
+          grants from local government spending, so money paid out once and then spent by councils
+          is not counted twice. In the local account, the grant appears as negative spending rather
+          than as a matching receipt.
         </p>
         <figure className="my-6">
           <img
@@ -519,150 +562,6 @@ export default function About() {
           only when the underlying records support it.
         </p>
       </section>
-      <section id="consolidation" tabIndex={-1}>
-        <h2>Why adding accounts can double-count the same £100</h2>
-        <p>
-          Suppose central government gives a council £100, and the council pays that £100 to a local
-          contractor.
-        </p>
-        <div className="my-6 rounded-xl bg-slate-50 p-5 sm:p-7">
-          <div className="overflow-x-auto">
-            <table className="comparison w-full text-sm tabular-nums">
-              <caption className="sr-only">
-                How the separate and combined accounts record the grant and the payment
-              </caption>
-              <thead>
-                <tr className="text-xs text-slate-500">
-                  <th className="pr-3 pb-2 text-left font-medium" scope="col">
-                    Transaction
-                  </th>
-                  <th className="px-3 pb-2 text-right font-medium" scope="col">
-                    Central government
-                  </th>
-                  <th className="px-3 pb-2 text-right font-medium" scope="col">
-                    Council
-                  </th>
-                  <th className="px-3 pb-2 text-right font-medium" scope="col">
-                    Added together
-                  </th>
-                  <th className="pb-2 pl-3 text-right font-medium" scope="col">
-                    Public sector
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t border-slate-200">
-                  <th className="py-2 pr-3 text-left font-normal" scope="row">
-                    Grant to council
-                  </th>
-                  <td
-                    data-label="Central government"
-                    className="px-3 py-2 text-right whitespace-nowrap"
-                  >
-                    £100
-                  </td>
-                  <td
-                    data-label="Council"
-                    className="px-3 py-2 text-right whitespace-nowrap text-slate-400"
-                  >
-                    —
-                  </td>
-                  <td
-                    data-label="Added together"
-                    className="px-3 py-2 text-right whitespace-nowrap"
-                  >
-                    £100
-                  </td>
-                  <td
-                    data-label="Public sector"
-                    className="py-2 pl-3 text-right whitespace-nowrap text-slate-500"
-                  >
-                    cancelled
-                  </td>
-                </tr>
-                <tr className="border-t border-slate-200">
-                  <th className="py-2 pr-3 text-left font-normal" scope="row">
-                    Payment to contractor
-                  </th>
-                  <td
-                    data-label="Central government"
-                    className="px-3 py-2 text-right whitespace-nowrap text-slate-400"
-                  >
-                    —
-                  </td>
-                  <td data-label="Council" className="px-3 py-2 text-right whitespace-nowrap">
-                    £100
-                  </td>
-                  <td
-                    data-label="Added together"
-                    className="px-3 py-2 text-right whitespace-nowrap"
-                  >
-                    £100
-                  </td>
-                  <td data-label="Public sector" className="py-2 pl-3 text-right whitespace-nowrap">
-                    £100
-                  </td>
-                </tr>
-                <tr className="border-t-2 border-slate-300 font-semibold">
-                  <th className="py-2 pr-3 text-left" scope="row">
-                    Total spending
-                  </th>
-                  <td data-label="Central government" className="px-3 py-2 text-right">
-                    £100
-                  </td>
-                  <td data-label="Council" className="px-3 py-2 text-right">
-                    £100
-                  </td>
-                  <td data-label="Added together" className="px-3 py-2 text-right">
-                    £200
-                  </td>
-                  <td data-label="Public sector" className="py-2 pl-3 text-right">
-                    £100
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <p>
-          Central government’s accounts record the grant as spending. The council’s accounts record
-          the same £100 as spending on the contractor. Each account is correct for its own
-          organisation, but adding them counts the £100 twice: £200.
-        </p>
-        <p>
-          Combining the accounts removes money passed between public bodies, because it stays inside
-          the public sector. The grant is cancelled and only the payment that leaves the public
-          sector remains. Accountants call this <strong>consolidation</strong>.
-        </p>
-        <p>
-          This is why the Explorer offers three scopes. Central government covers national
-          departments and agencies, local government covers councils, and the public sector covers
-          both plus public corporations and other public bodies, with transfers between them
-          cancelled out. Our figures follow the{" "}
-          <a
-            href="https://www.ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/methodologies/publicsectorfinancesandgovernmentdeficitanddebtunderthemaastrichttreatyqmi"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            ONS headline definition
-          </a>
-          , which excludes public sector banks because their balance sheets would distort debt and
-          borrowing. The last one, NatWest, was{" "}
-          <a
-            href="https://www.ons.gov.uk/news/statementsandletters/classificationreviewofthenatwestgroupplcanditssubsidiaries"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            reclassified to the private sector
-          </a>{" "}
-          with effect from 1 June 2024 (announced in August 2024).
-        </p>
-        <p>
-          The Explorer uses the ONS net presentation for local government, so the central grant
-          appears there as negative local spending rather than as a matching receipt. The same grant
-          still cancels when central and local accounts are combined.
-        </p>
-      </section>
       <section id="revisions" tabIndex={-1}>
         <h2>Why did total managed expenditure change by {money(-change.value)}?</h2>
         <p>
@@ -670,7 +569,10 @@ export default function About() {
           ending March 2026. The ONS updated its estimate after Treasury published its regional
           analysis.
         </p>
-        <ol className="my-6 divide-y divide-slate-200 border-y border-slate-200 text-sm tabular-nums">
+        <div className="mt-4 flex items-baseline justify-end pb-1 text-[11px] font-semibold tracking-widest text-slate-500 uppercase">
+          Total managed expenditure
+        </div>
+        <ol className="mb-4 divide-y divide-slate-200 border-y border-slate-200 text-sm tabular-nums">
           {(
             [
               [
@@ -711,15 +613,10 @@ export default function About() {
           <a href="#/spending?node=revision&open=revision">
             <strong>Reconciliation → Release difference</strong>
           </a>
-          . This tells us how the estimate moved as more information arrived, not that a service was
-          cut.
+          . This tells us how the estimate moved as more information arrived.
         </p>
         <details>
           <summary>See how the revision splits by sector</summary>
-          <p className="mt-3 text-sm text-slate-600">
-            They show which parts of the public sector account for the revised estimate, not which
-            individual programmes changed.
-          </p>
           <div className="mt-3 text-sm tabular-nums">
             {change.children.map((item) => (
               <div key={item.id} className="flex justify-between gap-3 py-1">

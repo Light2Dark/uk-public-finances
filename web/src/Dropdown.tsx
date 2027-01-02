@@ -17,6 +17,7 @@ export function Dropdown({
   note,
   align = "start",
   contentClassName,
+  className,
   matchLongest = false,
 }: {
   id?: string | undefined;
@@ -28,11 +29,16 @@ export function Dropdown({
   note?: string | undefined;
   align?: "start" | "end" | undefined;
   contentClassName?: string | undefined;
+  className?: string | undefined;
   matchLongest?: boolean | undefined;
 }) {
   return (
     <Select.Root value={value} onValueChange={onValueChange}>
-      <Select.Trigger id={id} aria-label={ariaLabel} className="select-trigger">
+      <Select.Trigger
+        id={id}
+        aria-label={ariaLabel}
+        className={`select-trigger${className ? ` ${className}` : ""}`}
+      >
         {matchLongest ? (
           <span className="grid text-left">
             {options.map((option) => (

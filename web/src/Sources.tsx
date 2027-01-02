@@ -343,7 +343,7 @@ function TableView({
               </colgroup>
               <thead>
                 <tr>
-                  <th className="row-pin left-0 z-20! overflow-hidden whitespace-nowrap">Row</th>
+                  <th className="sticky left-0 z-20! overflow-hidden whitespace-nowrap">Row</th>
                   {columns.map((name, i) => (
                     <th key={name} className="overflow-hidden whitespace-nowrap">
                       {name}
@@ -366,7 +366,7 @@ function TableView({
                 )}
                 {visible.map(({ row, n }) => (
                   <tr key={n} style={{ height: rowHeight }}>
-                    <th className="row-pin sticky left-0 z-10 overflow-hidden whitespace-nowrap">
+                    <th className="sticky left-0 z-10 overflow-hidden whitespace-nowrap">
                       <a
                         className="block text-teal-800"
                         aria-label={"Open row " + n}

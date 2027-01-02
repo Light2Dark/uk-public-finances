@@ -188,13 +188,6 @@
       .title-scene.show {
         display: flex;
       }
-      .title-kicker {
-        color: var(--teal);
-        font-size: 25px;
-        font-weight: 650;
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-      }
       .title-h1 {
         margin: 22px 0 0;
         max-width: 1480px;
@@ -971,7 +964,6 @@
 
       <main id="scenes">
         <section class="scene title-scene" data-scene="title">
-          <div class="title-kicker">Data calculation</div>
           <h1 class="title-h1">
             How we <span class="accent">calculate the figures</span>
           </h1>
@@ -1427,7 +1419,6 @@
       ].map((scene) => ({ ...scene, node: el(`[data-scene="${scene.id}"]`) }));
 
       const titleScene = {
-        kicker: el(".title-kicker"),
         h1: el(".title-h1"),
         rule: el(".title-rule"),
         sub: el(".title-sub"),
@@ -1454,7 +1445,6 @@
 
       const updates = {
         title(u) {
-          reveal(titleScene.kicker, clamp((u - 0.05) / 0.45), { dy: 12 });
           reveal(titleScene.h1, clamp((u - 0.18) / 0.6), { dy: 28 });
           const rule = outCubic(clamp((u - 0.32) / 0.6));
           titleScene.rule.style.opacity = String(clamp(rule * 1.5));

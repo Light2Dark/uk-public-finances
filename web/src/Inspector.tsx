@@ -311,10 +311,10 @@ export function Inspector({
               {ranked.map((n) => (
                 <button
                   key={n.id}
-                  className="relative mb-1 w-full justify-between pb-3 text-left"
+                  className="relative mb-1 w-full items-start! justify-between gap-2 pb-3 text-left"
                   onClick={() => select(n)}
                 >
-                  <span>{n.name}</span>
+                  <span className="text-[13px] leading-snug">{n.name}</span>
                   <b className="shrink-0">{money(n.value)}</b>
                   <span
                     aria-hidden

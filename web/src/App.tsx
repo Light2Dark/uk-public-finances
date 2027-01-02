@@ -205,7 +205,7 @@ export function App() {
 const descriptions: Record<Scope | Classification, string> = {
   "Public sector": "Consolidated UK spending excluding public sector banks.",
   "Central government": "Departments and agencies, including grants to councils.",
-  "Local government": "Council spending net of central government grants.",
+  "Local government": "Local government spending minus grants from central government.",
   Function: "Services such as health, education and defence.",
   "Economic category": "Types of spending such as pay, purchases and grants.",
   Geography:
