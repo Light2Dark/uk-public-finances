@@ -94,7 +94,7 @@ export function App() {
 
   const model = useMemo(() => diagram(scope, by), [scope, by]);
   return (
-    <main className="mx-auto px-4 md:px-6 xl:px-20">
+    <main className="mx-auto max-w-[1440px] px-4 md:px-6 xl:px-20">
       <header className="masthead flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-slate-200 py-5">
         <a href="#/" className="flex items-center gap-2.5 hover:text-teal-800">
           <LogoMark className="h-7 w-7" />
@@ -291,7 +291,7 @@ function Explorer({
               note="Sector uses ONS figures. Other views reconcile Treasury spending to the £2.601bn lower ONS total."
             />
           )}
-          <AccountSearch routes={routes} key={version} select={actions.select} />
+          {active && <AccountSearch routes={routes} key={version} select={actions.select} />}
         </div>
       </div>
       <div>
@@ -345,7 +345,7 @@ function Explorer({
                   focus={background.focus}
                   route={background.route}
                   open={background.open}
-                  choose={(n) => actions.select(n, { toggle: true })}
+                  choose={(n) => actions.select(n, compact ? { peek: true } : { toggle: true })}
                   reset={actions.reset}
                 />
               )}

@@ -54,6 +54,7 @@ export type SelectionOptions = {
   toggle?: boolean | undefined;
   focusBranch?: boolean | undefined;
   axis?: string | undefined;
+  peek?: boolean | undefined;
 };
 
 export function selectionParams(

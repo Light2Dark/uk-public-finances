@@ -67,8 +67,8 @@ function Catalogue() {
                   </a>
                   <p className="my-1 text-sm text-slate-600">
                     {s.description}{" "}
-                    <span className="text-xs text-slate-500">
-                      · Published {publishedOn(s)}
+                    <span className="block text-xs text-slate-500 sm:inline">
+                      <span className="hidden sm:inline">· </span>Published {publishedOn(s)}
                       {s.extract ? " · Selected records" : ""}
                     </span>
                   </p>
@@ -244,10 +244,16 @@ function TableView({
                 {key} · {params.get(key)}
               </span>
             ))}
-            <a className={link} href={sheetLink(source.id, sheet)}>
+            <a className={link + " max-lg:hidden"} href={sheetLink(source.id, sheet)}>
               Clear filters
             </a>
           </div>
+          <a
+            className={link + " inline-flex min-h-11 items-center px-3 lg:hidden"}
+            href={sheetLink(source.id, sheet)}
+          >
+            Clear filters
+          </a>
         </details>
       )}
       {rows.length === 0 && (
