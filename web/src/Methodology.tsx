@@ -399,8 +399,7 @@ export default function Methodology() {
           >
             GitHub
           </a>
-          . Please contact me at <a href="mailto:Sham9871@gmail.com">Sham9871@gmail.com</a> if there
-          are issues.
+          . Please <a href="mailto:Sham9871@gmail.com">contact me</a> if there are issues.
         </p>
       </section>
       <section id="data" tabIndex={-1}>
