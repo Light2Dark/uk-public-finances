@@ -1,0 +1,32 @@
+[capital]
+title = "Public sector finances time series"
+release = "2026-12"
+publication_date = "2026-12-22"
+mapping = "ons_capital_2025_26.csv"
+url = "https://www.ons.gov.uk/file?uri=/economy/governmentpublicsectorandtaxes/publicsectorfinance/datasets/publicsectorfinances/current/pusf.csv"
+sha256 = "4a2a2f00ca11a9ecf65ba045fe39cabcbf0fd7954ebc7294613c3c6b804e3cdc"
+size = 3627805
+retrieved = "2027-01-02"
+reference = "PUSF quarterly series ANPI, ANMY and MS5Z in £m; release date 22-12-2026"
+
+[mod]
+title = "Ministry of Defence annual report and accounts 2025 to 2026"
+release = "2026-07"
+publication_date = "2026-07-15"
+mapping = "mod_operations_2025_26.csv"
+url = "https://assets.publishing.service.gov.uk/media/6a5740ec2f6185941a9a650a/Ministry_of_Defence_annual_report_and_accounts_2025_to_2026.pdf"
+sha256 = "4d1a1f186c6915563b3be8bd7409f4871e2e8b44ecdcd4efee32ae0233dd8eb6"
+size = 7677411
+retrieved = "2027-01-02"
+reference = "Statement of Parliamentary Supply 1.1 and 1.2"
+
+[reserve]
+title = "Fiscal Framework Outturn Report 2026"
+release = "2026-09"
+publication_date = "2026-09-29"
+mapping = "scotland_reserve.csv"
+url = "https://www.gov.scot/binaries/content/documents/govscot/publications/corporate-report/2026/09/fiscal-framework-outturn-report-2026/documents/fiscal-framework-outturn-report/fiscal-framework-outturn-report/govscot%3Adocument/fiscal-framework-outturn-report.pdf"
+sha256 = "4a546d5d933ff8c3af42af80282e38e8bbe85fc11579f4978b23d69972bce489"
+size = 716903
+retrieved = "2027-01-02"
+reference = "Table 19, page 10 (PDF page 30)"

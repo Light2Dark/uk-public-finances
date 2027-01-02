@@ -20,16 +20,35 @@ ATTEMPTS = 3
 
 @dataclass(frozen=True)
 class ManualSource:
+    title: str
     release: str
     publication_date: str
     mapping: str
+    url: str
+    sha256: str
+    size: int
+    retrieved: str
+    reference: str
+
+    def __post_init__(self) -> None:
+        date.fromisoformat(self.publication_date)
+        date.fromisoformat(self.retrieved)
+        if not self.url.startswith("https://") or not re.fullmatch(
+            r"[0-9a-f]{64}", self.sha256
+        ):
+            raise ValueError(f"Invalid manual source: {self.url}")
+        if self.size <= 0 or Path(self.mapping).name != self.mapping:
+            raise ValueError(f"Invalid manual source metadata: {self.mapping}")
 
 
-MANUAL_SOURCES = {
-    "capital": ManualSource("2026-12", "2026-12-22", "ons_capital_2025_26.csv"),
-    "mod": ManualSource("2026-07", "2026-07-15", "mod_operations_2025_26.csv"),
-    "reserve": ManualSource("2026-09", "2026-09-29", "scotland_reserve.csv"),
-}
+def manual_registry() -> dict[str, ManualSource]:
+    return {
+        key: ManualSource(**values)
+        for key, values in tomllib.loads(paths.MANUAL_REGISTRY.read_text()).items()
+    }
+
+
+MANUAL_SOURCES = manual_registry()
 
 
 @dataclass(frozen=True)
