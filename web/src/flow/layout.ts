@@ -42,9 +42,15 @@ export function layout(
   model: { left: readonly Item[]; right: readonly Item[]; total: number } = { left, right, total },
 ) {
   const positions: Position[] = [];
+  const scale = Math.max(
+    model.total,
+    model.left.reduce((sum, item) => sum + Math.abs(item.value), 0),
+    model.right.reduce((sum, item) => sum + Math.abs(item.value), 0),
+    1,
+  );
   function measure(items: readonly Item[]): Branch[] {
     return items.map((item) => {
-      const width = item.value === 0 ? 0 : Math.max(2, (Math.abs(item.value) / model.total) * 280);
+      const width = item.value === 0 ? 0 : Math.max(2, (Math.abs(item.value) / scale) * 280);
       const expanded = progress?.get(item.id) ?? Number(open.has(item.id));
       const children = expanded ? measure(item.children) : [];
       const { lines, widest } = labelLayout(item.name);

@@ -324,6 +324,7 @@ const guideSections = [
 ] as const;
 
 export default function Methodology() {
+  const [jump, setJump] = useState("");
   const reconciliation = useRef<HTMLDetailsElement>(null);
   function showReconciliation() {
     const panel = reconciliation.current;
@@ -340,8 +341,9 @@ export default function Methodology() {
         <span className="shrink-0 text-slate-500">Jump to</span>
         <select
           className="h-11 min-w-0 flex-1 bg-transparent text-base font-medium text-teal-800 outline-none"
-          value=""
+          value={jump}
           onChange={(event) => {
+            setJump(event.target.value);
             document.getElementById(event.target.value)?.focus();
             document.getElementById(event.target.value)?.scrollIntoView();
           }}
@@ -379,9 +381,9 @@ export default function Methodology() {
       <section id="data" tabIndex={-1}>
         <h2>Where does the data come from?</h2>
         <p>
-          The <a href="#/sources/ons">Office for National Statistics</a> provides headline receipts,
-          spending and borrowing. <a href="#/sources/cra">HM Treasury</a> provides spending by
-          function, department, geography and economic category, and departments report
+          The <a href={sheetLink("ons")}>Office for National Statistics</a> provides headline
+          receipts, spending and borrowing. <a href="#/sources/cra">HM Treasury</a> provides
+          spending by function, department, geography and economic category, and departments report
           programme-level records through <a href="#/sources/oscar">OSCAR</a>, Treasury’s system for
           collecting departmental budgets and spending. <a href="#/sources/hmrc">HMRC</a> and{" "}
           <a href="#/sources/dwp">DWP</a> tables are used to cross-check specific totals.

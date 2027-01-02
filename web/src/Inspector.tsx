@@ -12,14 +12,18 @@ import { sourceUrl } from "./source";
 import { editions, publishedOn } from "./spending/editions";
 
 function share(value: number, total: number) {
+  if (!(value > 0) || !(total > 0)) {
+    return;
+  }
   const ratio = value / total;
-  const magnitude = Math.abs(ratio);
-  const percentage = magnitude.toLocaleString("en-GB", {
+  if (ratio > 1) {
+    return;
+  }
+  return ratio.toLocaleString("en-GB", {
     style: "percent",
     maximumFractionDigits: 2,
-    ...(magnitude < 0.0001 && { maximumSignificantDigits: 1 }),
+    ...(ratio < 0.0001 && { maximumSignificantDigits: 1 }),
   });
-  return ratio < 0 ? "−" + percentage : percentage;
 }
 
 type SheetSize = "peek" | "full";
@@ -122,7 +126,30 @@ export function Inspector({
   const ranked = [...item.children].sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
   const largest = Math.abs(ranked[0]?.value ?? 0) || 1;
   const funding = left.includes(ancestors[0] ?? item);
-  const label = item === model.borrowing ? "Borrowing" : item.value < 0 ? "Deduction" : null;
+  const revision = [item, ...ancestors].some(
+    (node) => node.id === "revision" || node.id.startsWith("revision-"),
+  );
+  const totalShare = share(item.value, total);
+  const parentShare = parent ? share(item.value, parent.value) : undefined;
+  const label =
+    item === model.borrowing
+      ? "Borrowing"
+      : revision
+        ? item.value < 0
+          ? "Downward revision"
+          : item.value > 0
+            ? "Upward revision"
+            : null
+        : item.value < 0
+          ? "Deduction"
+          : null;
+  const compactFigure =
+    money(item.value) +
+    (totalShare
+      ? ` · ${totalShare} of ${funding ? "funding" : "spending"}`
+      : label
+        ? ` · ${label}`
+        : "");
   const navigation = (
     <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
       {parent ? (
@@ -171,8 +198,7 @@ export function Inspector({
               <ChevronUp className="shrink-0" />
               <span className="min-w-0">
                 <strong className="block truncate">{item.name}</strong>
-                {money(item.value)} · {share(item.value, total)} of{" "}
-                {funding ? "funding" : "spending"}
+                {compactFigure}
               </span>
             </button>
             <button className="size-11 justify-center" onClick={dismiss} aria-label="Close details">
@@ -185,10 +211,7 @@ export function Inspector({
               {summaryId === item.id ? (
                 <span className="min-w-0 flex-1">
                   <strong className="block truncate">{item.name}</strong>
-                  <span className="block truncate text-xs text-slate-500">
-                    {money(item.value)} · {share(item.value, total)} of{" "}
-                    {funding ? "funding" : "spending"}
-                  </span>
+                  <span className="block truncate text-xs text-slate-500">{compactFigure}</span>
                 </span>
               ) : (
                 <div className="min-w-0 flex-1">{navigation}</div>
@@ -243,16 +266,22 @@ export function Inspector({
             departments estimate some allocations based on who benefits from the spending.
           </p>
         )}
-        <dl className="my-5 grid grid-cols-[1fr_auto] gap-2 border-y border-slate-200 py-4">
-          {parent && parent.value > 0 && (
-            <>
-              <dt>Share of {parent.name}</dt>
-              <dd>{share(item.value, parent.value)}</dd>
-            </>
-          )}
-          <dt>Share of {funding ? "funding" : "spending"}</dt>
-          <dd>{share(item.value, total)}</dd>
-        </dl>
+        {(parentShare || totalShare) && (
+          <dl className="my-5 grid grid-cols-[1fr_auto] gap-2 border-y border-slate-200 py-4">
+            {parentShare && (
+              <>
+                <dt>Share of {parent?.name}</dt>
+                <dd>{parentShare}</dd>
+              </>
+            )}
+            {totalShare && (
+              <>
+                <dt>Share of {funding ? "funding" : "spending"}</dt>
+                <dd>{totalShare}</dd>
+              </>
+            )}
+          </dl>
+        )}
         {options.length > 1 || (!groupedBy && available.length > 0) ? (
           <div className="mb-3 flex items-center justify-between gap-2 text-sm">
             <span>Breakdown by</span>
@@ -271,7 +300,7 @@ export function Inspector({
           </div>
         ) : (
           item.children.length > 0 && (
-            <h3>
+            <h3 className={parentShare || totalShare ? undefined : "mt-5"}>
               {groupedBy ?? "Components"} · {ranked.length}
             </h3>
           )

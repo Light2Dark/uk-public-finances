@@ -9,7 +9,6 @@ import { useExpansion } from "./useExpansion";
 import { usePinchZoom, type ZoomAnchor } from "./usePinchZoom";
 type Props = {
   compact: boolean;
-  selectedByUser: boolean;
   model: Diagram;
   focus?: Item | undefined;
   open: ReadonlySet<string>;
@@ -18,7 +17,7 @@ type Props = {
   reset: () => void;
 };
 
-export function Flow({ compact, selectedByUser, model, focus, open, route, choose, reset }: Props) {
+export function Flow({ compact, model, focus, open, route, choose, reset }: Props) {
   const { total, receipts } = model;
   const view = useRef<HTMLDivElement>(null);
   const [manualZoom, setZoom] = useState<number>();
@@ -68,10 +67,15 @@ export function Flow({ compact, selectedByUser, model, focus, open, route, choos
       ),
     [open, progress, model, focus, funding],
   );
+  const selected = route.item;
+  const selectedPosition = positions.find((p) => p.item === selected);
   const fit = Math.max(0.001, Math.min((available - 4) / width, (space - 4) / height, 2));
   const defaultZoom = compact ? (available < 600 ? 0.7 : 0.8) : 0.75;
-  const zoom = manualZoom === 0 ? fit : (manualZoom ?? Math.max(defaultZoom, fit));
-  const selected = route.item;
+  const sideWidth = selectedPosition?.direction === -1 ? center + 82 : width - center + 82;
+  const initialZoom = compact ? Math.min(defaultZoom, available / sideWidth) : fit;
+  const zoom = manualZoom === 0 ? fit : (manualZoom ?? initialZoom);
+  const fitted = manualZoom === 0 || (manualZoom === undefined && !compact);
+  const canvasHeight = compact ? undefined : Math.min(760, Math.max(480, Math.ceil(height * 0.72)));
   const anchor = useRef<ZoomAnchor | null>(null);
   // Recenter before the pinch effect consumes the pending anchor.
   useLayoutEffect(() => {
@@ -91,25 +95,24 @@ export function Flow({ compact, selectedByUser, model, focus, open, route, choos
     if (!pos) {
       return;
     }
-    if (compact && !selectedByUser) {
-      el.scrollLeft = center * zoom - el.clientWidth / 2;
-      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+    if (compact) {
+      const offset = pos.expanded > 0.5 ? -90 : 90;
+      el.scrollLeft = (pos.x + pos.direction * offset) * zoom - el.clientWidth / 2;
+      el.scrollTop = pos.y * zoom - el.clientHeight / 2;
+      return;
+    }
+    if (fitted) {
+      el.scrollLeft = 0;
+      el.scrollTop = 0;
       return;
     }
     const targetX = pos.x + pos.direction * (90 + (pos.expanded * column) / 2);
-    el.scrollLeft =
-      (compact
-        ? pos.x + pos.direction * (pos.expanded > 0.5 ? -90 : 90)
-        : progress.size
-          ? targetX
-          : center) *
-        zoom -
-      el.clientWidth / 2;
+    el.scrollLeft = (progress.size ? targetX : center) * zoom - el.clientWidth / 2;
     const mid = height / 2;
-    const target =
-      compact || progress.size
-        ? pos.y
-        : Math.max(pos.y - space / (2 * zoom) + 34, Math.min(mid, pos.y + space / (2 * zoom) - 34));
+    const target = Math.max(
+      pos.y - space / (2 * zoom) + 34,
+      Math.min(mid, pos.y + space / (2 * zoom) - 34),
+    );
     el.scrollTop = target * zoom - el.clientHeight / 2;
   }, [
     selected,
@@ -123,17 +126,13 @@ export function Flow({ compact, selectedByUser, model, focus, open, route, choos
     focus,
     funding,
     compact,
-    selectedByUser,
+    fitted,
   ]);
   usePinchZoom(view, anchor, zoom, setZoom);
   return (
     <div className="flow-panel relative min-w-0">
       <div className="grid grid-cols-[1fr_auto_1fr] items-center pb-2 text-xs font-medium">
-        <button
-          className="justify-self-start"
-          aria-pressed={manualZoom === 0}
-          onClick={() => setZoom(0)}
-        >
+        <button className="justify-self-start" aria-pressed={fitted} onClick={() => setZoom(0)}>
           {compact ? "Fit" : "Fit to screen"}
         </button>
         <div className="col-start-2 flex items-center gap-1">
@@ -156,6 +155,7 @@ export function Flow({ compact, selectedByUser, model, focus, open, route, choos
       <div
         ref={view}
         className="flow-canvas h-[clamp(380px,calc(100dvh-420px),760px)] cursor-grab touch-pan-x touch-pan-y overflow-auto select-none active:cursor-grabbing"
+        style={canvasHeight === undefined ? undefined : { height: canvasHeight }}
         onPointerDown={(e) => {
           drag.current = null;
           if (e.pointerType === "mouse") {
@@ -202,11 +202,11 @@ export function Flow({ compact, selectedByUser, model, focus, open, route, choos
                     : "var(--color-flow-spending)";
               const active =
                 selected === item || route.ancestors.includes(item) || hover === item.id;
-              const tx = x + direction * (13 - 26 * expanded);
+              const expandedLabel = expanded > 0.5;
+              const tx = expandedLabel ? x : x + direction * 13;
+              const anchor = expandedLabel ? "middle" : direction < 0 ? "end" : "start";
               const labelY =
                 y - 5 - expanded * (width / 2 + 29) - (lines.length - 1) * (9 + 9 * expanded);
-              const inside = expanded > 0.5;
-              const labelDirection = inside ? -direction : direction;
               return (
                 <g
                   key={item.id}
@@ -241,7 +241,7 @@ export function Flow({ compact, selectedByUser, model, focus, open, route, choos
                     fill={width ? color : "#bcc4cc"}
                   />
                   <rect
-                    x={labelDirection < 0 ? tx - 165 : tx - 8}
+                    x={expandedLabel ? tx - 90 : direction < 0 ? tx - 165 : tx - 8}
                     y={labelY - 25}
                     width="180"
                     height="60"
@@ -252,11 +252,7 @@ export function Flow({ compact, selectedByUser, model, focus, open, route, choos
                     stroke="var(--color-white)"
                     strokeWidth={4 * expanded}
                     strokeLinejoin="round"
-                    textAnchor={direction < 0 ? "end" : "start"}
-                    style={{
-                      transformBox: "fill-box",
-                      transform: "translateX(" + -direction * expanded * 100 + "%)",
-                    }}
+                    textAnchor={anchor}
                     x={tx}
                     y={labelY}
                     fontSize="14"

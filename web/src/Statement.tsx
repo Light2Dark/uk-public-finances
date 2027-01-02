@@ -59,7 +59,7 @@ export function Statement({ model }: { model: Diagram }) {
       return (
         <td
           key={position}
-          className={active ? "text-right whitespace-nowrap" : "hidden lg:table-cell"}
+          className={active ? "text-right align-top whitespace-nowrap" : "hidden lg:table-cell"}
         >
           <div
             className={`ml-auto w-fit min-w-[10ch] py-1.5 lg:min-w-[12ch] ${position === rule ? "border-t border-slate-500" : ""} ${active && rule !== undefined && position !== rule ? "max-lg:border-t max-lg:border-slate-500" : ""} ${active && final ? "border-b-4 border-double border-teal-800" : ""}`}
@@ -98,8 +98,8 @@ export function Statement({ model }: { model: Diagram }) {
                   {statementName(item)}
                 </button>
               ) : (
-                <div className="flex min-w-0 items-center gap-2 py-1.5 pr-2 pl-3 lg:items-baseline lg:pl-7">
-                  <span className="min-w-0 truncate" title={statementName(item)}>
+                <div className="flex min-w-0 flex-col gap-0.5 py-1.5 pr-2 pl-7 lg:flex-row lg:items-baseline lg:gap-2">
+                  <span className="min-w-0 lg:truncate" title={statementName(item)}>
                     {statementName(item)}
                   </span>
                   {!item.cell &&

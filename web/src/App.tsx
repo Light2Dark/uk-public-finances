@@ -13,6 +13,7 @@ import { Dropdown } from "./Dropdown";
 import { Flow } from "./flow/Flow";
 import { FlowList } from "./FlowList";
 import { Inspector } from "./Inspector";
+import { datasets } from "./library";
 import { GitHubMark, LogoMark } from "./Logo";
 import Methodology from "./Methodology";
 import { readLocation } from "./navigation";
@@ -64,6 +65,7 @@ export function App() {
   const methodology = currentPage === "methodology";
   const sources = currentPage === "sources";
   const libraryPage = sources ? (hash.split("?")[0] ?? "") : "";
+  const sourceOpen = datasets.some((source) => libraryPage === "#/sources/" + source.id);
   const exploring = currentPage === "explorer";
   const scroll = useRef(new Map<string, number>());
   const page = exploring ? "explorer" : methodology ? "guide" : workbook ? "workbook" : libraryPage;
@@ -144,7 +146,7 @@ export function App() {
           </a>
         </div>
       </header>
-      {(workbook || (sources && libraryPage !== "#/sources")) && (
+      {(workbook || sourceOpen) && (
         <nav
           aria-label="Source navigation"
           className="flex items-center gap-5 text-sm text-teal-800"
@@ -338,7 +340,6 @@ function Explorer({
               ) : (
                 <Flow
                   compact={compact}
-                  selectedByUser={selectedByUser}
                   model={background.diagram}
                   key={version + ":" + (background.focus?.id ?? "")}
                   focus={background.focus}
