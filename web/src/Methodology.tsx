@@ -314,14 +314,13 @@ const steps: Step[] = [
 ];
 const guideSections = [
   ["intro", "Overview"],
-  ["author", "Who made this?"],
   ["data", "Data sources"],
   ["calculation", "Data calculation"],
   ["scopes", "Scopes and groupings"],
   ["consolidation", "Double counting"],
   ["revisions", "Spending revisions"],
   ["uncertainty", "Uncertainty"],
-  ["checks", "Check our work"],
+  ["checks", "Check the work"],
   ["reference", "Technical reference"],
 ] as const;
 
@@ -365,11 +364,8 @@ export default function Methodology() {
           sources to understand the United Kingdom’s public finances better. It is a non-partisan
           website.
         </p>
-      </section>
-      <section id="author" tabIndex={-1}>
-        <h2>Who made this?</h2>
         <p>
-          My name is{" "}
+          The author of this website is{" "}
           <a
             href="https://www.linkedin.com/in/shahmir-varqha"
             target="_blank"
@@ -714,7 +710,7 @@ export default function Methodology() {
         </button>
       </section>
       <section id="checks" tabIndex={-1}>
-        <h2>Check our work</h2>
+        <h2>Check the work</h2>
         <p>
           Open <a href={explorer}>State Pension in the Explorer</a>. Under <strong>Source</strong>,
           choose <strong>View contributing records</strong>. Compare the sum above the rows with the

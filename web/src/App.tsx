@@ -69,13 +69,9 @@ export function App() {
   const page = exploring ? "explorer" : methodology ? "guide" : workbook ? "workbook" : libraryPage;
   const [visitedGuide, setVisitedGuide] = useState(methodology);
   const [visitedCatalogue, setVisitedCatalogue] = useState(sources);
-  const [origin, setOrigin] = useState("");
   useLayoutEffect(() => {
     function navigate() {
       scroll.current.set(page, window.scrollY);
-      if (exploring || methodology) {
-        setOrigin(hash || "#/spending");
-      }
       if (location.hash === "#/methodology") {
         setVisitedGuide(true);
       }
@@ -153,15 +149,6 @@ export function App() {
           aria-label="Source navigation"
           className="flex items-center gap-5 text-sm text-teal-800"
         >
-          {origin && (
-            <a
-              href={origin}
-              aria-label={origin === "#/methodology" ? "Return to guide" : "Return to Explorer"}
-              className="inline-flex min-h-11 items-center font-medium"
-            >
-              ← {origin === "#/methodology" ? "Guide" : "Explorer"}
-            </a>
-          )}
           <a className="inline-flex min-h-11 items-center" href="#/sources">
             ← All sources
           </a>
