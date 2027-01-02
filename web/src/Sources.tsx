@@ -418,6 +418,9 @@ function SourceDetail({
   const needsRecords = needsRecordSets(source.id, params);
   const [recordSets, setRecordSets] = useState<RecordSets>();
   const [recordsFailed, setRecordsFailed] = useState(false);
+  if (!needsRecords && recordsFailed) {
+    setRecordsFailed(false);
+  }
   useEffect(() => {
     if (!needsRecords) {
       return;
@@ -426,7 +429,6 @@ function SourceDetail({
     void loadRecordSets().then(
       (sets) => {
         if (active) {
-          setRecordsFailed(false);
           setRecordSets(sets);
         }
       },

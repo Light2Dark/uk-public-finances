@@ -206,8 +206,8 @@ def check_ukea(path: Path) -> str:
 def check_esa11(path: Path) -> str:
     with closing(load_workbook(path, read_only=True, data_only=True)) as book:
         years = [int(name) for name in book.sheetnames if name.isdigit()]
-        if max(years) != 2024:
-            raise AssertionError(f"Unexpected ESA Table 11 latest year: {max(years)}")
+        if sorted(years) != list(range(1995, 2025)):
+            raise AssertionError(f"Unexpected ESA Table 11 years: {years}")
         coversheet = list(book["Coversheet"].iter_rows(values_only=True))
         if (
             coversheet[4][0]
