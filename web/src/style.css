@@ -259,12 +259,10 @@ dd {
   display: block;
 }
 
-body:has(.viewer.expanded-view),
 body:has(.account-sheet[data-size="full"]),
 body:has(.account-search[open]) {
   overflow: hidden;
 }
-.expanded-view,
 .account-search[open] {
   position: fixed;
   inset: 0;
@@ -430,7 +428,7 @@ body:has(.account-search[open]) {
     width: 100%;
     min-width: 0;
   }
-  .viewer:not(.expanded-view) {
+  .viewer {
     height: max(32rem, calc(100dvh - 10rem));
   }
   .viewer h1 {
@@ -511,20 +509,5 @@ body:has(.account-search[open]) {
   }
   .masthead nav {
     gap: 0.25rem;
-  }
-}
-
-@media (height < 32rem) and (orientation: landscape) {
-  .viewer.expanded-view h1 {
-    font-size: 1rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .viewer.expanded-view .viewer-tools {
-    max-width: calc(100vw - 4rem);
-  }
-  .viewer.expanded-view {
-    min-height: 20rem;
   }
 }

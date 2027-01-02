@@ -1,8 +1,6 @@
 import { Download, ExternalLink } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { useExpandedView } from "./Mobile";
-
 export function SourceViewer({
   title,
   actions,
@@ -18,45 +16,37 @@ export function SourceViewer({
   tabs?: ReactNode;
   publication?: { href: string; label: string };
 }) {
-  const { expanded, toggle } = useExpandedView();
   return (
-    <section
-      className={
-        expanded ? "viewer expanded-view" : "viewer flex h-[calc(100dvh-8rem)] min-h-96 flex-col"
-      }
-    >
-      <div className="flex shrink-0 items-center justify-between gap-1">
+    <section className="viewer flex h-[calc(100dvh-8rem)] min-h-96 flex-col">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 py-1">
         <h1 className="mr-auto text-lg font-semibold tracking-tight md:text-2xl">{title}</h1>
-        {toggle}
-      </div>
-      <div className="flex shrink-0 flex-col gap-1.5 py-1">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {toolbar && (
-            <div className="viewer-tools flex w-full flex-wrap items-center gap-3">{toolbar}</div>
-          )}
-        </div>
-        {!expanded && (actions || publication) && (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-            {publication && (
-              <a
-                className="flex items-center gap-1.5 text-sm text-teal-800 underline-offset-4 hover:underline"
-                href={publication.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {publication.label}
-                <ExternalLink size={14} />
-              </a>
-            )}
-            {actions && publication && (
-              <span aria-hidden className="hidden text-slate-500 lg:inline">
-                ·
-              </span>
-            )}
-            {actions}
+        {toolbar && (
+          <div className="viewer-tools flex flex-wrap items-center justify-end gap-3 max-md:w-full">
+            {toolbar}
           </div>
         )}
       </div>
+      {(actions || publication) && (
+        <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 py-1">
+          {publication && (
+            <a
+              className="flex items-center gap-1.5 text-sm text-teal-800 underline-offset-4 hover:underline"
+              href={publication.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {publication.label}
+              <ExternalLink size={14} />
+            </a>
+          )}
+          {actions && publication && (
+            <span aria-hidden className="hidden text-slate-500 lg:inline">
+              ·
+            </span>
+          )}
+          {actions}
+        </div>
+      )}
       {children}
       {tabs}
     </section>
