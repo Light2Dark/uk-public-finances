@@ -18,7 +18,7 @@ export function recordLink(route: Route) {
 type Evidence = {
   provenance: "Published" | "Calculated";
   method: string;
-  links: { label: string; url: string }[];
+  links: { label: string; shortLabel?: string; url: string }[];
 };
 const economicCells = new Set(economic.map((row) => row.cell));
 function single(
@@ -26,8 +26,13 @@ function single(
   label: string,
   url: string,
   method: string = provenance,
+  shortLabel?: string,
 ): Evidence {
-  return { provenance, method, links: [{ label, url }] };
+  return {
+    provenance,
+    method,
+    links: [{ label, ...(shortLabel === undefined ? {} : { shortLabel }), url }],
+  };
 }
 export function evidence(route: Route): Evidence {
   const { item } = route;
@@ -37,6 +42,7 @@ export function evidence(route: Route): Evidence {
       "View contributing records",
       recordLink(route),
       `Sum of signed 2025–26 records in column ${columnName(craAmountColumn)}, multiplied by £1,000.`,
+      "Records",
     );
   }
   if (item.cell) {
@@ -81,6 +87,7 @@ export function evidence(route: Route): Evidence {
     if (residual) {
       result.links.push({
         label: tes ? "Service components" : "All service records",
+        ...(tes ? {} : { shortLabel: "Records" }),
         url: tes ? sheetLink("tes", "Table_10!F7") : recordLink(route),
       });
     }
