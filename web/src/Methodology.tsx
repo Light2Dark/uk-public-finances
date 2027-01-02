@@ -1,5 +1,5 @@
 import { Check, Copy } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import explorerDark from "./assets/explorer-dark.png";
 import explorerLight from "./assets/explorer-light.png";
@@ -116,6 +116,32 @@ function Salary() {
 function VerifyPrompt() {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const prompt = verificationPrompt(location.origin);
+  const promptField = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    const field = promptField.current;
+    if (!field) {
+      return;
+    }
+    let width = 0;
+    const resize = () => {
+      const current = field.clientWidth;
+      if (!current) {
+        return;
+      }
+      width = current;
+      field.style.height = "auto";
+      field.style.height = field.scrollHeight + field.offsetHeight - field.clientHeight + "px";
+    };
+    resize();
+    const observer = new ResizeObserver(() => {
+      if (field.clientWidth && field.clientWidth !== width) {
+        resize();
+      }
+    });
+    observer.observe(field);
+    return () => observer.disconnect();
+  }, [prompt]);
 
   async function copy() {
     try {
@@ -127,24 +153,25 @@ function VerifyPrompt() {
   }
 
   return (
-    <div className="mt-6 rounded-xl bg-slate-50 p-5 sm:p-7">
+    <div className="mt-6 rounded-xl bg-slate-50 p-5 max-[350px]:p-3 sm:p-7">
       <h3 className="mb-3 text-sm font-semibold tracking-normal text-slate-800 normal-case">
         Verify with your AI
       </h3>
       <div className="relative">
         <textarea
+          ref={promptField}
           readOnly
           aria-label="Verification prompt"
           spellCheck={false}
           rows={8}
           value={prompt}
-          className="block w-full resize-none rounded-lg border border-slate-200 bg-white p-4 pr-12 font-mono text-sm leading-relaxed"
+          className="block w-full resize-none overflow-hidden rounded-lg border border-slate-200 bg-white p-4 pr-12 font-mono text-[12px] leading-relaxed max-[380px]:text-[11px] max-[350px]:py-3 max-[350px]:pr-9 max-[350px]:pl-3 sm:text-sm"
         />
         <button
           type="button"
           aria-label="Copy prompt"
           title="Copy prompt"
-          className="absolute top-2 right-2 border border-slate-300 bg-white"
+          className="absolute top-2 right-2 border border-slate-300 bg-white sm:border-0"
           onClick={() => void copy()}
         >
           {status === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
@@ -712,7 +739,9 @@ export default function Methodology() {
       </section>
       <section id="uncertainty" tabIndex={-1}>
         <h2>Where is there uncertainty?</h2>
-        <h3 className="mb-1 font-semibold">Estimated regional spending</h3>
+        <h3 className="mb-1 text-base tracking-normal text-slate-800 normal-case">
+          Estimated regional spending
+        </h3>
         <p>Treasury sometimes estimates how much each region benefits from a shared service.</p>
         <p>
           Imagine a London hospital spends £100m. If London residents receive 80% of the benefit and
@@ -722,7 +751,9 @@ export default function Methodology() {
         <p>
           <a href="#/spending?by=Geography">Explore spending by geography →</a>
         </p>
-        <h3 className="mt-7 mb-1 font-semibold">Unresolved differences</h3>
+        <h3 className="mt-7 mb-1 text-base tracking-normal text-slate-800 normal-case">
+          Unresolved differences
+        </h3>
         <p>Sometimes two sources still disagree after we account for known differences.</p>
         <p>
           For 2025–26, in its 21 October 2026 edition the ONS reported{" "}

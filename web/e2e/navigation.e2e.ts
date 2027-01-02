@@ -115,3 +115,47 @@ test("opening evidence releases the dialog and Back restores the account", async
   await dialog.getByLabel("Close details").click();
   await expect(dialog).toHaveCount(0);
 });
+
+test("tapping a chart branch on mobile opens details without expanding it", async ({ page }) => {
+  await page.goto("/#/spending");
+  const branch = page.locator('.flow-branch[aria-label^="Health "]');
+  await branch.locator("text").tap();
+  await expect(page.locator('.account-sheet[data-size="peek"]')).toBeVisible();
+  await expect(branch).toHaveAttribute("aria-expanded", "false");
+  await expect(page).not.toHaveURL(/open=/);
+});
+
+test("leaving the explorer closes an open search popover", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/sources");
+  await page.getByRole("link", { name: "Explorer", exact: true }).click();
+  const input = page.locator('input[placeholder="Find a line or series"]');
+  await input.fill("pension");
+  const suggestions = page.locator('[aria-label="Account suggestions"]');
+  await expect(suggestions).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Sources", exact: true })).toBeVisible();
+  await expect(suggestions).toHaveCount(0);
+});
+
+test("the verification prompt stays sized across hidden resizes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/methodology");
+  const field = page.getByLabel("Verification prompt");
+  await expect(field).toBeVisible();
+  expect((await field.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+  await page.evaluate(() => {
+    location.hash = "#/sources";
+  });
+  await expect(page.getByRole("heading", { name: "Sources", exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.waitForTimeout(200);
+  await page.evaluate(() => {
+    location.hash = "#/methodology";
+  });
+  await expect(field).toBeVisible();
+  await expect.poll(async () => (await field.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+  await expect
+    .poll(async () => field.evaluate((el) => Math.abs(el.scrollHeight - el.clientHeight)))
+    .toBeLessThanOrEqual(1);
+});

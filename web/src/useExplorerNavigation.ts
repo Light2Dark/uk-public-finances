@@ -131,7 +131,7 @@ export function useExplorerNavigation(
     );
     if (next) {
       setDismissed(undefined);
-      if (compact && !options.focusBranch && !options.toggle) {
+      if (compact && !options.focusBranch && !options.toggle && !options.peek) {
         openDetails(next);
         return;
       }

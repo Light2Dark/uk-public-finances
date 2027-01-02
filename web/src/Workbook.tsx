@@ -70,7 +70,6 @@ function Master({ accounts }: { accounts: Figure[] }) {
 
 function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
   const compact = useCompact();
-  const [pinned, setPinned] = useState(false);
   const [worksheet, setWorksheet] = useState<Sheet>();
   const [failed, setFailed] = useState(false);
   const target = useRef<HTMLButtonElement>(null);
@@ -97,7 +96,7 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
   }, [sheet]);
   useLayoutEffect(() => {
     target.current?.scrollIntoView({ block: "center", inline: "center" });
-  }, [worksheet, cell, pinned]);
+  }, [worksheet, cell]);
   if (failed || !loaders[`./workbook-data/${sheet}.json`]) {
     return (
       <PanelNotice tone="error" title="Unable to open this worksheet.">
@@ -136,18 +135,8 @@ function Worksheet({ sheet, cell }: { sheet: string; cell: string }) {
                 : String(value ?? "Empty cell")}
           </div>
         </details>
-        <button
-          className="shrink-0 text-xs text-teal-800 md:hidden"
-          aria-pressed={pinned}
-          onClick={() => setPinned(!pinned)}
-        >
-          {pinned ? "Unpin A" : "Pin A"}
-        </button>
       </div>
-      <div
-        data-pinned={pinned}
-        className="worksheet min-h-0 flex-1 scroll-pt-9 scroll-pl-48 overflow-auto md:scroll-pl-68"
-      >
+      <div className="worksheet min-h-0 flex-1 scroll-pt-9 scroll-pl-12 overflow-auto md:scroll-pl-68">
         <table className="ledger original">
           <thead>
             <tr>
