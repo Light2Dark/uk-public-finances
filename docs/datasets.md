@@ -35,6 +35,8 @@ ORDER BY abs(difference_gbp) DESC NULLS LAST;
 ```
 
 - `oscar` preserves 91 source fields and the Excel row number. AMOUNT is in thousands of pounds.
+- `regional_spending` normalizes Treasury’s two Yorkshire-region spellings to `ENGLAND_Yorkshire and the Humber`.
+- `spending_by_function` uses canonical function keys without PESA footnote markers; `label` preserves the published row label.
 - `classified` assigns each source row one treatment. Join on source_row to inspect the original record.
 - `pesa` records Annex E cells and the corresponding Chapter 1 national control. The national control repeats across departments and must never be summed.
 - `reconciliation` compares calculated minus official amounts in pounds. National totals and department details overlap. Exclude totals when aggregating departments.

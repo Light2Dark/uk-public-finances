@@ -112,7 +112,7 @@ def import_functions(db: duckdb.DuckDBPyConnection, source: Path) -> None:
         if row in headers:
             if not label.startswith(headers[row]):
                 raise ValueError(f"Unexpected function at B{row}")
-            group = label
+            group = re.sub(r"\s*\(\d+\)$", "", label)
             continue
         if row == 124:
             continue
