@@ -339,6 +339,7 @@ function Explorer({
                 <FlowList model={visible} focus={focus} select={actions.select} />
               ) : (
                 <Flow
+                  selectedByUser={selectedByUser}
                   compact={compact}
                   model={background.diagram}
                   key={version + ":" + (background.focus?.id ?? "")}
