@@ -391,13 +391,13 @@ export default function Methodology() {
             Shahmir Varqha
           </a>
           , a software engineer interested in economics and finance. I built this site with AI
-          assistance to gather, research and visualise the data. All the code can be found{" "}
+          assistance to gather, research and visualise the data. All the code can be found on{" "}
           <a
             href="https://github.com/Light2Dark/uk-public-finances"
             target="_blank"
             rel="noopener noreferrer"
           >
-            on GitHub
+            GitHub
           </a>
           . Please contact me at <a href="mailto:Sham9871@gmail.com">Sham9871@gmail.com</a> if there
           are issues.
