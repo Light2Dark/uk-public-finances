@@ -77,7 +77,7 @@ export function Statement({ model }: { model: Diagram }) {
   function rows(items: readonly Item[], depth = 0): React.ReactNode {
     return items.map((item) => {
       const open = item.children.length > 0 && expanded.has(item.id);
-      const indent = { paddingLeft: depth + "em" };
+      const indent = { paddingLeft: "min(" + depth + "em, 8vw)" };
       return (
         <Fragment key={item.id}>
           <tr className="hover:bg-slate-50">
@@ -135,9 +135,12 @@ export function Statement({ model }: { model: Diagram }) {
   }
   const allOpen = groups.every((id) => expanded.has(id));
   return (
-    <section aria-labelledby="statement" className="mt-16 border-t border-slate-200 pt-10 pb-8">
+    <section
+      aria-labelledby="statement"
+      className="statement pt-5 pb-8 lg:mt-16 lg:border-t lg:border-slate-200 lg:pt-10"
+    >
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h2 id="statement" className="text-3xl font-semibold tracking-tight">
+        <h2 id="statement" className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Financial statement
         </h2>
         <div className="flex flex-wrap items-center gap-3 text-sm">

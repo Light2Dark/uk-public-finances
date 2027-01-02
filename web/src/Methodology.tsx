@@ -157,6 +157,18 @@ const steps = [
   ],
 ] as const;
 
+const guideSections = [
+  ["intro", "Overview"],
+  ["data", "Data sources"],
+  ["calculation", "Data calculation"],
+  ["scopes", "Scopes and groupings"],
+  ["consolidation", "Double counting"],
+  ["revisions", "Spending revisions"],
+  ["uncertainty", "Uncertainty"],
+  ["checks", "Check our work"],
+  ["reference", "Technical reference"],
+] as const;
+
 export default function Methodology() {
   const reconciliation = useRef<HTMLDetailsElement>(null);
   function showReconciliation() {
@@ -169,8 +181,28 @@ export default function Methodology() {
     panel.scrollIntoView();
   }
   return (
-    <article className="methodology mx-auto my-12 max-w-3xl leading-7 sm:my-16">
-      <section>
+    <article className="methodology mx-auto mt-0 mb-8 max-w-3xl leading-7 lg:my-16">
+      <label className="-mx-4 flex min-h-11 items-center gap-3 px-4 text-sm lg:hidden">
+        <span className="shrink-0 text-slate-500">Jump to</span>
+        <select
+          className="h-11 min-w-0 flex-1 bg-transparent text-base font-medium text-teal-800 outline-none"
+          value=""
+          onChange={(event) => {
+            document.getElementById(event.target.value)?.focus();
+            document.getElementById(event.target.value)?.scrollIntoView();
+          }}
+        >
+          <option value="" disabled>
+            Choose a section
+          </option>
+          {guideSections.map(([id, title]) => (
+            <option key={id} value={id}>
+              {title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <section id="intro" tabIndex={-1}>
         <h2>What is this?</h2>
         <p>
           This website serves as a collation of information and statistics taken from official
@@ -190,7 +222,7 @@ export default function Methodology() {
           AI assistance to gather, research and visualize the data.
         </p>
       </section>
-      <section>
+      <section id="data" tabIndex={-1}>
         <h2>What are the sources of data?</h2>
         <p>
           The <a href="#/sources/ons">Office for National Statistics</a> provides headline receipts,
@@ -205,7 +237,7 @@ export default function Methodology() {
           used or open the original publications.
         </p>
       </section>
-      <section>
+      <section id="calculation" tabIndex={-1}>
         <h2>Data calculation</h2>
         <p>
           We will use the 2025–26 State Pension figure as an illustrative example, starting from one
@@ -229,7 +261,7 @@ export default function Methodology() {
           ))}
         </ol>
       </section>
-      <section>
+      <section id="scopes" tabIndex={-1}>
         <h2>Why are there different scopes and different groupings</h2>
         <p>
           The Explorer can show spending for the public sector, central government or local
@@ -265,7 +297,7 @@ export default function Methodology() {
           only when the underlying records support it.
         </p>
       </section>
-      <section>
+      <section id="consolidation" tabIndex={-1}>
         <h2>Why the same £100 can appear as £200</h2>
         <p>
           Suppose central government gives a council £100, and the council pays that £100 to a local
@@ -273,7 +305,7 @@ export default function Methodology() {
         </p>
         <div className="my-6 rounded-xl bg-slate-50 p-5 sm:p-7">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm tabular-nums">
+            <table className="comparison w-full text-sm tabular-nums">
               <caption className="sr-only">
                 How the separate and combined accounts record the grant and the payment
               </caption>
@@ -301,10 +333,28 @@ export default function Methodology() {
                   <th className="py-2 pr-3 text-left font-normal" scope="row">
                     Grant to council
                   </th>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">£100</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap text-slate-400">—</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">£100</td>
-                  <td className="py-2 pl-3 text-right whitespace-nowrap text-slate-500">
+                  <td
+                    data-label="Central government"
+                    className="px-3 py-2 text-right whitespace-nowrap"
+                  >
+                    £100
+                  </td>
+                  <td
+                    data-label="Council"
+                    className="px-3 py-2 text-right whitespace-nowrap text-slate-400"
+                  >
+                    —
+                  </td>
+                  <td
+                    data-label="Added together"
+                    className="px-3 py-2 text-right whitespace-nowrap"
+                  >
+                    £100
+                  </td>
+                  <td
+                    data-label="Public sector"
+                    className="py-2 pl-3 text-right whitespace-nowrap text-slate-500"
+                  >
                     cancelled
                   </td>
                 </tr>
@@ -312,19 +362,41 @@ export default function Methodology() {
                   <th className="py-2 pr-3 text-left font-normal" scope="row">
                     Payment to contractor
                   </th>
-                  <td className="px-3 py-2 text-right whitespace-nowrap text-slate-400">—</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">£100</td>
-                  <td className="px-3 py-2 text-right whitespace-nowrap">£100</td>
-                  <td className="py-2 pl-3 text-right whitespace-nowrap">£100</td>
+                  <td
+                    data-label="Central government"
+                    className="px-3 py-2 text-right whitespace-nowrap text-slate-400"
+                  >
+                    —
+                  </td>
+                  <td data-label="Council" className="px-3 py-2 text-right whitespace-nowrap">
+                    £100
+                  </td>
+                  <td
+                    data-label="Added together"
+                    className="px-3 py-2 text-right whitespace-nowrap"
+                  >
+                    £100
+                  </td>
+                  <td data-label="Public sector" className="py-2 pl-3 text-right whitespace-nowrap">
+                    £100
+                  </td>
                 </tr>
                 <tr className="border-t-2 border-slate-300 font-semibold">
                   <th className="py-2 pr-3 text-left" scope="row">
                     Total spending
                   </th>
-                  <td className="px-3 py-2 text-right">£100</td>
-                  <td className="px-3 py-2 text-right">£100</td>
-                  <td className="px-3 py-2 text-right">£200</td>
-                  <td className="py-2 pl-3 text-right">£100</td>
+                  <td data-label="Central government" className="px-3 py-2 text-right">
+                    £100
+                  </td>
+                  <td data-label="Council" className="px-3 py-2 text-right">
+                    £100
+                  </td>
+                  <td data-label="Added together" className="px-3 py-2 text-right">
+                    £200
+                  </td>
+                  <td data-label="Public sector" className="py-2 pl-3 text-right">
+                    £100
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -369,7 +441,7 @@ export default function Methodology() {
           still cancels when central and local accounts are combined.
         </p>
       </section>
-      <section>
+      <section id="revisions" tabIndex={-1}>
         <h2>Why did total managed expenditure change by {money(-change.value)}?</h2>
         <p>
           Official publications report different totals for headline spending in the financial year
@@ -438,7 +510,7 @@ export default function Methodology() {
           </div>
         </details>
       </section>
-      <section>
+      <section id="uncertainty" tabIndex={-1}>
         <h2>Where is there uncertainty?</h2>
         <h3 className="mb-1 font-semibold">Estimated regional spending</h3>
         <p>Treasury sometimes estimates how much each region benefits from a shared service.</p>
@@ -467,7 +539,7 @@ export default function Methodology() {
           See the reconciliation for {publishedOn(editions.ons_september)} ↓
         </button>
       </section>
-      <section>
+      <section id="checks" tabIndex={-1}>
         <h2>Check our work</h2>
         <p>
           Open <a href={explorer}>State Pension in the Explorer</a>. Under <strong>Source</strong>,
@@ -482,7 +554,7 @@ export default function Methodology() {
           .
         </p>
       </section>
-      <section>
+      <section id="reference" tabIndex={-1}>
         <h2>Technical reference</h2>
         <details>
           <summary>Accounting definitions</summary>

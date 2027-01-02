@@ -50,7 +50,7 @@ export type SelectionView = {
   focus: Item | undefined;
 };
 
-type SelectionOptions = {
+export type SelectionOptions = {
   toggle?: boolean | undefined;
   focusBranch?: boolean | undefined;
   axis?: string | undefined;
@@ -69,6 +69,9 @@ export function selectionParams(
   next.set("scope", model.scope);
   next.set("by", classification);
   next.set("node", item.id);
+  if (focusBranch || next.get("view") === "statement") {
+    next.delete("view");
+  }
   const expanded = new Set(open);
   if (toggle && item.children.length) {
     if (expanded.has(item.id)) {

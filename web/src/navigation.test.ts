@@ -154,3 +154,15 @@ test("restoring the default breakdown retains deeper levels and programme identi
   expect(view.route.item).toBe(health);
   expect(view.route.item.children.some((n) => n.children.length > 0)).toBe(true);
 });
+
+test("list drill-down preserves the view while branch focus and statement search reveal the diagram", () => {
+  const model = diagram("Public sector", "Function");
+  const params = new URLSearchParams({ view: "list" });
+  const view = resolveView(model, params);
+  const selection = { ...view, model, classification: "Function" as const, params };
+  const item = view.route.item;
+  expect(selectionParams(selection, item)?.get("view")).toBe("list");
+  expect(selectionParams(selection, item, { focusBranch: true })?.has("view")).toBe(false);
+  params.set("view", "statement");
+  expect(selectionParams(selection, item)?.has("view")).toBe(false);
+});

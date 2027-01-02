@@ -1,7 +1,6 @@
 import { Moon, Sun } from "lucide-react";
 import { lazy, useId, useMemo, Suspense, useLayoutEffect, useState, useRef } from "react";
 
-import type { Item } from "./accounts";
 import {
   diagram,
   scopes,
@@ -12,11 +11,13 @@ import {
 } from "./diagram";
 import { Dropdown } from "./Dropdown";
 import { Flow } from "./flow/Flow";
+import { FlowList } from "./FlowList";
 import { Inspector } from "./Inspector";
 import { GitHubMark, LogoMark } from "./Logo";
-import { readLocation, resolveView, selectionParams } from "./navigation";
+import { readLocation } from "./navigation";
 import { AccountSearch } from "./search/AccountSearch";
 import { Statement } from "./Statement";
+import { useExplorerNavigation, views } from "./useExplorerNavigation";
 
 function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
@@ -51,13 +52,24 @@ export function App() {
   const methodology = hash === "#/methodology";
 
   const sources = hash.startsWith("#/sources");
-  const libraryPage = sources ? hash.split("?")[0] : "";
+  const libraryPage = sources ? (hash.split("?")[0] ?? "") : "";
   const exploring = !workbook && !methodology && !sources;
-  const scroll = useRef(0);
+  const scroll = useRef(new Map<string, number>());
+  const page = exploring ? "explorer" : methodology ? "guide" : workbook ? "workbook" : libraryPage;
+  const [visitedGuide, setVisitedGuide] = useState(methodology);
+  const [visitedCatalogue, setVisitedCatalogue] = useState(sources);
+  const [origin, setOrigin] = useState("");
   useLayoutEffect(() => {
     function navigate() {
-      if (exploring) {
-        scroll.current = window.scrollY;
+      scroll.current.set(page, window.scrollY);
+      if (exploring || methodology) {
+        setOrigin(hash || "#/spending");
+      }
+      if (location.hash === "#/methodology") {
+        setVisitedGuide(true);
+      }
+      if (location.hash.startsWith("#/sources")) {
+        setVisitedCatalogue(true);
       }
       if (
         !location.hash.startsWith("#/sources") &&
@@ -70,15 +82,15 @@ export function App() {
     }
     window.addEventListener("hashchange", navigate);
     return () => window.removeEventListener("hashchange", navigate);
-  }, [exploring]);
+  }, [page, hash, exploring, methodology]);
   useLayoutEffect(() => {
-    window.scrollTo(0, exploring ? scroll.current : 0);
-  }, [exploring, methodology, libraryPage]);
+    window.scrollTo(0, scroll.current.get(page) ?? 0);
+  }, [page]);
 
   const model = useMemo(() => diagram(scope, by), [scope, by]);
   return (
-    <main className="mx-auto px-4 md:px-8 lg:px-12 xl:px-20">
-      <header className="flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-slate-200 py-5">
+    <main className="mx-auto px-4 md:px-6 xl:px-20">
+      <header className="masthead flex flex-wrap items-center gap-x-8 gap-y-2 border-b border-slate-200 py-5">
         <div className="flex items-center gap-2.5">
           <LogoMark className="h-7 w-7" />
           <span className="font-brand text-[1.3125rem] leading-none font-semibold tracking-[-0.008em]">
@@ -111,9 +123,11 @@ export function App() {
           >
             How it works
           </a>
+          <span className="self-center text-xs text-slate-500 min-[24rem]:hidden">2025–26</span>
         </nav>
         <div className="ml-auto flex items-center gap-3 text-sm">
-          April 2025 – March 2026
+          <span className="max-sm:hidden">April 2025 – March 2026</span>
+          <span className="sm:hidden">2025–26</span>
           <ThemeToggle />
           <a
             href="https://github.com/Light2Dark/uk-public-finances"
@@ -127,23 +141,52 @@ export function App() {
           </a>
         </div>
       </header>
-      {sources && (
-        <Suspense fallback={<p>Loading sources…</p>}>
-          <Sources hash={hash} />
-        </Suspense>
+      {(workbook || (sources && libraryPage !== "#/sources")) && (
+        <nav
+          aria-label="Source navigation"
+          className="flex items-center gap-5 text-sm text-teal-800"
+        >
+          {origin && (
+            <a
+              href={origin}
+              aria-label={origin === "#/methodology" ? "Return to guide" : "Return to Explorer"}
+              className="inline-flex min-h-11 items-center font-medium"
+            >
+              ← {origin === "#/methodology" ? "Guide" : "Explorer"}
+            </a>
+          )}
+          <a className="inline-flex min-h-11 items-center" href="#/sources">
+            ← All sources
+          </a>
+        </nav>
+      )}
+      {visitedCatalogue && (
+        <div hidden={!sources}>
+          <Suspense fallback={<p>Loading sources…</p>}>
+            <Sources hash={sources ? hash : "#/sources"} />
+          </Suspense>
+        </div>
       )}
       {workbook && (
         <Suspense fallback={<p>Loading workbook…</p>}>
           <Workbook hash={hash} />
         </Suspense>
       )}
-      {methodology && (
-        <Suspense fallback={<p>Loading the guide…</p>}>
-          <Methodology />
-        </Suspense>
+      {visitedGuide && (
+        <div hidden={!methodology}>
+          <Suspense fallback={<p>Loading the guide…</p>}>
+            <Methodology />
+          </Suspense>
+        </div>
       )}
       <div hidden={!exploring}>
-        <Explorer key={scope + by} model={model} params={params} classification={by} />
+        <Explorer
+          active={exploring}
+          key={scope + by}
+          model={model}
+          params={params}
+          classification={by}
+        />
       </div>
       <footer className="mt-6 border-t border-slate-200 py-6 text-sm leading-relaxed text-slate-500">
         <p>
@@ -214,117 +257,127 @@ function Choice<T extends Scope | Classification>({
 }
 
 function Explorer({
+  active,
   model,
   params,
   classification,
 }: {
+  active: boolean;
   model: Diagram;
   params: URLSearchParams;
   classification: Classification;
 }) {
-  const {
-    routes,
-    route,
-    focus,
-    open,
-    diagram: visible,
-  } = useMemo(() => resolveView(model, params), [model, params]);
-  const [version, setVersion] = useState(0);
-
-  function navigate(next: URLSearchParams) {
-    location.hash = "/spending?" + next.toString();
-  }
-  function change(scope: Scope, by: Classification) {
-    navigate(new URLSearchParams({ scope, by }));
-  }
-  function select(item: Item, toggle = false, focusBranch = false, axis?: string) {
-    const next = selectionParams({ model, classification, params, routes, open, focus }, item, {
-      toggle,
-      focusBranch,
-      axis,
-    });
-    if (next) {
-      navigate(next);
-    }
-  }
-  function overview() {
-    if (!focus) {
-      change(model.scope, classification);
-      return;
-    }
-    const next = new URLSearchParams(params);
-    next.delete("focus");
-    navigate(next);
-  }
+  const { version, compact, mode, full, inspect, background, selectedByUser, current, actions } =
+    useExplorerNavigation(model, params, classification);
+  const { routes, route, focus, diagram: visible } = current;
+  const statement = mode === "statement";
   return (
     <>
-      <div className="my-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="explorer-controls my-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-1">
-          <h1 className="text-3xl font-semibold tracking-tight">{model.scope} flows</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{model.scope} flows</h1>
         </div>
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
+        <div className="choices flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-5">
           <Choice
             label="Scope"
             options={scopes}
             value={model.scope}
-            choose={(scope) => change(scope, classification)}
+            choose={(scope) => actions.change(scope, classification)}
           />
           {model.scope === "Public sector" && (
             <Choice
               label="View by"
               options={classifications}
               value={model.by}
-              choose={(by) => change(model.scope, by)}
+              choose={(by) => actions.change(model.scope, by)}
               note="Sector uses ONS figures. Other views reconcile Treasury spending to the £2.601bn lower ONS total."
             />
           )}
-          <AccountSearch routes={routes} key={version} select={(item) => select(item)} />
+          <AccountSearch routes={routes} key={version} select={actions.select} />
         </div>
       </div>
-      <div className="mb-3 flex items-center gap-3 border-b border-slate-200 pb-2 text-sm">
-        <nav aria-label="Selected flow" className="flex flex-wrap items-center gap-1">
-          <button className="text-teal-700" onClick={overview}>
-            {focus ? "Exit focus" : "Overview"}
-          </button>
-          {[...route.ancestors, route.item].map((n) => (
-            <span className="inline-flex items-center gap-1" key={n.id}>
-              /{" "}
-              {n === route.item ? (
-                <strong>{n.name}</strong>
-              ) : (
-                <button className="text-teal-700" onClick={() => select(n)}>
-                  {n.name}
+      <div>
+        {compact && (
+          <div className="explorer-tabs flex items-stretch border-b border-slate-200 text-sm">
+            {views.map(({ value, label }) => (
+              <button
+                key={value}
+                className="explorer-tab flex-1 justify-center"
+                aria-pressed={mode === value}
+                onClick={() => actions.switchView(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        <div hidden={statement} className={inspect && !full ? "pb-28" : ""}>
+          {(!compact || selectedByUser) && (
+            <div className="explorer-context mb-3 flex items-center gap-3 border-b border-slate-200 pb-2 text-sm">
+              <nav aria-label="Selected flow" className="flex min-w-0 flex-wrap items-center gap-1">
+                <button className="text-teal-700" onClick={actions.overview}>
+                  {focus ? "Exit focus" : "Overview"}
                 </button>
+                {[...route.ancestors, route.item].map((n) => (
+                  <span className="crumb inline-flex items-center gap-1" key={n.id}>
+                    <span aria-hidden="true" className="text-slate-400">
+                      /
+                    </span>
+                    {n === route.item ? (
+                      <strong className="min-w-0 truncate">{n.name}</strong>
+                    ) : (
+                      <button className="text-teal-700" onClick={() => actions.select(n)}>
+                        {n.name}
+                      </button>
+                    )}
+                  </span>
+                ))}
+              </nav>
+            </div>
+          )}
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_288px] xl:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="min-w-0">
+              {mode === "list" ? (
+                <FlowList model={visible} focus={focus} select={actions.select} />
+              ) : (
+                <Flow
+                  compact={compact}
+                  selectedByUser={selectedByUser}
+                  model={background.diagram}
+                  key={version + ":" + (background.focus?.id ?? "")}
+                  focus={background.focus}
+                  route={background.route}
+                  open={background.open}
+                  choose={(n) => actions.select(n, { toggle: true })}
+                  reset={actions.reset}
+                />
               )}
-            </span>
-          ))}
-        </nav>
-      </div>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0">
-          <Flow
-            model={visible}
-            key={version + ":" + (focus?.id ?? "")}
-            focus={focus}
-            route={route}
-            open={open}
-            choose={(n) => select(n, true)}
-            reset={() => {
-              change(model.scope, classification);
-              setVersion(version + 1);
-            }}
-          />
+            </div>
+            {(!compact || inspect) && (
+              <Inspector
+                active={active}
+                compact={compact}
+                sheet={full ? "full" : "peek"}
+                expand={actions.expand}
+                dismiss={actions.dismiss}
+                model={visible}
+                original={model.routes.find((r) => r.item.id === route.item.id)?.item}
+                route={route}
+                select={actions.select}
+                focus={
+                  focus === route.item
+                    ? undefined
+                    : () => actions.select(route.item, { focusBranch: true })
+                }
+                group={(axis) => actions.select(route.item, { axis })}
+              />
+            )}
+          </div>
         </div>
-        <Inspector
-          model={visible}
-          original={model.routes.find((r) => r.item.id === route.item.id)?.item}
-          route={route}
-          select={(n) => select(n)}
-          focus={focus === route.item ? undefined : () => select(route.item, false, true)}
-          group={(axis) => select(route.item, false, false, axis)}
-        />
       </div>
-      <Statement model={visible} />
+      <div hidden={compact && !statement}>
+        <Statement model={visible} />
+      </div>
     </>
   );
 }

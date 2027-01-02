@@ -14,6 +14,7 @@
 }
 
 @theme static {
+  --breakpoint-lg: 64rem;
   --color-funding: #09766f;
   --color-borrowing: #945006;
   --color-spending: #7048b7;
@@ -65,6 +66,45 @@ body {
 }
 button {
   @apply inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1.5 hover:bg-slate-100 hover:text-teal-800;
+}
+.explorer-tab {
+  position: relative;
+  border-radius: 0;
+  padding: 0.5rem;
+  color: var(--color-slate-600);
+}
+.explorer-tab:hover {
+  background: transparent;
+  color: var(--color-teal-800);
+}
+.explorer-tab[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--color-teal-800);
+}
+.explorer-tab[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-teal-700);
+}
+.explorer-action {
+  padding: 0;
+  border-radius: 0;
+  color: var(--color-slate-500);
+}
+.explorer-action:hover {
+  background: var(--color-slate-50);
+  color: var(--color-teal-800);
+}
+.explorer-context button {
+  padding: 0.25rem 0;
+}
+.explorer-context button:hover {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .select-trigger {
   @apply inline-flex h-9 cursor-pointer items-center justify-between gap-3 rounded-md border border-slate-300 bg-white px-3 text-left text-sm whitespace-nowrap outline-none;
@@ -165,8 +205,11 @@ dd {
 .methodology > section {
   @apply mt-12;
 }
-.methodology > section:first-child {
+.methodology > section:first-of-type {
   @apply mt-0;
+}
+.methodology > label + section > h2 {
+  @apply mt-6;
 }
 .methodology > section > h2 {
   @apply mb-4 font-brand text-2xl sm:text-3xl;
@@ -191,4 +234,274 @@ dd {
 }
 :root[data-theme="dark"] .theme-dark-image {
   display: block;
+}
+
+body:has(.viewer.expanded-view),
+body:has(.account-sheet[data-size="full"]),
+body:has(.account-search[open]) {
+  overflow: hidden;
+}
+.expanded-view,
+.account-search[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right))
+    env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+  overflow: auto;
+  background: var(--color-white);
+  color: inherit;
+}
+.account-search [cmdk-list] {
+  max-height: none;
+}
+.account-sheet {
+  @apply fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-2xl flex-col rounded-t-2xl border border-slate-200 bg-white shadow-xl;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -6px 30px #0822371a;
+}
+.account-sheet[data-size="full"] {
+  inset: 0;
+  z-index: 30;
+  max-width: none;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-top: env(safe-area-inset-top);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+@media (width < theme(--breakpoint-lg)) {
+  button,
+  .select-trigger,
+  summary,
+  [cmdk-item],
+  a[download] {
+    min-height: 44px;
+  }
+  .select-item {
+    min-height: 36px;
+  }
+  input[type="search"],
+  [cmdk-input] {
+    font-size: 16px;
+    min-width: 0;
+  }
+  .masthead {
+    @apply gap-x-3 gap-y-0 py-2;
+  }
+  .masthead nav {
+    @apply gap-5;
+  }
+  .masthead a,
+  .masthead button {
+    @apply inline-flex min-h-11 items-center;
+  }
+  .masthead button,
+  .masthead a[aria-label] {
+    @apply w-11 justify-center;
+  }
+  .masthead > :last-child {
+    @apply gap-0;
+  }
+  .explorer-controls {
+    @apply my-3 gap-2;
+  }
+  .explorer-context {
+    @apply mb-0 border-b-0 pb-0;
+  }
+  .flow-canvas {
+    height: clamp(22rem, 57dvh, 48rem);
+  }
+  .statement th {
+    overflow-wrap: anywhere;
+  }
+  .statement th a,
+  .account-sheet a {
+    @apply inline-flex min-h-11 items-center;
+  }
+  .account-sheet a {
+    @apply w-full;
+  }
+  main {
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .viewer .ledger.table-fixed tbody :is(td, th):has(a) {
+    padding: 0;
+  }
+  .viewer .ledger.table-fixed tbody a {
+    height: 43px;
+    line-height: 43px;
+    padding-inline: 0.6rem;
+  }
+  .viewer .ledger.table-fixed tbody th a {
+    padding-inline: 0.15rem;
+    text-align: center;
+  }
+  .viewer .ledger.table-fixed tbody th {
+    background: var(--color-slate-50);
+  }
+  .viewer .ledger.table-fixed tbody td:has(a) {
+    overflow: hidden;
+  }
+  .statement button {
+    border-radius: 0;
+  }
+  .flow-panel > div:first-child {
+    margin-top: 0.5rem;
+  }
+}
+@media (width < theme(--breakpoint-md)) {
+  .masthead nav {
+    @apply order-last w-full justify-between;
+  }
+  .masthead > :first-child {
+    @apply gap-1.5;
+  }
+  .masthead > :first-child span {
+    font-size: clamp(1rem, 4.6vw, 1.3rem);
+  }
+  .masthead > :first-child svg {
+    @apply size-6;
+  }
+  .choices {
+    @apply grid grid-cols-2 gap-2;
+  }
+  .choices > div {
+    @apply min-w-0 flex-col items-start gap-1 text-xs;
+  }
+  .choices > div:only-of-type,
+  .choices .search-launch {
+    grid-column: 1 / -1;
+  }
+  .choices .select-trigger {
+    @apply w-full gap-1 px-2 text-[13px] whitespace-normal;
+  }
+  .choices .select-trigger span.invisible {
+    display: none;
+  }
+  .crumb:not(:last-child):not(:nth-last-child(2)) {
+    display: none;
+  }
+  .crumb:last-child {
+    @apply min-w-0 flex-1;
+  }
+  .crumb strong {
+    @apply truncate;
+  }
+  .crumb:nth-last-child(2) button {
+    @apply block max-w-24 truncate;
+  }
+  .flow-panel button {
+    @apply min-w-11 px-1;
+  }
+  .viewer-tools :is(search, label, input) {
+    width: 100%;
+    min-width: 0;
+  }
+  .viewer:not(.expanded-view) {
+    height: max(32rem, calc(100dvh - 10rem));
+  }
+  .viewer h1 {
+    line-height: 1.2;
+  }
+  .worksheet[data-pinned="false"] {
+    scroll-padding-left: 3rem;
+  }
+  .worksheet[data-pinned="false"] .original tr > :nth-child(2) {
+    left: auto;
+    min-width: 9rem;
+  }
+  .worksheet[data-pinned="false"] .original td:nth-child(2) {
+    position: static;
+  }
+  .worksheet .original button {
+    min-height: 44px;
+  }
+  .viewer .ledger a {
+    display: block;
+    min-height: 1.25rem;
+  }
+  .methodology {
+    overflow-wrap: anywhere;
+  }
+  .methodology > section {
+    margin-top: 2rem;
+  }
+  .methodology summary {
+    padding-block: 0.6rem;
+  }
+  .methodology .select-trigger {
+    max-width: 100%;
+  }
+  .methodology label {
+    min-height: 44px;
+  }
+  .methodology dl > div {
+    flex-wrap: wrap;
+  }
+  .methodology dd {
+    margin-left: auto;
+  }
+  .comparison,
+  .comparison tbody,
+  .comparison tbody tr,
+  .comparison tbody th,
+  .comparison tbody td {
+    display: block;
+    width: 100%;
+    white-space: normal;
+  }
+  .comparison thead {
+    @apply sr-only;
+  }
+  .comparison tbody tr {
+    padding-block: 0.65rem;
+  }
+  .comparison tbody tr > :first-child {
+    @apply px-0 text-left font-semibold;
+  }
+  .comparison td[data-label] {
+    display: flow-root;
+    @apply px-0 py-1.5 text-right;
+  }
+  .comparison td[data-label]::before {
+    content: attr(data-label);
+    @apply float-left mr-2 text-left font-normal text-slate-600;
+  }
+
+  .comparison td details {
+    clear: both;
+  }
+}
+@media (width < 24rem) {
+  .masthead > :last-child span {
+    display: none;
+  }
+  .masthead nav {
+    gap: 0.25rem;
+  }
+}
+
+@media (height < 32rem) and (orientation: landscape) {
+  .viewer.expanded-view h1 {
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .viewer.expanded-view .viewer-tools {
+    max-width: calc(100vw - 4rem);
+  }
+  .viewer.expanded-view {
+    min-height: 20rem;
+  }
 }
