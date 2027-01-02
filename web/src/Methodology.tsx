@@ -361,12 +361,28 @@ export default function Methodology() {
       <section id="intro" tabIndex={-1}>
         <h2>What is this?</h2>
         <p>
-          This website serves as a collation of information and statistics taken from official
-          sources to understand the United Kingdom’s public finances better. It is a non-partisan
-          website.
+          This site brings together official statistics to show how the UK’s public finances fit
+          together. It is a non-partisan site and does not make policy recommendations.
         </p>
         <p>
-          The author of this website is{" "}
+          The aim is to break receipts, borrowing and spending down to the most detailed line item
+          the data sensibly supports. Figures are drawn from official publications and mapped onto
+          one framework. The site is inspired by Hannah Ritchie’s{" "}
+          <a
+            href="https://ukbynumbers.org/public-spending/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ukbynumbers.org
+          </a>{" "}
+          and F-G Fernandez’s{" "}
+          <a href="https://cartobudget.fgfm.dev/" target="_blank" rel="noopener noreferrer">
+            cartobudget
+          </a>
+          .
+        </p>
+        <p>
+          I’m{" "}
           <a
             href="https://www.linkedin.com/in/shahmir-varqha"
             target="_blank"
@@ -374,8 +390,17 @@ export default function Methodology() {
           >
             Shahmir Varqha
           </a>
-          . I am a software engineer interested in economics and finance. I built this website with
-          AI assistance to gather, research and visualize the data.
+          , a software engineer interested in economics and finance. I built this site with AI
+          assistance to gather, research and visualise the data. All the code can be found{" "}
+          <a
+            href="https://github.com/Light2Dark/uk-public-finances"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            on GitHub
+          </a>
+          . Please contact me at <a href="mailto:Sham9871@gmail.com">Sham9871@gmail.com</a> if there
+          are issues.
         </p>
       </section>
       <section id="data" tabIndex={-1}>
