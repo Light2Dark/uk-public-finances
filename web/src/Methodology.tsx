@@ -230,7 +230,7 @@ const steps: Step[] = [
           ),
         },
         {
-          label: "Timing sensitivities, not deductions",
+          label: "Timing and boundary sensitivities, not deductions",
           body: (
             <>
               <ul className="mt-1 list-disc space-y-1 pl-4">

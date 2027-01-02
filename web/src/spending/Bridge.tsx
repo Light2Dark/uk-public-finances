@@ -160,10 +160,10 @@ export function Bridge() {
       <details className="my-4 rounded-lg border border-slate-300 p-4">
         <summary className="cursor-pointer font-semibold">Sensitivity scenarios</summary>
         <p className="my-3">
-          These tests affect only the comparison below. Welsh submissions improve the match to
-          spending by service but worsen the match to budget totals. Scotland’s confirmed building
-          purchase has no direct match under unallocated spending in Treasury’s regional data. Table
-          8 adjustments stay fixed.
+          These tests affect only the comparison and estimate below. Welsh submissions improve the
+          match to spending by service but worsen the match to budget totals. Scotland’s confirmed
+          building purchase has no direct match under unallocated spending in Treasury’s regional
+          data. Table 8 adjustments stay fixed.
         </p>
         <label className="flex items-center gap-2 font-medium">
           <input
