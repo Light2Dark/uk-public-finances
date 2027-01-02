@@ -123,13 +123,24 @@ function VerifyPrompt() {
     if (!field) {
       return;
     }
+    let width = 0;
     const resize = () => {
+      const current = field.clientWidth;
+      if (!current) {
+        return;
+      }
+      width = current;
       field.style.height = "auto";
       field.style.height = field.scrollHeight + field.offsetHeight - field.clientHeight + "px";
     };
     resize();
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
+    const observer = new ResizeObserver(() => {
+      if (field.clientWidth && field.clientWidth !== width) {
+        resize();
+      }
+    });
+    observer.observe(field);
+    return () => observer.disconnect();
   }, [prompt]);
 
   async function copy() {

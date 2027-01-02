@@ -137,3 +137,25 @@ test("leaving the explorer closes an open search popover", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sources", exact: true })).toBeVisible();
   await expect(suggestions).toHaveCount(0);
 });
+
+test("the verification prompt stays sized across hidden resizes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/methodology");
+  const field = page.getByLabel("Verification prompt");
+  await expect(field).toBeVisible();
+  expect((await field.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+  await page.evaluate(() => {
+    location.hash = "#/sources";
+  });
+  await expect(page.getByRole("heading", { name: "Sources", exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.waitForTimeout(200);
+  await page.evaluate(() => {
+    location.hash = "#/methodology";
+  });
+  await expect(field).toBeVisible();
+  expect((await field.boundingBox())?.height ?? 0).toBeGreaterThan(100);
+  expect(
+    await field.evaluate((el) => Math.abs(el.scrollHeight - el.clientHeight)),
+  ).toBeLessThanOrEqual(1);
+});
