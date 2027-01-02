@@ -165,7 +165,7 @@ def snapshot(
 
 
 def capital_scenario(
-    db: duckdb.DuckDBPyConnection, removal: int, control: int, target: Path
+    db: duckdb.DuckDBPyConnection, published_removal: int, control: int, target: Path
 ) -> None:
     with (paths.MAPPINGS / MANUAL_SOURCES["capital"].mapping).open() as f:
         quarters = list(csv.DictReader(f))
@@ -191,11 +191,26 @@ def capital_scenario(
     """).fetchone()
     if not parts or None in parts:
         raise ValueError("Incomplete OSCAR capital breakdown")
+    welsh = db.execute("""
+        select coalesce(sum(o.amount), 0) * 1000
+        from oscar o join classified c using(source_row)
+        where c.treatment='mapped' and o.organisation_type_long_name='CENTRAL GOVERNMENT'
+          and o.sector_code='CG' and o.psat_code in ('GDFCF','INVENTORIES')
+          and c.budget like 'Capital%' and c.department='Welsh Government'
+          and o.status_code='Submitted' and o.type_long_name='FINAL OUTTURN'
+          and (o.esa_code like 'ESA-P52%' or o.esa_code like 'ESA-P53%')
+    """).fetchone()
+    if not welsh:
+        raise ValueError("Missing Welsh capital inventory breakdown")
+    welsh_inventory = welsh[0]
+    removal = -(parts[0] + parts[1])
     scenario = {
         "inventories": parts[0],
         "valuables": parts[1],
         "disposals": parts[2],
+        "publishedRemoval": published_removal,
         "removal": removal,
+        "removalExcludingWelshSubmitted": -(parts[0] + parts[1] - welsh_inventory),
         "replacement": sum(int(r["ANMY"]) for r in quarters) * 1_000_000,
         "supplements": [
             {"name": name, "amount": amount, "url": url}

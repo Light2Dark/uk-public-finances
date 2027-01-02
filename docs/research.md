@@ -2,7 +2,7 @@
 
 The goal is to trace receipts and spending to the most detailed published lines while keeping totals reproducible. The pipeline keeps national accounts, spending by function and departmental budgets separate.
 
-The reconstructed departmental budgets exceed the November Treasury totals by **£1.030187 billion net** after supplements. Differences in opposite directions partly cancel. The table below separates the four budgets.
+The reconstructed departmental budgets exceed the four published November Treasury total rows by **£1.030187 billion net** after supplements. Summing the 87 comparable departmental control residuals instead gives **£1.029187 billion**; the **£1 million** difference reflects published total rows not equalling the sum of rounded departmental rows. Differences in opposite directions partly cancel. The table below separates the four budgets.
 
 - [Department boundaries](#department-boundaries-and-unallocated-provision) and [programme coverage](#programme-coverage-and-stopping-point)
 - [Spending classifications](#connecting-function-and-economic-category) and [explorer checks](#explorer-accuracy-checks)
@@ -17,6 +17,8 @@ Run `uv run finances run` and open `data/uk/2025-26/supplemented.csv`. A positiv
 |---|---:|---:|
 | Departmental expenditure limits (DEL) | +£450.766m | −£95.043m |
 | Departmental annually managed expenditure (AME) | +£504.046m | +£170.418m |
+
+The table uses the four published total-row controls. Summing the 87 comparable department controls gives Capital DEL −£94.043m, Capital departmental AME +£169.418m, Resource DEL +£451.766m and Resource departmental AME +£502.046m: +£1.029187bn net. The £1m difference is within the combined rounding bounds of the departmental rows.
 
 - **Revisions.** Comparing November OSCAR with November Treasury figures resolves 14 departmental differences against July PESA, including Work and Pensions and Transport resource AME. See `bridge.csv`. Restricting OSCAR to confirmed entries resolves all four Welsh differences but worsens Education resource DEL. Keep that filter as a sensitivity check.
 - **Defence and intelligence.** Adding MOD operations leaves Defence resource and capital DEL within £109,000 and £56,000 respectively. The reason for omission remains unverified. Intelligence contributes £5.759bn of Treasury aggregates with restricted underlying detail. These cannot independently validate the same totals. See the [source notes](datasets.md#supplemented-november-comparison).
@@ -135,16 +137,18 @@ The [Scottish consolidated accounts](https://www.gov.scot/publications/scottish-
 
 This supersedes the mixed-budget MS5Z calculation above. Restrict GDFCF and INVENTORIES to mapped central government capital DEL and departmental capital AME. The excluded resource entries are disposal profits and losses totalling −£449.251m. F33 already includes F34 for resource disposal results. Do not apply F34 again. The corrected £75,912.490m base includes £699.232m of ESA-P52 and £26.852m of ESA-P53A (inside GDFCF). Adding F33 leaves ONS £2,112.510m higher. The seven absolute differences now sum to £2,936.066m for September and £3,678.066m for November.
 
-The separate December publication scenario uses MOD SOPS 1.2 X–Z (£1,916.655m), Treasury Table 4 F13 (£1,675m), Table 8(c) F10 (−£1,200m), F33 (+£400m) and ANMY (−£16m). The quarterly extract in mappings/ons_capital_2025_26.csv comes from the 22 December 2026 PUSF release in £m. ANPI plus ANMY must equal MS5Z each quarter and the annual sum must match the workbook. F10 replaces budget data across the assumed expanded perimeter. Do not subtract the mapped inventories and valuables a second time. F10 covers capital DEL, while £1.398m of the mapped valuables is AME. Full supplement eligibility and alignment with F10 are assumptions. The estimate exceeds ONS by £263.145m. Rounding of F10 and F33 alone could shift this by up to £100m.
+The separate December publication scenario uses MOD SOPS 1.2 X–Z (£1,916.655m), Treasury Table 4 F13 (£1,675m), Table 8(c) F33 (+£400m) and ANMY (−£16m). The quarterly extract in mappings/ons_capital_2025_26.csv comes from the 22 December 2026 PUSF release in £m. ANPI plus ANMY must equal MS5Z each quarter and the annual sum must match the workbook.
 
-The following checks hold the published adjustments and supplements constant. Signs are ONS less estimate.
+The scenario removes the mapped budget inventories and valuables actually included in the base: £699.232m of ESA-P52 plus £26.852m of ESA-P53A, totalling £726.084m. Table 8(c) F10 reports −£1,200m for budget inventories and valuables, which exceeds those mapped items by £473.916m. Applying F10 to this central-government base would over-remove £473.916m, so the scenario removes the mapped amount instead. Full supplement eligibility remains an assumption. The estimate exceeds ONS by £737.061m. F33 is rounded to £100m; exact arithmetic does not imply precision in the underlying estimates.
+
+The following checks hold the published adjustments and supplements constant. Signs are ONS less estimate. Excluding Welsh submitted rows also removes the −£3.029m submitted inventory from the base, so the removal step changes to −£729.113m and the sensitivity moves by £81.302m.
 
 | Sensitivity | Residual £m |
 |---|---:|
-| Full coverage assumption | −263.145 |
-| Exclude Welsh submitted capital formation only | −184.872 |
-| Exclude Scottish X075A523 fixed investment only | −55.525 |
-| Exclude both | +22.748 |
+| Full coverage assumption | −737.061 |
+| Exclude Welsh submitted final outturn capital rows only | −655.759 |
+| Exclude Scottish X075A523 fixed investment only | −529.441 |
+| Exclude both | −448.139 |
 
 Welsh submitted FINAL OUTTURN capital includes £81.302m GDFCF and −£3.029m inventories. Excluding all Welsh submitted entries leaves the Welsh capital DEL control £0.168m high and also moves the September private capital grants residual from −£57.572m to −£3.678m and subsidies from −£310.532m to +£30.468m. These are cross-checks on release timing. The inventory removal may itself depend on which returns were used. No publication cut-off has been established.
 

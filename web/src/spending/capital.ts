@@ -34,9 +34,8 @@ export function capitalScenario(excluded: Exclusions) {
       url: step.name === "Defence" ? sheetLink("mod") : sheetLink("november", "Table_4!F13"),
     })),
     {
-      name: "Remove budget inventories and valuables · 8(c) F10",
-      amount: capital.removal,
-      url: sheetLink("november", "Table_8_(c)!F10"),
+      name: "Remove mapped budget inventories and valuables",
+      amount: excluded.welsh ? capital.removalExcludingWelshSubmitted : capital.removal,
     },
     {
       name: "Fixed capital adjustment · 8(c) F33",

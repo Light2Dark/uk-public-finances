@@ -179,7 +179,11 @@ export function Bridge() {
         Capital formation uses capital budgets only. Table 8(c) F33 already includes a disposal
         adjustment, so the {display(capital.disposals)} of resource entries is excluded. The full
         OSCAR base before exclusions includes {display(capital.inventories)} of inventories and{" "}
-        {display(capital.valuables)} of valuables identified by ESA codes P52 and P53.
+        {display(capital.valuables)} of valuables identified by ESA codes P52 and P53. Table 8(c)
+        F10 reports {display(capital.publishedRemoval)} for budget inventories and valuables, which
+        is {display(Math.abs(capital.publishedRemoval) - (capital.inventories + capital.valuables))}{" "}
+        more than the {display(capital.inventories + capital.valuables)} mapped in this
+        central-government base.
       </p>
       <details className="my-4 rounded-lg border border-slate-300 p-4 text-sm">
         <summary className="cursor-pointer font-semibold">
@@ -188,9 +192,9 @@ export function Bridge() {
         <p className="my-3">
           This estimate always uses the ONS figures published on {publishedOn(editions.ons)}. It
           assumes all missing capital spending on defence operations and intelligence qualifies as
-          capital formation, then replaces the budget figures for inventories and valuables. The
-          published budgets do not confirm that assumption. The estimate leaves the table and
-          Explorer unchanged.
+          capital formation, then replaces the mapped budget inventories and valuables with ONS
+          ANMY. The published budgets do not confirm the supplement assumption. The estimate leaves
+          the table and Explorer unchanged.
         </p>
         <dl className="divide-y divide-slate-200 tabular-nums">
           {capitalSteps.map((step) => (
@@ -221,8 +225,11 @@ export function Bridge() {
           </div>
         </dl>
         <p className="mt-2">
-          Treasury rounds F10 and F33 to £100m. Exact arithmetic here does not imply that precision
-          in the underlying estimates.
+          Treasury rounds Table 8(c) F10 and F33 to £100m, but F10 exceeds the mapped inventories
+          and valuables by{" "}
+          {display(Math.abs(capital.publishedRemoval) - (capital.inventories + capital.valuables))},
+          so the estimate removes the mapped amount instead of applying F10. Exact arithmetic here
+          does not imply precision in the underlying estimates.
         </p>
       </details>
       <a className="text-sm text-teal-700 underline" href={sheetLink("november", "Table_8_(b)")}>
