@@ -9,6 +9,7 @@ import { useExpansion } from "./useExpansion";
 import { usePinchZoom, type ZoomAnchor } from "./usePinchZoom";
 type Props = {
   compact: boolean;
+  selectedByUser: boolean;
   model: Diagram;
   focus?: Item | undefined;
   open: ReadonlySet<string>;
@@ -17,7 +18,7 @@ type Props = {
   reset: () => void;
 };
 
-export function Flow({ compact, model, focus, open, route, choose, reset }: Props) {
+export function Flow({ compact, selectedByUser, model, focus, open, route, choose, reset }: Props) {
   const { total, receipts } = model;
   const view = useRef<HTMLDivElement>(null);
   const [manualZoom, setZoom] = useState<number>();
@@ -75,7 +76,6 @@ export function Flow({ compact, model, focus, open, route, choose, reset }: Prop
   const initialZoom = compact ? Math.min(defaultZoom, available / sideWidth) : fit;
   const zoom = manualZoom === 0 ? fit : (manualZoom ?? initialZoom);
   const fitted = manualZoom === 0 || (manualZoom === undefined && !compact);
-  const canvasHeight = compact ? undefined : Math.min(760, Math.max(480, Math.ceil(height * 0.72)));
   const anchor = useRef<ZoomAnchor | null>(null);
   // Recenter before the pinch effect consumes the pending anchor.
   useLayoutEffect(() => {
@@ -84,6 +84,11 @@ export function Flow({ compact, model, focus, open, route, choose, reset }: Prop
       return;
     }
     if (anchor.current) {
+      return;
+    }
+    if (compact && !selectedByUser && !focus) {
+      el.scrollLeft = center * zoom - el.clientWidth / 2;
+      el.scrollTop = (height * zoom - el.clientHeight) / 2;
       return;
     }
     const pos = positions.find((p) => p.item === selected);
@@ -116,6 +121,7 @@ export function Flow({ compact, model, focus, open, route, choose, reset }: Prop
     el.scrollTop = target * zoom - el.clientHeight / 2;
   }, [
     selected,
+    selectedByUser,
     zoom,
     positions,
     center,
@@ -154,8 +160,7 @@ export function Flow({ compact, model, focus, open, route, choose, reset }: Prop
       </div>
       <div
         ref={view}
-        className="flow-canvas h-[clamp(380px,calc(100dvh-420px),760px)] cursor-grab touch-pan-x touch-pan-y overflow-auto select-none active:cursor-grabbing"
-        style={canvasHeight === undefined ? undefined : { height: canvasHeight }}
+        className="flow-canvas cursor-grab touch-pan-x touch-pan-y overflow-auto select-none active:cursor-grabbing lg:h-[max(30rem,calc(100dvh-12rem))]"
         onPointerDown={(e) => {
           drag.current = null;
           if (e.pointerType === "mouse") {
